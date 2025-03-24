@@ -184,7 +184,7 @@ body {
   font-size: var(--fontSize-body-4);
   font-weight: var(--weight-regular);
   line-height: var(--lineHeight-5);
-  overflow: hidden;
+
   height: 300vh;
 }
 
@@ -256,7 +256,7 @@ body.nav-active {
 }
 
 .btn::before {
-  content: "zz---";
+  content: "";
   position: absolute;
   bottom: 100%;
   left: 50%;
@@ -266,7 +266,7 @@ body.nav-active {
   border-radius: var(--radius-circle);
   background-color: var(--gold-crayola);
   transition: var(--transition-2);
-  /* z-index: -1; */
+  z-index: -1;
 }
 
 .btn .text {
@@ -284,6 +284,23 @@ body.nav-active {
 
 .btn:is(:hover, :focus-visible)::before {
   bottom: -50%;
+}
+
+.btn:is(:hover, :focus-visible) .text-1 {
+  transform: translateY(-40px);
+}
+
+.btn:is(:hover, :focus-visible) .text-2 {
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.btn-secondry::before {
+  background-color: var(--smoky-black-1);
+}
+
+.btn-secondry .text-2 {
+  color: var(--white);
 }
 
 /* TILL HERE MODIFIED IN HERO PART */
@@ -325,6 +342,102 @@ body.nav-active {
 /*-----------------------------------*\
   #HERO
 \*-----------------------------------*/
+
+.hero .slider-btn {
+  display: none;
+}
+
+.hero {
+  position: relative;
+  padding-block: 120px;
+  min-height: 100vh;
+  overflow: hidden;
+  z-index: 1;
+}
+
+.hero .slider-item {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-content: center;
+  padding-block-start: 100px;
+  opacity: 0;
+  visibility: hidden;
+  transition: var(--transition-3);
+  z-index: 1;
+}
+
+.hero .slider-item.active {
+  opacity: 1;
+  visibility: visible;
+}
+
+.hero .slider-background {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  user-select: none;
+  z-index: -1;
+}
+
+.hero .slider-item.active .slider-background {
+  animation: smoothScale 7s linear forwards;
+}
+
+.hero .slider-btn {
+  display: none;
+}
+
+.hero {
+  position: relative;
+  padding-block: 120px;
+  min-height: 100vh;
+  overflow: hidden;
+  z-index: 1;
+}
+
+.hero .slider-item {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-content: center;
+  padding-block-start: 100px;
+  opacity: 0;
+  visibility: hidden;
+  transition: var(--transition-3);
+  z-index: 1;
+}
+
+.hero .slider-item.active {
+  opacity: 1;
+  visibility: visible;
+}
+
+.hero .slider-background {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  user-select: none;
+  z-index: -1;
+}
+
+.hero .slider-item.active .slider-background {
+  animation: smoothScale 7s linear forwards;
+}
 
 /*-----------------------------------*\
   #SERVICE
