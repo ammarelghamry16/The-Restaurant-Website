@@ -1,24 +1,25 @@
 <!DOCTYPE html>
 <html lang="en">
 
-<%- include('../partials/head') %>
+<%- include('../partials/main/head.ejs') %>
 
     <body>
-        <%- include('../partials/topbar') %>
-            <%- include('../partials/header') %>
+        <%- include('../partials/main/topbar.ejs') %>
+            <%- include('../partials/main/header.ejs') %>
                 <main>
-                    <article>
-                        <%- body %>
 
-                    </article>
+                    <%- body %>
+
+
                 </main>
-                <%- include('../partials/footer') %>
-                    <script src="/js/main.js"></script>
+                <%- include('../partials/main/footer.ejs') %>
+                    <!-- Add Axios before main.js -->
+                    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+                    <script src="/js/main/main.js"></script>
 
                     <!--
         ionicon link    
     -->
                     <script type="module" src="https://unpkg.com/ionicons@5.5.2/dist/ionicons/ionicons.esm.js"></script>
                     <script nomodule src="https://unpkg.com/ionicons@5.5.2/dist/ionicons/ionicons.js"></script>
-
     </body>

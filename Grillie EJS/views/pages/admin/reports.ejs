@@ -1,0 +1,84 @@
+<!-- Reports & Analytics Section -->
+<div class="section-header">
+    <h2>Reports & Analytics</h2>
+    <div class="header-actions">
+        <select class="form-control" id="report-period">
+            <option value="today">Today</option>
+            <option value="week">This Week</option>
+            <option value="month">This Month</option>
+            <option value="year">This Year</option>
+        </select>
+        <button class="btn-primary">
+            <i class="fas fa-download"></i> Export Report
+        </button>
+    </div>
+</div>
+
+<div class="reports-content">
+    <div class="reports-grid">
+        <!-- Revenue Card -->
+        <div class="report-card">
+            <div class="card-header">
+                <h3>Total Revenue</h3>
+                <span class="trend positive">+15%</span>
+            </div>
+            <div class="card-body">
+                <h2>$24,500</h2>
+                <p>vs $21,300 last period</p>
+            </div>
+        </div>
+
+        <!-- Orders Card -->
+        <div class="report-card">
+            <div class="card-header">
+                <h3>Total Orders</h3>
+                <span class="trend positive">+8%</span>
+            </div>
+            <div class="card-body">
+                <h2>1,234</h2>
+                <p>vs 1,142 last period</p>
+            </div>
+        </div>
+
+        <!-- Customers Card -->
+        <div class="report-card">
+            <div class="card-header">
+                <h3>New Customers</h3>
+                <span class="trend positive">+12%</span>
+            </div>
+            <div class="card-body">
+                <h2>156</h2>
+                <p>vs 139 last period</p>
+            </div>
+        </div>
+
+        <!-- Average Order Value -->
+        <div class="report-card">
+            <div class="card-header">
+                <h3>Average Order Value</h3>
+                <span class="trend positive">+5%</span>
+            </div>
+            <div class="card-body">
+                <h2>$45.20</h2>
+                <p>vs $43.05 last period</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="charts-section">
+        <div class="chart-container">
+            <h3>Revenue Trend</h3>
+            <div class="chart" id="revenue-chart">
+                <!-- Chart will be rendered here -->
+            </div>
+        </div>
+        <div class="chart-container">
+            <h3>Top Selling Items</h3>
+            <div class="chart" id="items-chart">
+                <!-- Chart will be rendered here -->
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="/js/admin/reports.js"></script>

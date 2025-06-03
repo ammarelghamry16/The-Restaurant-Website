@@ -1,0 +1,93 @@
+<div class="admin-container">
+    <div class="content-header">
+        <h1>Hero Slider Management</h1>
+        <button id="resetForm" class="btn btn-primary">
+            <i class="fas fa-plus"></i> Add New Slider
+        </button>
+    </div>
+
+    <!-- Add/Edit Slider Form -->
+    <div class="form-section">
+        <form id="addSliderForm" class="admin-form" enctype="multipart/form-data">
+            <div class="form-grid">
+                <div class="form-group image-upload-group">
+                    <label for="imagePath">Slider Image:</label>
+                    <div class="image-upload-container">
+                        <input type="file" id="imagePath" name="imagePath" accept="image/*"
+                            onchange="handleImageUpload(event)" required>
+                        <div class="upload-placeholder">
+                            <i class="fas fa-cloud-upload-alt"></i>
+                            <span>Click to upload image</span>
+                        </div>
+                        <img id="imagePreview" class="image-preview" style="display: none;">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="subtitle">Subtitle:</label>
+                    <input type="text" id="subtitle" name="subtitle" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="title">Title:</label>
+                    <input type="text" id="title" name="title" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="description">Description:</label>
+                    <textarea id="description" name="description" required></textarea>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-save"></i> Add Slider
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Current Sliders List -->
+    <div class="sliders-section">
+        <h2>Current Sliders</h2>
+        <div id="slidersList" class="sliders-grid">
+            <% if (typeof heroSlides !=='undefined' && heroSlides.length> 0) { %>
+                <% heroSlides.forEach((slide, index)=> { %>
+                    <div class="slider-card" data-slide-index="<%= index %>" data-subtitle="<%= slide.subtitle %>"
+                        data-title="<%= slide.title %>" data-description="<%= slide.description %>">
+                        <div class="slider-preview-container">
+                            <img src="<%= slide.imagePath %>" alt="Slider <%= index + 1 %>" class="slider-preview">
+                            <div class="slider-overlay">
+                                <button onclick="editSlider(<%= index %>)" class="btn-edit">
+                                    <i class="fas fa-edit"></i> Edit
+                                </button>
+                                <button onclick="deleteSlider(<%= index%>)" class="btn-delete">
+                                    <i class="fas fa-trash"></i> Delete
+                                </button>
+                            </div>
+                        </div>
+                        <div class="slider-info">
+                            <h3>
+                                <%= slide.title %>
+                            </h3>
+                            <p class="subtitle">
+                                <%= slide.subtitle %>
+                            </p>
+                            <p class="description">
+                                <%= slide.description %>
+                            </p>
+                        </div>
+                    </div>
+                    <% }); %>
+                        <% } else { %>
+                            <div class="no-sliders">
+                                <i class="fas fa-images"></i>
+                                <p>No sliders found. Add your first slider using the form above.</p>
+                            </div>
+                            <% } %>
+        </div>
+    </div>
+</div>
+
+
+<script type="module" src="/js/admin/home.js"></script>
