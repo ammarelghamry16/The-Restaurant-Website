@@ -1,14 +1,95 @@
 /**
  * Restaurant Admin Panel JavaScript
  * This file contains all the interactive functionality for the admin panel
+ * including common utilities and shared functions
  */
 
-// ===== Tab Management =====
-/**
- * Switches between tabs within a section
- * Updates active states and content visibility
- * @param {string} tabId - The ID of the tab to show
- */
+// ==================== COMMON UTILITIES ====================
+
+// Generic Modal Functions
+function showModal(modalId) {
+    document.getElementById(modalId).style.display = 'flex';
+    document.body.style.overflow = 'hidden';
+}
+
+function closeModal(modalId) {
+    document.getElementById(modalId).style.display = 'none';
+    document.body.style.overflow = 'auto';
+}
+
+// Toast Notification System
+function showToast(message, type = 'info') {
+    const toast = document.createElement('div');
+    toast.className = `toast toast-${type}`;
+    toast.textContent = message;
+
+    document.body.appendChild(toast);
+
+    setTimeout(() => {
+        toast.classList.add('show');
+    }, 100);
+
+    setTimeout(() => {
+        toast.classList.remove('show');
+        setTimeout(() => toast.remove(), 300);
+    }, 3000);
+}
+
+// Form Validation
+function validateForm(formElement) {
+    const requiredFields = formElement.querySelectorAll('[required]');
+    let isValid = true;
+
+    requiredFields.forEach(field => {
+        if (!field.value.trim()) {
+            isValid = false;
+            field.classList.add('error');
+        } else {
+            field.classList.remove('error');
+        }
+    });
+
+    return isValid;
+}
+
+// Table Operations
+function sortTable(table, column, type = 'string') {
+    const tbody = table.querySelector('tbody');
+    const rows = Array.from(tbody.querySelectorAll('tr'));
+
+    rows.sort((a, b) => {
+        const aValue = a.cells[column].textContent;
+        const bValue = b.cells[column].textContent;
+
+        if (type === 'number') {
+            return parseFloat(aValue) - parseFloat(bValue);
+        }
+        return aValue.localeCompare(bValue);
+    });
+
+    rows.forEach(row => tbody.appendChild(row));
+}
+
+function filterTable(table, searchTerm) {
+    const rows = table.querySelectorAll('tbody tr');
+
+    rows.forEach(row => {
+        const text = row.textContent.toLowerCase();
+        row.style.display = text.includes(searchTerm.toLowerCase()) ? '' : 'none';
+    });
+}
+
+// Date Formatting
+function formatDate(date) {
+    return new Date(date).toLocaleDateString('en-US', {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric'
+    });
+}
+
+// ==================== TAB MANAGEMENT ====================
+
 function switchTab(tabId) {
     // Hide all tab contents
     document.querySelectorAll('.tab-content').forEach(tab => {
@@ -25,71 +106,30 @@ function switchTab(tabId) {
     event.currentTarget.classList.add('active');
 }
 
-// ===== Menu Management Functions =====
-/**
- * Opens the Add New Item modal
- * Initializes clickable cards after modal opens
- */
+// ==================== MENU MANAGEMENT ====================
+
 function addNewItem() {
     const modal = document.getElementById('add-item-modal');
     modal.style.display = 'flex';
-    // Initialize clickable cards after adding new item
     setTimeout(initializeClickableCards, 100);
 }
 
-/**
- * Opens the Add New Section modal
- * @param {string} categoryId - The ID of the category to add
- */
 function addNewSection() {
     showModal('add-section-modal');
 }
 
-/**
- * Opens the Edit Category modal
- * @param {string} categoryId - The ID of the category to edit
- */
 function editCategory(categoryId) {
     alert(`Editing category ${categoryId} functionality would go here`);
 }
 
-/**
- * Generic function to show any modal
- * @param {string} modalId - The ID of the modal to show
- */
-function showModal(modalId) {
-    document.getElementById(modalId).style.display = 'flex';
-    document.body.style.overflow = 'hidden';
-}
-
-/**
- * Generic function to close any modal
- * @param {string} modalId - The ID of the modal to close
- */
-function closeModal(modalId) {
-    document.getElementById(modalId).style.display = 'none';
-    document.body.style.overflow = 'auto';
-}
-
-/**
- * Opens the Edit Item modal for a specific item
- * @param {number} itemId - The ID of the item to edit
- */
 function editItem(itemId) {
     const modal = document.getElementById('edit-item-modal');
     modal.style.display = 'flex';
-    // Initialize clickable cards after editing
     setTimeout(initializeClickableCards, 100);
 }
 
-/**
- * Deletes a menu item with confirmation
- * Includes animation and success notification
- * @param {number} itemId - The ID of the item to delete
- */
 function deleteItem(itemId) {
     if (confirm('Are you sure you want to delete this menu item? This action cannot be undone.')) {
-        // In a real app, we would make an API call to delete the item
         const item = document.getElementById(`item-${itemId}`);
         item.style.transform = 'scale(0.9)';
         item.style.opacity = '0';
@@ -101,11 +141,6 @@ function deleteItem(itemId) {
     }
 }
 
-/**
- * Toggles the availability status of a menu item
- * Updates the toggle button appearance and shows notification
- * @param {number} itemId - The ID of the item to toggle
- */
 function toggleAvailability(itemId) {
     const item = document.getElementById(`item-${itemId}`);
     const toggleBtn = item.querySelector('.fa-toggle-on');
@@ -123,11 +158,6 @@ function toggleAvailability(itemId) {
     }
 }
 
-/**
- * Applies a discount to a menu item
- * Updates price display and adds discount badge
- * @param {number} itemId - The ID of the item to discount
- */
 function applyDiscount(itemId) {
     const discount = prompt('Enter discount percentage (1-99):');
 
@@ -137,7 +167,6 @@ function applyDiscount(itemId) {
         const originalPrice = parseFloat(priceElement.textContent.replace('$', ''));
         const discountPrice = originalPrice * (1 - discount / 100);
 
-        // Add or update discount badge
         let badge = item.querySelector('.menu-item-badge.discount');
         if (!badge) {
             badge = document.createElement('span');
@@ -146,10 +175,8 @@ function applyDiscount(itemId) {
         }
         badge.textContent = `${discount}% Off`;
 
-        // Update price display
         priceElement.classList.add('discounted');
 
-        // Remove existing discount price if it exists
         const existingDiscount = item.querySelector('.menu-item-discount-price');
         if (existingDiscount) existingDiscount.remove();
 
@@ -164,81 +191,8 @@ function applyDiscount(itemId) {
     }
 }
 
-/**
- * Shows a toast notification message
- * @param {string} message - The message to display
- * @param {string} type - The type of notification (success, warning, error)
- */
-function showToast(message, type) {
-    // In a real app, we would implement a proper toast notification system
-    console.log(`${type}: ${message}`);
-}
+// ==================== TAG MANAGEMENT ====================
 
-// ===== Form Event Listeners =====
-/**
- * Handles the Add Item form submission
- * Prevents default form submission and shows success message
- */
-document.getElementById('add-item-form').addEventListener('submit', function (e) {
-    e.preventDefault();
-    closeModal('add-item-modal');
-    showToast('Menu item added successfully', 'success');
-    // In a real app, we would submit the form data to the server
-});
-
-/**
- * Handles the Add Section form submission
- * Prevents default form submission and shows success message
- */
-document.getElementById('add-section-form').addEventListener('submit', function (e) {
-    e.preventDefault();
-    closeModal('add-section-modal');
-    showToast('Menu section created successfully', 'success');
-    // In a real app, we would submit the form data to the server
-});
-
-/**
- * Handles the Edit Item form submission
- * Prevents default form submission and shows success message
- */
-document.getElementById('edit-item-form').addEventListener('submit', function (e) {
-    e.preventDefault();
-    closeModal('edit-item-modal');
-    showToast('Menu item updated successfully', 'success');
-    // In a real app, we would submit the form data to the server
-});
-
-// ===== Modal Click Outside Handler =====
-/**
- * Closes modals when clicking outside the modal content
- * Restores body scroll when modal is closed
- */
-window.onclick = function (event) {
-    if (event.target.classList.contains('modal')) {
-        event.target.style.display = 'none';
-        document.body.style.overflow = 'auto';
-    }
-}
-
-// ===== Page Initialization =====
-/**
- * Initializes the page when it loads
- */
-document.addEventListener('DOMContentLoaded', function () {
-    // Initialize any tab-based navigation if present
-    const defaultTab = document.querySelector('.tab.active');
-    if (defaultTab) {
-        const tabId = defaultTab.getAttribute('data-tab');
-        switchTab(tabId);
-    }
-});
-
-// ===== Tag Management =====
-/**
- * Handles tag selection in forms
- * Shows/hides custom tag inputs based on selection
- * @param {HTMLElement} selectElement - The select element that triggered the change
- */
 function handleTagSelection(selectElement) {
     const customTagInput = selectElement.nextElementSibling;
     const customTagText = customTagInput.querySelector('.custom-tag-text');
@@ -258,36 +212,17 @@ function handleTagSelection(selectElement) {
     }
 }
 
-/**
- * Initializes tag select handlers for all tag select elements
- * Sets up event listeners for tag selection changes
- */
-document.addEventListener('DOMContentLoaded', function () {
-    const tagSelects = document.querySelectorAll('.tag-select');
-    tagSelects.forEach(select => {
-        select.addEventListener('change', function () {
-            handleTagSelection(this);
-        });
-    });
-});
+// ==================== CARD INTERACTION ====================
 
-// ===== Card Interaction =====
-/**
- * Makes all menu item cards clickable
- * Adds click handlers and ensures proper event propagation
- * Initializes on page load and after content changes
- */
 function initializeClickableCards() {
     const menuItemCards = document.querySelectorAll('.menu-item-card');
     menuItemCards.forEach(card => {
-        // Add click handler if not already present
         if (!card.hasAttribute('onclick')) {
             const itemId = card.id.split('-')[1];
             card.setAttribute('onclick', `editItem(${itemId})`);
             card.style.cursor = 'pointer';
         }
 
-        // Add stopPropagation to all action buttons
         const actionButtons = card.querySelectorAll('.action-button');
         actionButtons.forEach(button => {
             const currentOnClick = button.getAttribute('onclick');
@@ -298,9 +233,90 @@ function initializeClickableCards() {
     });
 }
 
-/**
- * Initializes clickable cards when the page loads
- */
+// ==================== EVENT LISTENERS ====================
+
 document.addEventListener('DOMContentLoaded', function () {
+    // Initialize tab-based navigation
+    const defaultTab = document.querySelector('.tab.active');
+    if (defaultTab) {
+        const tabId = defaultTab.getAttribute('data-tab');
+        switchTab(tabId);
+    }
+
+    // Initialize tag select handlers
+    const tagSelects = document.querySelectorAll('.tag-select');
+    tagSelects.forEach(select => {
+        select.addEventListener('change', function () {
+            handleTagSelection(this);
+        });
+    });
+
+    // Initialize clickable cards
     initializeClickableCards();
+
+    // Form submissions
+    const addItemForm = document.getElementById('add-item-form');
+    if (addItemForm) {
+        addItemForm.addEventListener('submit', function (e) {
+            e.preventDefault();
+            closeModal('add-item-modal');
+            showToast('Menu item added successfully', 'success');
+        });
+    }
+
+    const addSectionForm = document.getElementById('add-section-form');
+    if (addSectionForm) {
+        addSectionForm.addEventListener('submit', function (e) {
+            e.preventDefault();
+            closeModal('add-section-modal');
+            showToast('Menu section created successfully', 'success');
+        });
+    }
+
+    const editItemForm = document.getElementById('edit-item-form');
+    if (editItemForm) {
+        editItemForm.addEventListener('submit', function (e) {
+            e.preventDefault();
+            closeModal('edit-item-modal');
+            showToast('Menu item updated successfully', 'success');
+        });
+    }
 });
+
+// Modal click outside handler
+window.onclick = function (event) {
+    if (event.target.classList.contains('modal')) {
+        event.target.style.display = 'none';
+        document.body.style.overflow = 'auto';
+    }
+}
+
+// Export all functions to window object for global access
+window.adminPanel = {
+    // Common utilities
+    showModal,
+    closeModal,
+    showToast,
+    validateForm,
+    sortTable,
+    filterTable,
+    formatDate,
+
+    // Tab management
+    switchTab,
+
+    // Menu management
+    addNewItem,
+    addNewSection,
+    editCategory,
+    editItem,
+    deleteItem,
+    toggleAvailability,
+    applyDiscount,
+
+    // Tag management
+    handleTagSelection,
+
+    // Card interaction
+    initializeClickableCards
+};

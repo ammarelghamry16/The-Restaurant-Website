@@ -1,3 +1,45 @@
+<style>
+    .notification {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        padding: 15px 25px;
+        border-radius: 4px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        z-index: 1000;
+        animation: slideIn 0.3s ease-out;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+    }
+
+    .notification.success {
+        background-color: #4CAF50;
+        color: white;
+    }
+
+    .notification.error {
+        background-color: #f44336;
+        color: white;
+    }
+
+    .notification i {
+        font-size: 1.2em;
+    }
+
+    @keyframes slideIn {
+        from {
+            transform: translateX(100%);
+            opacity: 0;
+        }
+
+        to {
+            transform: translateX(0);
+            opacity: 1;
+        }
+    }
+</style>
+
 <div class="admin-container">
     <div class="content-header">
         <h1>Hero Slider Management</h1>
@@ -53,15 +95,16 @@
         <div id="slidersList" class="sliders-grid">
             <% if (typeof heroSlides !=='undefined' && heroSlides.length> 0) { %>
                 <% heroSlides.forEach((slide, index)=> { %>
-                    <div class="slider-card" data-slide-index="<%= index %>" data-subtitle="<%= slide.subtitle %>"
-                        data-title="<%= slide.title %>" data-description="<%= slide.description %>">
+                    <div class="slider-card" data-slide-index="<%= index %>" data-id="<%= slide._id %>"
+                        data-subtitle="<%= slide.subtitle %>" data-title="<%= slide.title %>"
+                        data-description="<%= slide.description %>">
                         <div class="slider-preview-container">
                             <img src="<%= slide.imagePath %>" alt="Slider <%= index + 1 %>" class="slider-preview">
                             <div class="slider-overlay">
                                 <button onclick="editSlider(<%= index %>)" class="btn-edit">
                                     <i class="fas fa-edit"></i> Edit
                                 </button>
-                                <button onclick="deleteSlider(<%= index%>)" class="btn-delete">
+                                <button onclick="deleteSlider(<%= index %>)" class="btn-delete">
                                     <i class="fas fa-trash"></i> Delete
                                 </button>
                             </div>
@@ -89,5 +132,7 @@
     </div>
 </div>
 
+<!-- Store initial slides data in a hidden element -->
+<div id="initialSlidesData" data-slides='<%- JSON.stringify(heroSlides || []) %>' style="display: none;"></div>
 
 <script type="module" src="/js/admin/home.js"></script>

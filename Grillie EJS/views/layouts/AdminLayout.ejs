@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 
+
 <%- include('../partials/Admin/Head.ejs') %>
 
 
@@ -17,7 +18,7 @@
                     <h1>Dashboard Overview</h1>
                 </div>
                 <!-- Content Body with Different Sections -->
-                <div class="content-body">
+                <div class="content-body" id="admin-content">
 
                     <%- body %>
 
@@ -25,7 +26,7 @@
             </main>
 
             <!-- JavaScript -->
-            <script type="module" src="/js/Admin/common.js"></script>
+            <script src="https://cdn.jsdelivr.net/npm/axios@1.6.7/dist/axios.min.js"></script>
             <script type="module" src="/js/admin/home.js"></script>
 
     </body>

@@ -1,12 +1,11 @@
-const HeroSlider = require('../models/HeroSlide');
+const { databaseOps } = require('../services/databaseOps');
 
 const homeController = {
     async getHome(req, res) {
         try {
-            const slides = await HeroSlider.find().sort({ createdAt: -1 });
+            const slides = await databaseOps.getAllSlides();
 
             // For initial page load, render with slides
-            console.log(`the Slides sent from database`);
             res.render('pages/main/home', {
                 heroSlides: slides,
                 layout: 'layouts/layout'
@@ -40,7 +39,7 @@ const homeController = {
     /*============================= Real Database ============================= */
     async getAllSlides(req, res) {
         try {
-            const slides = await HeroSlider.find().sort({ createdAt: -1 });
+            const slides = await databaseOps.getAllSlides();
 
             if (!slides || slides.length === 0) {
                 return res.status(404).json({

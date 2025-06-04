@@ -1,219 +1,105 @@
-import homeService from '../sockets/client-socket.js'
-
 // AdminHome.js - UI Component for Hero Slider Management
-document.addEventListener('DOMContentLoaded', function () {
 
+// ==================== GLOBAL FUNCTIONS ====================
+// Notification functions
+function showSuccessMessage(message) {
+    const notification = document.createElement('div');
+    notification.className = 'notification success';
+    notification.innerHTML = `
+        <i class="fas fa-check-circle"></i>
+        <span>${message}</span>
+    `;
+    document.body.appendChild(notification);
+
+    // Remove notification after 3 seconds
+    setTimeout(() => {
+        notification.remove();
+    }, 3000);
+}
+
+function showErrorMessage(message) {
+    const notification = document.createElement('div');
+    notification.className = 'notification error';
+    notification.innerHTML = `
+        <i class="fas fa-exclamation-circle"></i>
+        <span>${message}</span>
+    `;
+    document.body.appendChild(notification);
+
+    // Remove notification after 3 seconds
+    setTimeout(() => {
+        notification.remove();
+    }, 3000);
+}
+
+// Handle image upload and preview
+window.handleImageUpload = function (event) {
+    const file = event.target.files[0];
+    const imagePreview = document.getElementById('imagePreview');
+
+    if (file) {
+        const reader = new FileReader();
+        reader.onload = function (e) {
+            imagePreview.src = e.target.result;
+            imagePreview.style.display = 'block';
+        };
+        reader.readAsDataURL(file);
+    }
+};
+
+document.addEventListener('DOMContentLoaded', function () {
+    // ==================== DOM ELEMENTS ====================
     const addSliderForm = document.getElementById('addSliderForm');
     const imageInput = document.getElementById('imagePath');
     const imagePreview = document.getElementById('imagePreview');
     const resetFormBtn = document.getElementById('resetForm');
     const slidersList = document.getElementById('slidersList');
 
+    // ==================== INITIALIZATION ====================
+    // Get initial slides from the data attribute
+    const initialSlidesData = document.getElementById('initialSlidesData');
+    const initialSlides = initialSlidesData ? JSON.parse(initialSlidesData.dataset.slides) : [];
+    console.log('Initial slides:', initialSlides); // Debug log
+    updateSlidersList(initialSlides);
 
+    // ==================== FORM HANDLING ====================
+    // Add/Edit Slider Form Submission
+    if (addSliderForm) {
+        addSliderForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formData = new FormData(addSliderForm);
 
-    ////////////////////////// SENDING EMITS TO SERVER ////////////////////////////
-
-    // GETTING ALL SLIDES INITIALLY
-    homeService.getAllSlides();
-
-    // Add/Edit Slider
-    addSliderForm.addEventListener('submit', function (e) {
-        e.preventDefault();
-        const formData = new FormData(this);
-        const isEdit = this.dataset.editId !== undefined;
-
-        // If it's an edit and no new image is selected, remove the image requirement
-        if (isEdit && !imageInput.files[0]) {
-            formData.delete('imagePath');
-        }
-
-        if (isEdit) {
-            const slideId = this.dataset.editId;
-            homeService.updateSlider(slideId, formData);
-        } else {
-            homeService.addSlider(formData);
-        }
-    });
-
-
-
-    // EVENT LISTENERS FOR INCOMING EVENTS FROM SERVER
-    window.addEventListener('slidersFetched', (event) => {
-        console.log('Received updated slides:', event.detail);
-        updateSlidersList(event.detail);
-    });
-
-    window.addEventListener('sliderAdded', (event) => {
-        console.log('Slider added successfully:', event.detail);
-        // Add the new slider to the existing list
-        const newSlider = event.detail;
-        const slidersList = document.getElementById('slidersList');
-
-        // Create the new slider card
-        const sliderCard = createSliderCard(newSlider, newSlider.index);
-
-        // If there's a "no sliders" message, remove it
-        const noSliders = slidersList.querySelector('.no-sliders');
-        if (noSliders) {
-            noSliders.remove();
-        }
-
-        // Append the new slider card
-        slidersList.appendChild(sliderCard);
-
-        showToast('Slider added successfully!', 'success');
-        resetForm();
-    });
-
-    // Helper function to create a slider card
-    function createSliderCard(slide, index) {
-        const card = document.createElement('div');
-        card.className = 'slider-card';
-        card.dataset.slideIndex = index;
-        card.dataset.id = slide._id;
-        card.dataset.subtitle = slide.subtitle;
-        card.dataset.title = slide.title;
-        card.dataset.description = slide.description;
-
-        card.innerHTML = `
-            <div class="slider-preview-container">
-                <img src="${slide.imagePath}" alt="Slider ${index + 1}" class="slider-preview">
-                <div class="slider-overlay">
-                    <button onclick="editSlider(${index})" class="btn-edit">
-                        <i class="fas fa-edit"></i> Edit
-                    </button>
-                    <button onclick="deleteSlider(${index})" class="btn-delete">
-                        <i class="fas fa-trash"></i> Delete
-                    </button>
-                </div>
-            </div>
-            <div class="slider-info">
-                <h3>${slide.title}</h3>
-                <p class="subtitle">${slide.subtitle}</p>
-                <p class="description">${slide.description}</p>
-            </div>
-        `;
-
-        return card;
-    }
-
-    window.addEventListener('sliderUpdated', (event) => {
-        console.log('Slider updated successfully:', event.detail);
-        showToast('Slider updated successfully!', 'success');
-        resetForm();
-    });
-
-    window.addEventListener('sliderDeleted', (event) => {
-        console.log('Slider deleted successfully:', event.detail);
-        showToast('Slider deleted successfully!', 'success');
-    });
-
-    window.addEventListener('error', (event) => {
-        console.error('Error occurred:', event.detail);
-        showToast(event.detail.message || 'An error occurred', 'error');
-    });
-
-
-    // Handle image upload and preview
-    window.handleImageUpload = function (event) {
-        const file = event.target.files[0];
-        const imagePreview = document.getElementById('imagePreview');
-        const uploadPlaceholder = document.querySelector('.upload-placeholder');
-
-        if (file) {
-            // Validate file type
-            if (!file.type.match('image.*')) {
-                alert('Please select an image file');
-                event.target.value = '';
-                return;
+            try {
+                const response = await axios.post('/admin/home/slider', formData);
+                if (response.data.success) {
+                    // Use the slides from the response
+                    updateSlidersList(response.data.slides);
+                    addSliderForm.reset();
+                    imagePreview.src = '';
+                    imagePreview.style.display = 'none';
+                    showSuccessMessage('Slide added successfully!');
+                }
+            } catch (error) {
+                console.error('Error saving slider:', error);
+                showErrorMessage('Failed to save slider. Please try again.');
             }
+        });
+    }
 
-            // Create preview
-            const reader = new FileReader();
-            reader.onload = function (e) {
-                imagePreview.src = e.target.result;
-                imagePreview.style.display = 'block';
-                uploadPlaceholder.style.display = 'none';
-            };
-            reader.readAsDataURL(file);
-        } else {
-            // Reset preview if no file selected
+    // Reset Form
+    if (resetFormBtn) {
+        resetFormBtn.addEventListener('click', () => {
+            addSliderForm.reset();
             imagePreview.style.display = 'none';
-            imagePreview.src = '';
-            uploadPlaceholder.style.display = 'flex';
-        }
-    };
-
-
-
-    // Reset form
-    resetFormBtn.addEventListener('click', resetForm);
-
-    function resetForm() {
-        addSliderForm.reset();
-        const imagePreview = document.getElementById('imagePreview');
-        const uploadPlaceholder = document.querySelector('.upload-placeholder');
-
-        imagePreview.style.display = 'none';
-        imagePreview.src = '';
-        uploadPlaceholder.style.display = 'flex';
-
-        const submitBtn = addSliderForm.querySelector('button[type="submit"]');
-        submitBtn.innerHTML = '<i class="fas fa-save"></i> Add Slider';
-        delete addSliderForm.dataset.editId;
-        imageInput.removeAttribute('required');
+            addSliderForm.querySelector('button[type="submit"]').textContent = 'Add Slider';
+            addSliderForm.dataset.editIndex = '';
+        });
     }
 
-    function showToast(message, type = 'info') {
-        const toast = document.createElement('div');
-        toast.className = `toast toast-${type}`;
-        toast.textContent = message;
-        document.body.appendChild(toast);
-
-        setTimeout(() => {
-            toast.classList.add('show');
-        }, 100);
-
-        setTimeout(() => {
-            toast.classList.remove('show');
-            setTimeout(() => toast.remove(), 300);
-        }, 3000);
-    }
-
-    // Edit Slider
-    window.editSlider = function (index) {
-        const sliderCard = document.querySelector(`[data-slide-index="${index}"]`);
-        const form = document.getElementById('addSliderForm');
-
-        // Populate form with slider data
-        form.querySelector('#subtitle').value = sliderCard.dataset.subtitle;
-        form.querySelector('#title').value = sliderCard.dataset.title;
-        form.querySelector('#description').value = sliderCard.dataset.description;
-
-        // Show current image
-        const currentImage = sliderCard.querySelector('.slider-preview').src;
-        imagePreview.src = currentImage;
-        imagePreview.style.display = 'block';
-
-        // Update form for edit mode
-        form.dataset.editId = sliderCard.dataset.id;
-        form.querySelector('button[type="submit"]').innerHTML = '<i class="fas fa-save"></i> Update Slider';
-
-        // Remove required attribute from image input during edit
-        imageInput.removeAttribute('required');
-    };
-
-    // Delete Slider
-    window.deleteSlider = function (index) {
-        if (!confirm('Are you sure you want to delete this slider?')) {
-            return;
-        }
-        const sliderCard = document.querySelector(`[data-slide-index="${index}"]`);
-        homeService.deleteSlider(sliderCard.dataset.id);
-    };
-
-    // Update sliders list in the UI
+    // ==================== UI UPDATES ====================
     function updateSlidersList(slides) {
+        if (!slidersList) return;
+
         if (!slides || slides.length === 0) {
             slidersList.innerHTML = `
                 <div class="no-sliders">
@@ -249,4 +135,53 @@ document.addEventListener('DOMContentLoaded', function () {
             </div>
         `).join('');
     }
+
+    // Make functions available globally
+    window.editSlider = async function (index) {
+        try {
+            const response = await axios.get(`/admin/home/slider/${index}`);
+            const slide = response.data;
+
+            // Populate form
+            document.getElementById('subtitle').value = slide.subtitle;
+            document.getElementById('title').value = slide.title;
+            document.getElementById('description').value = slide.description;
+
+            // Set image preview
+            imagePreview.src = slide.imagePath;
+            imagePreview.style.display = 'block';
+
+            // Update form state
+            addSliderForm.querySelector('button[type="submit"]').textContent = 'Update Slider';
+            addSliderForm.dataset.editIndex = index;
+        } catch (error) {
+            console.error('Error fetching slider:', error);
+            alert('Error fetching slider details. Please try again.');
+        }
+    };
+
+    window.deleteSlider = async function (index) {
+        if (!confirm('Are you sure you want to delete this slider?')) return;
+
+        try {
+            // Get the slide ID from the data attribute
+            const sliderCard = document.querySelector(`.slider-card[data-slide-index="${index}"]`);
+            const slideId = sliderCard.dataset.id;
+
+            const response = await axios.delete(`/admin/home/slider/${slideId}`);
+
+            if (response.data.success) {
+                // Get the updated list of slides
+                const slidesResponse = await axios.get('/admin/home/sliders');
+                if (slidesResponse.data.success) {
+                    // Update the UI with the new list of slides
+                    updateSlidersList(slidesResponse.data.data);
+                    showSuccessMessage('Slide deleted successfully!');
+                }
+            }
+        } catch (error) {
+            console.error('Error deleting slider:', error);
+            showErrorMessage('Failed to delete slider. Please try again.');
+        }
+    };
 }); 

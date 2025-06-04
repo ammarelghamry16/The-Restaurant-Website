@@ -27,6 +27,10 @@ const userSchema = new mongoose.Schema({
         required: [true, 'Password is required'],
         minlength: [8, 'Password must be at least 8 characters long']
     },
+    isActive: {
+        type: Boolean,
+        default: true // Users are active by default
+    },
     phoneNumber: {
         type: String,
         trim: true,

@@ -92,50 +92,48 @@ class DatabaseOps {
         this.model = HeroSlider;
     }
 
+    // ==================== HERO SLIDER OPERATIONS ====================
 
-    async getAllSlides() {
+    async getSlideById(id) {
         try {
-            return await this.model.find().sort({ createdAt: -1 });
-        }
-        catch (error) {
+            return await this.model.findById(id);
+        } catch (error) {
             throw error;
         }
     }
 
-    /////////////////////////////////////////////////// UnChekced //////////////////////////////////
+    async getAllSlides() {
+        try {
+            return await this.model.find().sort({ createdAt: -1 });
+        } catch (error) {
+            throw error;
+        }
+    }
 
-    // Handle form data and create slide
     async addSlide(formData) {
         try {
-            // Process form data
             const slideData = {
                 subtitle: formData.subtitle,
                 title: formData.title,
                 description: formData.description,
                 imagePath: formData.imagePath,
                 isActive: true,
-                order: await this.model.countDocuments() // Set order to current count
+                order: await this.model.countDocuments()
             };
-
-            // Create in database
             return await this.model.create(slideData);
         } catch (error) {
             throw error;
         }
     }
 
-    // Handle update data and update slide
     async updateSlide(id, formData) {
         try {
-            // Process form data
             const updateData = {
                 subtitle: formData.subtitle,
                 title: formData.title,
                 description: formData.description,
                 imagePath: formData.imagePath
             };
-
-            // Update in database
             return await this.model.findByIdAndUpdate(
                 id,
                 updateData,
@@ -146,9 +144,6 @@ class DatabaseOps {
         }
     }
 
-
-
-    // Delete slide
     async deleteSlide(id) {
         try {
             const deletedSlide = await this.model.findByIdAndDelete(id);
@@ -167,6 +162,5 @@ class DatabaseOps {
 }
 
 // Create and export a singleton instance
-const databaseOpsDemo = new DatabaseOpsDemo();
 const databaseOps = new DatabaseOps();
-module.exports = [databaseOpsDemo, databaseOps];
+module.exports = { databaseOps };

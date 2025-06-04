@@ -423,20 +423,41 @@ async function handleLogin(e) {
     const password = passwordInput.value;
 
     try {
-        const response = await axios.post('/auth/login', { email, password });
+        const response = await axios.post('/auth/login',
+            { email, password },
+            { withCredentials: true } // Important for session cookies
+        );
+
         if (response.data.success) {
-            storeAuthData(
-                response.data.accessToken,
-                response.data.refreshToken,
-                response.data.user
-            );
-            isLoggedIn = true;
-            userType = response.data.user.role;
-            updateLoginButton(response.data.user.firstName);
-            closeModal();
-            showNotification('Login successful', 'success');
+            // Check user role to determine authentication method
+            if (response.data.user.role === 'user') {
+                // Handle normal user login (JWT)
+                storeAuthData(
+                    response.data.accessToken,
+                    response.data.refreshToken,
+                    response.data.user
+                );
+                isLoggedIn = true;
+                userType = 'user';
+                updateLoginButton(response.data.user.firstName);
+                closeModal();
+                showNotification('Login successful', 'success');
+            } else if (response.data.user.role === 'admin' || response.data.user.role === 'staff') {
+                // Handle admin/staff login (Session-based)
+                isLoggedIn = true;
+                userType = response.data.user.role;
+
+                // Redirect to admin dashboard
+                if (response.data.redirect) {
+                    window.location.href = response.data.redirect;
+                } else {
+                    // Fallback redirect if server doesn't provide one
+                    window.location.href = '/admin/dashboard';
+                }
+            }
         }
     } catch (error) {
+        console.error('Login error:', error);
         showNotification(error.response?.data?.message || 'Login failed', 'error');
     }
 }

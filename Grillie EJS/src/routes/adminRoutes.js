@@ -1,10 +1,11 @@
 const express = require('express');
 const router = express.Router();
-const { adminController, setAdminPath } = require('../controllers/adminController');
+const { adminController } = require('../controllers/adminController');
+const authController = require('../controllers/authController');
 const upload = require('../middleware/upload');
 const multer = require('multer');
 const path = require('path');
-const { requireRole } = require('../middleware/auth');
+const { requireRole, requireSessionAuth } = require('../middleware/authMiddleware');
 
 // Configure multer for image upload
 const storage = multer.diskStorage({
@@ -31,15 +32,20 @@ const uploadMulter = multer({
     }
 });
 
-// Apply role-based middleware to all admin routes
+// Session check route (no auth required)  
+////////// NOT USED
+router.get('/check-session', authController.checkSession);
+
+// Apply session authentication and role-based middleware to all admin routes
+router.use(requireSessionAuth);
 router.use(requireRole('admin'));
 
 // Apply the setAdminPath middleware to all admin routes
-router.use(setAdminPath);
+router.use(adminController.setAdminPath);
 
 // Admin Dashboard Routes
 router.get(['/', '/dashboard'], adminController.getDashboard);
-router.get('/home', adminController.getHomeDemo);
+router.get('/home', adminController.getHome);
 router.get('/menu', adminController.getMenu);
 router.get('/reservations', adminController.getReservations);
 router.get('/customers', adminController.getCustomers);
@@ -49,24 +55,12 @@ router.get('/settings', adminController.getSettings);
 router.get('/logout', adminController.logout);
 
 // Hero Slider Routes
+router.get('/home/sliders', adminController.getAllSlides);
 router.post('/home/slider', upload.single('imagePath'), adminController.addSlide);
 router.put('/home/slider/:id', upload.single('imagePath'), adminController.updateSlide);
 router.delete('/home/slider/:id', adminController.deleteSlide);
 
 // Image upload route
-router.post('/upload-image', uploadMulter.single('image'), (req, res) => {
-    try {
-        if (!req.file) {
-            return res.status(400).json({ error: 'No image file provided' });
-        }
-
-        // Return the relative path to the uploaded image
-        const imagePath = '/images/hero-slides/' + req.file.filename;
-        res.json({ imagePath });
-    } catch (error) {
-        console.error('Error uploading image:', error);
-        res.status(500).json({ error: 'Failed to upload image' });
-    }
-});
+router.post('/upload-image', uploadMulter.single('image'), adminController.handleImageUpload);
 
 module.exports = router; 

@@ -1,177 +1,280 @@
 const path = require('path');
 const fs = require('fs').promises;
-const HeroSlider = require('../models/HeroSlide');
+const { databaseOps } = require('../services/databaseOps');
+const User = require('../models/User');
 
-// Middleware to set path for all admin views
-const setAdminPath = (req, res, next) => {
-    res.locals.path = '/admin' + req.path;
-    next();
-};
-
-let slidesArr = [
-    {
-        imagePath: '/images/hero-slider-1.jpg',
-        subtitle: 'Tradational & Hygine',
-        title: `For the love of <br>delicious food`,
-        description: 'Come with family & feel the joy of mouthwatering food'
-    },
-    {
-        imagePath: '/images/hero-slider-2.jpg',
-        subtitle: 'delightful experience',
-        title: `Flavors Inspired by <br>
-                            the Seasons`,
-        description: 'Come with family & feel the joy of mouthwatering food'
+class AdminController {
+    constructor() {
+        // Bind methods to preserve 'this' context
+        this.setAdminPath = this.setAdminPath.bind(this);
+        this.getDashboard = this.getDashboard.bind(this);
+        this.getHome = this.getHome.bind(this);
+        this.getMenu = this.getMenu.bind(this);
+        this.getReservations = this.getReservations.bind(this);
+        this.getCustomers = this.getCustomers.bind(this);
+        this.getStaff = this.getStaff.bind(this);
+        this.getReports = this.getReports.bind(this);
+        this.getSettings = this.getSettings.bind(this);
+        this.logout = this.logout.bind(this);
+        this.getAllSlides = this.getAllSlides.bind(this);
+        this.addSlide = this.addSlide.bind(this);
+        this.updateSlide = this.updateSlide.bind(this);
+        this.deleteSlide = this.deleteSlide.bind(this);
+        this.handleImageUpload = this.handleImageUpload.bind(this);
     }
-]
 
-const adminController = {
-    // Admin Dashboard Methods
+    // ==================== HELPER METHODS ====================
+
+    /**
+     * Check if the request is an AJAX request
+     * @param {Object} req - Express request object
+     * @returns {boolean} - True if request is AJAX
+     */
+    isAjaxRequest(req) {
+        return req.xhr || req.headers['x-requested-with'] === 'XMLHttpRequest';
+    }
+
+    /**
+     * Render response based on request type (AJAX or regular)
+     * @param {Object} req - Express request object
+     * @param {Object} res - Express response object
+     * @param {string} view - View template to render
+     * @param {Object} data - Data to pass to the view
+     */
+    renderResponse(req, res, view, data = {}) {
+        if (this.isAjaxRequest(req)) {
+            // For AJAX requests, render only the content
+            res.render(view, { ...data, layout: false });
+        } else {
+            // For regular requests, render with admin layout
+            res.render(view, {
+                ...data,
+                layout: 'layouts/AdminLayout'
+            });
+        }
+    }
+
+    /**
+     * Handle image upload and return the path
+     * @param {Object} req - Express request object
+     * @param {Object} res - Express response object
+     */
+    handleImageUpload(req, res) {
+        try {
+            if (!req.file) {
+                return res.status(400).json({ error: 'No image file provided' });
+            }
+
+            // Return the relative path to the uploaded image
+            const imagePath = '/images/hero-slides/' + req.file.filename;
+            res.json({ imagePath });
+        } catch (error) {
+            console.error('Error uploading image:', error);
+            res.status(500).json({ error: 'Failed to upload image' });
+        }
+    }
+
+    // ==================== MIDDLEWARE ====================
+
+    /**
+     * Set admin path for all admin views
+     * @param {Object} req - Express request object
+     * @param {Object} res - Express response object
+     * @param {Function} next - Express next middleware function
+     */
+    setAdminPath(req, res, next) {
+        res.locals.path = '/admin' + req.path;
+        next();
+    }
+
+    // ==================== DASHBOARD METHODS ====================
+
     getDashboard(req, res) {
-        res.render('pages/admin/dashboard', {
-            layout: 'layouts/AdminLayout',
-        });
-    },
+        // Check if user is authenticated
+        if (!req.session.user) {
+            return res.redirect('/admin/login');
+        }
 
-    getHomeDemo(req, res) {
-        res.render('pages/admin/Home', {
-            layout: 'layouts/AdminLayout',
-            heroSlides: slidesArr
-        });
-    },
+        // Check if user has admin/staff role
+        if (!['admin', 'staff'].includes(req.session.user.role)) {
+            return res.status(403).json({
+                success: false,
+                message: 'Access denied. Admin privileges required.'
+            });
+        }
 
-    getOrders(req, res) {
-        res.render('pages/admin/orders', {
-            layout: 'layouts/AdminLayout'
+        this.renderResponse(req, res, 'pages/admin/dashboard', {
+            path: '/admin/dashboard',
+            title: 'Dashboard Overview',
+            user: req.session.user
         });
-    },
+    }
+
+    async getHome(req, res) {
+        try {
+            const slides = await databaseOps.getAllSlides();
+            this.renderResponse(req, res, 'pages/admin/Home', {
+                path: '/admin/home',
+                title: 'Home Management',
+                user: req.session.user,
+                heroSlides: slides
+            });
+        } catch (error) {
+            console.error('Error in getHome:', error);
+            this.renderResponse(req, res, 'pages/admin/Home', {
+                path: '/admin/home',
+                title: 'Home Management',
+                user: req.session.user,
+                heroSlides: []
+            });
+        }
+    }
 
     getMenu(req, res) {
-        res.render('pages/admin/menu', {
-            layout: 'layouts/AdminLayout'
+        this.renderResponse(req, res, 'pages/admin/menu', {
+            path: '/admin/menu',
+            title: 'Menu Management',
+            user: req.session.user
         });
-    },
+    }
 
     getReservations(req, res) {
-        res.render('pages/admin/reservations', {
-            layout: 'layouts/AdminLayout'
+        this.renderResponse(req, res, 'pages/admin/reservations', {
+            path: '/admin/reservations',
+            title: 'Reservations',
+            user: req.session.user
         });
-    },
+    }
 
     getCustomers(req, res) {
-        res.render('pages/admin/customers', {
-            layout: 'layouts/AdminLayout'
+        this.renderResponse(req, res, 'pages/admin/customers', {
+            path: '/admin/customers',
+            title: 'Customer Management',
+            user: req.session.user
         });
-    },
+    }
 
     getStaff(req, res) {
-        res.render('pages/admin/staff', {
-            layout: 'layouts/AdminLayout'
+        this.renderResponse(req, res, 'pages/admin/staff', {
+            path: '/admin/staff',
+            title: 'Staff Management',
+            user: req.session.user
         });
-    },
+    }
 
     getReports(req, res) {
-        res.render('pages/admin/reports', {
-            layout: 'layouts/AdminLayout'
+        this.renderResponse(req, res, 'pages/admin/reports', {
+            path: '/admin/reports',
+            title: 'Reports & Analytics',
+            user: req.session.user
         });
-    },
+    }
 
     getSettings(req, res) {
-        res.render('pages/admin/settings', {
-            layout: 'layouts/AdminLayout'
+        this.renderResponse(req, res, 'pages/admin/settings', {
+            path: '/admin/settings',
+            title: 'Settings',
+            user: req.session.user
         });
-    },
+    }
 
     logout(req, res) {
-        // Add your logout logic here (e.g., destroying session)
-        res.redirect('/admin/login');
-    },
+        req.session.destroy((err) => {
+            if (err) {
+                console.error('Error destroying session:', err);
+                return res.status(500).json({ error: 'Failed to logout' });
+            }
+            res.redirect('/admin/login');
+        });
+    }
 
-    // Hero Slider Methods
+    // ==================== HERO SLIDER METHODS ====================
+
     async getAllSlides(req, res) {
         try {
-            const slides = await HeroSlider.find().sort({ createdAt: -1 });
-            res.json(slides);
+            const slides = await databaseOps.getAllSlides();
+            res.json({
+                success: true,
+                data: slides
+            });
         } catch (error) {
-            res.status(500).json({ message: 'Error fetching slides', error: error.message });
+            console.error('Error fetching slides:', error);
+            res.status(500).json({
+                success: false,
+                error: error.message
+            });
         }
-    },
+    }
 
     async addSlide(req, res) {
         try {
-            if (!req.file) {
-                return res.status(400).json({ message: 'No image file provided' });
-            }
+            // Get the file path from the uploaded file
+            const imagePath = req.file ? '/images/hero-slides/' + req.file.filename : null;
 
-            const newSlide = {
-                imagePath: '/images/hero-slides/' + req.file.filename,
-                subtitle: req.body.subtitle,
-                title: req.body.title,
-                description: req.body.description
+            // Create slide data with the file path
+            const slideData = {
+                ...req.body,
+                imagePath
             };
 
-            /// HERE SUPPOSE THEN  PUT DATABASE LOGIC
-            slidesArr.push(newSlide);
-            res.status(201).json(newSlide);
+            const result = await databaseOps.addSlide(slideData);
+
+            // Get all slides after adding the new one
+            const slides = await databaseOps.getAllSlides();
+
+            res.json({
+                success: true,
+                data: result,
+                slides: slides
+            });
         } catch (error) {
-            res.status(500).json({ message: 'Error adding slide', error: error.message });
+            console.error('Error adding slide:', error);
+            res.status(500).json({ success: false, error: error.message });
         }
-    },
+    }
 
     async updateSlide(req, res) {
         try {
-            const slideId = parseInt(req.params.id);
-            const updateData = { ...req.body };
-
-            if (req.file) {
-                // Delete old image if it exists
-                const oldSlide = slidesArr[slideId];
-                if (oldSlide && oldSlide.imagePath) {
-                    const oldImagePath = path.join('public', oldSlide.imagePath);
-                    try {
-                        await fs.unlink(oldImagePath);
-                    } catch (error) {
-                        console.error('Error deleting old image:', error);
-                    }
-                }
-
-                updateData.imagePath = '/images/hero-slides/' + req.file.filename;
-            } else {
-                // If no new image is uploaded, keep the existing image path
-                updateData.imagePath = slidesArr[slideId].imagePath;
-            }
-
-            slidesArr[slideId] = { ...slidesArr[slideId], ...updateData };
-            res.json(slidesArr[slideId]);
+            const result = await databaseOps.updateSlide(req.params.id, req.body);
+            res.json(result);
         } catch (error) {
-            res.status(500).json({ message: 'Error updating slide', error: error.message });
+            console.error('Error updating slide:', error);
+            res.status(500).json({ error: error.message });
         }
-    },
+    }
 
     async deleteSlide(req, res) {
         try {
-            const slideId = parseInt(req.params.id);
-            const slide = slidesArr[slideId];
-
+            // First get the slide to get its image path
+            const slide = await databaseOps.getSlideById(req.params.id);
             if (!slide) {
-                return res.status(404).json({ message: 'Slide not found' });
+                return res.status(404).json({ success: false, error: 'Slide not found' });
             }
 
-            // Delete image file
+            // Delete the image file if it exists
             if (slide.imagePath) {
-                const imagePath = path.join('public', slide.imagePath);
+                const imagePath = path.join(__dirname, '../../public', slide.imagePath);
                 try {
                     await fs.unlink(imagePath);
+                    console.log('Image file deleted:', imagePath);
                 } catch (error) {
                     console.error('Error deleting image file:', error);
+                    // Continue with slide deletion even if image deletion fails
                 }
             }
 
-            slidesArr.splice(slideId, 1);
-            res.json({ message: 'Slide deleted successfully' });
+            // Delete the slide from database
+            const result = await databaseOps.deleteSlide(req.params.id);
+            res.json({ success: true, data: result });
         } catch (error) {
-            res.status(500).json({ message: 'Error deleting slide', error: error.message });
+            console.error('Error deleting slide:', error);
+            res.status(500).json({ success: false, error: error.message });
         }
     }
-};
+}
 
-module.exports = { adminController, setAdminPath }; 
+// Create a single instance of the controller
+const adminController = new AdminController();
+
+// Export the instance
+module.exports = { adminController }; 
