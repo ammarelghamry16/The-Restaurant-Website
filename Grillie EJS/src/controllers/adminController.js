@@ -235,11 +235,44 @@ class AdminController {
 
     async updateSlide(req, res) {
         try {
-            const result = await databaseOps.updateSlide(req.params.id, req.body);
-            res.json(result);
+            // Get the existing slide to check if we need to delete the old image
+            const existingSlide = await databaseOps.getSlideById(req.params.id);
+            if (!existingSlide) {
+                return res.status(404).json({ success: false, error: 'Slide not found' });
+            }
+
+            // If a new image was uploaded, delete the old one
+            if (req.file && existingSlide.imagePath) {
+                const oldImagePath = path.join(__dirname, '../../public', existingSlide.imagePath);
+                try {
+                    await fs.unlink(oldImagePath);
+                    console.log('Old image file deleted:', oldImagePath);
+                } catch (error) {
+                    console.error('Error deleting old image file:', error);
+                    // Continue with update even if old image deletion fails
+                }
+            }
+
+            // Create update data
+            const updateData = {
+                ...req.body,
+                imagePath: req.file ? '/images/hero-slides/' + req.file.filename : existingSlide.imagePath
+            };
+
+            // Update the slide
+            const result = await databaseOps.updateSlide(req.params.id, updateData);
+
+            // Get all slides after update
+            const slides = await databaseOps.getAllSlides();
+
+            res.json({
+                success: true,
+                data: result,
+                slides: slides
+            });
         } catch (error) {
             console.error('Error updating slide:', error);
-            res.status(500).json({ error: error.message });
+            res.status(500).json({ success: false, error: error.message });
         }
     }
 
