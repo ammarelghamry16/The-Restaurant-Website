@@ -2,7 +2,7 @@
  * add event listener on multiple elements 
  */
 
-const addEventOnElements = function (elements, eventType, callback) {
+const addEventOnElementss = function (elements, eventType, callback) {
     for (let i = 0, len = elements.length; i < len; i++) {
         elements[i].addEventListener(eventType, callback);
     }
@@ -59,11 +59,11 @@ const autoSlide = function () {
     autoSlideInterval = setInterval(slideNext, 7000);
 }
 
-addEventOnElements([heroSliderNextBtn, heroSliderPrevBtn], "mouseover", function () {
+addEventOnElementss([heroSliderNextBtn, heroSliderPrevBtn], "mouseover", function () {
     clearInterval(autoSlideInterval);
 });
 
-addEventOnElements([heroSliderNextBtn, heroSliderPrevBtn], "mouseout", autoSlide);
+addEventOnElementss([heroSliderNextBtn, heroSliderPrevBtn], "mouseout", autoSlide);
 
 window.addEventListener("load", autoSlide);
 

@@ -687,6 +687,7 @@ body.nav-active {
   background-color: var(--eerie-black-2);
   padding: 12px 0;
   border-bottom: 1px solid var(--white-alpha-10);
+  z-index: 1000;
 }
 
 .topbar-content {
@@ -1021,7 +1022,7 @@ body.nav-active {
   width: 100%;
   background-color: transparent;
   padding-block: 40px;
-  z-index: 4;
+  z-index: 999;
   border-block-end: 1px solid transparent;
   transition: var(--transition-1);
 }
@@ -1088,7 +1089,7 @@ body.nav-active {
   padding-block-end: 50px;
   overflow-y: auto;
   visibility: hidden;
-  z-index: 2;
+  z-index: 1001;
   transition: var(--transition-2);
 }
 

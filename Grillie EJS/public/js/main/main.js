@@ -3,6 +3,20 @@
 // Check if axios is loaded
 console.log('Axios available:', typeof axios !== 'undefined');
 
+// ==================== UTILITY FUNCTIONS ====================
+
+/**
+ * Add event listener to multiple elements
+ * @param {NodeList|Array} elements - Elements to add event listener to
+ * @param {string} eventType - Type of event to listen for
+ * @param {Function} callback - Function to call when event occurs
+ */
+function addEventOnElements(elements, eventType, callback) {
+    elements.forEach(element => {
+        element.addEventListener(eventType, callback);
+    });
+}
+
 /**
  * Preload
  * 
