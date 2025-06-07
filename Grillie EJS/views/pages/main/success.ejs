@@ -1,0 +1,64 @@
+<br><br><br><br><br><br>
+<link rel="stylesheet" href="/css/main/pages/success.css">
+
+<div class="success-page">
+    <div class="success-container">
+        <div class="success-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                <polyline points="22 4 12 14.01 9 11.01"></polyline>
+            </svg>
+        </div>
+        <h1>Payment Successful!</h1>
+        <p>Thank you for your order. We'll start preparing your food right away.</p>
+        <div class="order-details">
+            <h2>Order Details</h2>
+            <div id="orderDetails">
+                <!-- Order details will be loaded here -->
+            </div>
+        </div>
+        <div class="action-buttons">
+            <a href="/menu" class="btn btn-primary">Order Again</a>
+            <a href="/" class="btn btn-secondary">Return Home</a>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Get session ID from URL
+    const urlParams = new URLSearchParams(window.location.search);
+    const sessionId = urlParams.get('session_id');
+
+    if (sessionId) {
+        // Fetch order details
+        fetch(`/api/orders/session/${sessionId}`)
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    const orderDetails = document.getElementById('orderDetails');
+                    orderDetails.innerHTML = `
+                        <div class="detail-item">
+                            <span>Order ID:</span>
+                            <span>${data.order.orderId}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span>Total Amount:</span>
+                            <span>${data.order.total} EGP</span>
+                        </div>
+                        <div class="detail-item">
+                            <span>Delivery Address:</span>
+                            <span>${data.order.deliveryAddress.street}, ${data.order.deliveryAddress.city}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span>Status:</span>
+                            <span class="status-${data.order.status}">${data.order.status}</span>
+                        </div>
+                    `;
+                }
+            })
+            .catch(error => {
+                console.error('Error fetching order details:', error);
+            });
+    }
+</script>

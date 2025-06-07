@@ -1798,10 +1798,13 @@ body.nav-active {
   animation: modalFadeIn 0.3s ease;
   border: 2px solid var(--eerie-black-1);
   display: none;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
 }
 
 .profile-modal.active {
-  display: block;
+  display: flex;
 }
 
 .profile-modal h2 {
@@ -1809,6 +1812,8 @@ body.nav-active {
   font-size: 2.2rem;
   margin-bottom: 24px;
   font-family: var(--fontFamily-forum);
+  background: var(--eerie-black-1);
+  padding-bottom: 15px;
 }
 
 .profile-modal h3 {
@@ -1819,6 +1824,13 @@ body.nav-active {
 }
 
 /* Profile Form Styles */
+.profile-modal form {
+  flex: 1;
+  overflow-y: auto;
+  padding-right: 10px;
+  margin-right: -10px;
+}
+
 .profile-modal label {
   display: block;
   text-align: left;
@@ -1891,6 +1903,9 @@ body.nav-active {
   display: flex;
   gap: 15px;
   margin-top: 30px;
+  background: var(--eerie-black-1);
+  padding-top: 15px;
+  border-top: 1px solid var(--white-alpha-10);
 }
 
 .profile-actions .btn {
@@ -1936,6 +1951,7 @@ body.nav-active {
 @media (max-width: 768px) {
   .profile-modal {
     padding: 30px 20px;
+    max-height: 85vh;
   }
 
   .address-fields {
@@ -1945,5 +1961,31 @@ body.nav-active {
 
   .profile-actions {
     flex-direction: column;
+    padding: 15px 0;
   }
+}
+
+@media (max-height: 700px) {
+  .profile-modal {
+    max-height: 80vh;
+  }
+}
+
+/* Custom Scrollbar for Profile Modal */
+.profile-modal form::-webkit-scrollbar {
+  width: 6px;
+}
+
+.profile-modal form::-webkit-scrollbar-track {
+  background: var(--white-alpha-10);
+  border-radius: 3px;
+}
+
+.profile-modal form::-webkit-scrollbar-thumb {
+  background: var(--gold-crayola);
+  border-radius: 3px;
+}
+
+.profile-modal form::-webkit-scrollbar-thumb:hover {
+  background: var(--white-alpha-20);
 }

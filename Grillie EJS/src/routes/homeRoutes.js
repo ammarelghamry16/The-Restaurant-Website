@@ -13,9 +13,15 @@ router.post('/auth/logout', authController.logout);
 // Protected routes
 router.put('/auth/profile', authMiddleware.verifyAccessToken, authController.updateProfile);
 
+// Checkout routes
+router.post('/checkout', authMiddleware.verifyAccessToken, homeController.initiateCheckout);
+router.get('/success', homeController.getSuccessPage);
+router.get('/api/orders/session/:sessionId', authMiddleware.verifyAccessToken, homeController.getOrderBySession);
+
 // Public routes
 router.get('/', homeController.getHome);
 router.get('/menu', homeController.getMenuDemo);
+router.get('/api/menu', homeController.getMenuItems);
 router.get('/About', homeController.getAboutUs);
 router.get('/chefs', homeController.getOurChefs);
 router.get('/contact', homeController.getContact);
