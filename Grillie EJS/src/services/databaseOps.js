@@ -1,166 +1,114 @@
-const HeroSlider = require('../models/HeroSlide.js');
-
-class DatabaseOpsDemo {
-    slidesArr = [
-        {
-            id: 0,
-            imagePath: '/images/hero-slider-1.jpg',
-            subtitle: 'Tradational & Hygine',
-            title: `For the love of <br>delicious food`,
-            description: 'Come with family & feel the joy of mouthwatering food'
-        },
-        {
-            id: 1,
-            imagePath: '/images/hero-slider-1.jpg',
-            subtitle: 'Tradational & Hygine',
-            title: `For the love of <br>delicious food`,
-            description: 'Come with family & feel the joy of mouthwatering food'
-        },
-        {
-            id: 2,
-            imagePath: '/images/hero-slider-2.jpg',
-            subtitle: 'delightful experience',
-            title: `Flavors Inspired by <br>
-                                the Seasons`,
-            description: 'Come with family & feel the joy of mouthwatering food'
-        }
-    ]
-
-    getAllSlidesDemo() {
-        return this.slidesArr
-    };
-
-    addSlideDemo(data) {
-        if (!data.subtitle || !data.title || !data.description) {
-            throw new Error('Missing required fields');
-        }
-        // Add id based on array length
-        const newSlide = {
-            ...data,
-            id: this.slidesArr.length
-        };
-        this.slidesArr.push(newSlide);
-        console.log('Updated slides array:', this.slidesArr);
-        return newSlide;
-    }
-
-    updateSlideDemo(id, formData) {
-        // Find the slide by id
-        const slideIndex = this.slidesArr.findIndex(slide => slide.id === id);
-
-        if (slideIndex === -1) {
-            throw new Error('Slide not found');
-        }
-
-        // Update the slide while preserving its id
-        const updatedSlide = {
-            ...this.slidesArr[slideIndex],
-            ...formData,
-            id: id // Preserve the original id
-        };
-
-        // Replace the old slide with the updated one
-        this.slidesArr[slideIndex] = updatedSlide;
-
-        console.log('Updated slides array:', this.slidesArr);
-        return updatedSlide;
-    }
-
-    deleteSlideDemo(id) {
-        const slideIndex = this.slidesArr.findIndex(slide => slide.id === id);
-
-        if (slideIndex === -1) {
-            throw new Error('Slide not found');
-        }
-
-        // Remove the slide
-        this.slidesArr.splice(slideIndex, 1);
-
-        // Reindex remaining slides
-        this.slidesArr = this.slidesArr.map((slide, index) => ({
-            ...slide,
-            id: index
-        }));
-
-        console.log('Updated slides array after deletion:', this.slidesArr);
-        return { id };
-    }
-}
+const mongoose = require('mongoose');
+const HeroSlider = require('../models/HeroSlide');
+const MenuItem = require('../models/MenuItem');
 
 class DatabaseOps {
     constructor() {
-        this.model = HeroSlider;
-    }
+        this.heroSlider = {
+            addSlide: async (slideData) => {
+                try {
+                    const slide = new HeroSlider(slideData);
+                    await slide.save();
+                    return slide;
+                } catch (error) {
+                    console.error('Error adding slide:', error);
+                    throw error;
+                }
+            },
 
-    // ==================== HERO SLIDER OPERATIONS ====================
+            updateSlide: async (id, updateData) => {
+                try {
+                    const slide = await HeroSlider.findByIdAndUpdate(
+                        id,
+                        updateData,
+                        { new: true }
+                    );
+                    return slide;
+                } catch (error) {
+                    console.error('Error updating slide:', error);
+                    throw error;
+                }
+            },
 
-    async getSlideById(id) {
-        try {
-            return await this.model.findById(id);
-        } catch (error) {
-            throw error;
-        }
-    }
+            deleteSlide: async (id) => {
+                try {
+                    await HeroSlider.findByIdAndDelete(id);
+                    return true;
+                } catch (error) {
+                    console.error('Error deleting slide:', error);
+                    throw error;
+                }
+            },
 
-    async getAllSlides() {
-        try {
-            return await this.model.find().sort({ createdAt: -1 });
-        } catch (error) {
-            throw error;
-        }
-    }
-
-    async addSlide(formData) {
-        try {
-            const slideData = {
-                subtitle: formData.subtitle,
-                title: formData.title,
-                description: formData.description,
-                imagePath: formData.imagePath,
-                isActive: true,
-                order: await this.model.countDocuments()
-            };
-            return await this.model.create(slideData);
-        } catch (error) {
-            throw error;
-        }
-    }
-
-    async updateSlide(id, formData) {
-        try {
-            const updateData = {
-                subtitle: formData.subtitle,
-                title: formData.title,
-                description: formData.description,
-                imagePath: formData.imagePath
-            };
-            return await this.model.findByIdAndUpdate(
-                id,
-                updateData,
-                { new: true }
-            );
-        } catch (error) {
-            throw error;
-        }
-    }
-
-    async deleteSlide(id) {
-        try {
-            const deletedSlide = await this.model.findByIdAndDelete(id);
-            if (deletedSlide) {
-                // Update order of remaining slides
-                const remainingSlides = await this.model.find().sort({ order: 1 });
-                for (let i = 0; i < remainingSlides.length; i++) {
-                    await this.model.findByIdAndUpdate(remainingSlides[i]._id, { order: i });
+            getAllSlides: async () => {
+                try {
+                    const slides = await HeroSlider.find().sort({ order: 1 });
+                    return slides;
+                } catch (error) {
+                    console.error('Error getting slides:', error);
+                    throw error;
                 }
             }
-            return deletedSlide;
-        } catch (error) {
-            throw error;
-        }
+        };
+
+        this.menu = {
+            getAllMenuItems: async () => {
+                try {
+                    const items = await MenuItem.find();
+                    return items;
+                } catch (error) {
+                    console.error('Error getting menu items:', error);
+                    throw error;
+                }
+            },
+
+            getMenuItemById: async (id) => {
+                try {
+                    const item = await MenuItem.findById(id);
+                    return item;
+                } catch (error) {
+                    console.error('Error getting menu item:', error);
+                    throw error;
+                }
+            },
+
+            addMenuItem: async (itemData) => {
+                try {
+                    const item = new MenuItem(itemData);
+                    await item.save();
+                    return item;
+                } catch (error) {
+                    console.error('Error adding menu item:', error);
+                    throw error;
+                }
+            },
+
+            updateMenuItem: async (id, updateData) => {
+                try {
+                    const item = await MenuItem.findByIdAndUpdate(
+                        id,
+                        updateData,
+                        { new: true }
+                    );
+                    return item;
+                } catch (error) {
+                    console.error('Error updating menu item:', error);
+                    throw error;
+                }
+            },
+
+            deleteMenuItem: async (id) => {
+                try {
+                    await MenuItem.findByIdAndDelete(id);
+                    return true;
+                } catch (error) {
+                    console.error('Error deleting menu item:', error);
+                    throw error;
+                }
+            }
+        };
     }
 }
 
-// Create and export a singleton instance
 const databaseOps = new DatabaseOps();
-module.exports = { databaseOps };
+module.exports = databaseOps;
