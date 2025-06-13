@@ -39,8 +39,8 @@ const uploadMulter = multer({
 router.get('/check-session', authController.checkSession);
 
 // Apply session authentication and role-based middleware to all admin routes
-router.use(requireSessionAuth);
-router.use(requireRole('admin'));
+// router.use(requireSessionAuth);
+// router.use(requireRole('admin'));
 
 // Apply the setAdminPath middleware to all admin routes
 router.use(adminController.setAdminPath);
@@ -68,7 +68,7 @@ router.post('/upload-image', uploadMulter.single('image'), adminController.handl
 
 /*======================================================*/
 // Get all reservations with filtersAdd commentMore actions
-router.get('/api/reservations', requireSessionAuth, async (req, res) => {
+router.get('/api/reservations', async (req, res) => {
     try {
         const { status } = req.query;
         let query = {};
@@ -115,7 +115,7 @@ router.get('/api/reservations/:id', async (req, res) => {
 });
 
 // Update reservation status
-router.put('/api/reservations/:id/status', requireSessionAuth, async (req, res) => {
+router.put('/api/reservations/:id/status', async (req, res) => {
     try {
         const { status } = req.body;
         const validStatuses = ['pending', 'confirmed', 'cancelled'];
