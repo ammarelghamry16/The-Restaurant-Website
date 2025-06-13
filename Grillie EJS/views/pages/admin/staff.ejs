@@ -1,0 +1,62 @@
+<!-- Staff Management Section -->
+<div class="section-header">
+    <h2>Staff Management</h2>
+    <button class="btn-primary">
+        <i class="fas fa-plus"></i> Add Staff
+    </button>
+</div>
+
+<div class="staff-content">
+    <div class="staff-filters">
+        <div class="filter-group">
+            <label for="role-filter">Role:</label>
+            <select id="role-filter" class="form-control">
+                <option value="all">All Roles</option>
+                <option value="chef">Chef</option>
+                <option value="waiter">Waiter</option>
+                <option value="manager">Manager</option>
+                <option value="kitchen">Kitchen Staff</option>
+            </select>
+        </div>
+        <div class="filter-group">
+            <label for="status-filter">Status:</label>
+            <select id="status-filter" class="form-control">
+                <option value="all">All</option>
+                <option value="active">Active</option>
+                <option value="on-leave">On Leave</option>
+                <option value="inactive">Inactive</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="staff-grid">
+        <!-- Sample staff card -->
+        <div class="staff-card">
+            <div class="staff-image">
+                <img src="https://randomuser.me/api/portraits/men/32.jpg" alt="Staff Member">
+                <span class="status-badge active">Active</span>
+            </div>
+            <div class="staff-info">
+                <h3>John Smith</h3>
+                <p class="role">Head Chef</p>
+                <p class="contact">
+                    <i class="fas fa-envelope"></i> john@restaurant.com<br>
+                    <i class="fas fa-phone"></i> +1 234 567 890
+                </p>
+                <div class="staff-actions">
+                    <button class="btn-icon" title="Edit">
+                        <i class="fas fa-edit"></i>
+                    </button>
+                    <button class="btn-icon" title="Schedule">
+                        <i class="fas fa-calendar"></i>
+                    </button>
+                    <button class="btn-icon" title="Delete">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="/js/admin/staff.js"></script>

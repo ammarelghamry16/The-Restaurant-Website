@@ -1,0 +1,65 @@
+<!-- Reservation Management Section -->
+<div class="section-header">
+    <h2>Reservation Management</h2>
+    <button class="btn-primary">
+        <i class="fas fa-plus"></i> New Reservation
+    </button>
+</div>
+
+<div class="reservations-content">
+    <div class="reservations-filters">
+        <div class="filter-group">
+            <label for="date-filter">Date:</label>
+            <input type="date" id="date-filter" class="form-control">
+        </div>
+        <div class="filter-group">
+            <label for="status-filter">Status:</label>
+            <select id="status-filter" class="form-control">
+                <option value="all">All</option>
+                <option value="pending">Pending</option>
+                <option value="confirmed">Confirmed</option>
+                <option value="cancelled">Cancelled</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="reservations-table">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Customer</th>
+                    <th>Date</th>
+                    <th>Time</th>
+                    <th>Guests</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- Sample reservation data -->
+                <tr>
+                    <td>#1234</td>
+                    <td>John Doe</td>
+                    <td>2024-03-20</td>
+                    <td>19:00</td>
+                    <td>4</td>
+                    <td><span class="badge badge-pending">Pending</span></td>
+                    <td>
+                        <button class="btn-icon" title="View Details">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                        <button class="btn-icon" title="Edit">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="btn-icon" title="Delete">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script src="/js/admin/reservations.js"></script>

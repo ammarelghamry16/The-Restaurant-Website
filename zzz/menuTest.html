@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gourmet Restaurant - Menu</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="menuTest.css">
+</head>
+
+<body>
+    <!-- Navigation Bar -->
+    <nav class="main-nav">
+        <div class="nav-container">
+            <div class="logo">
+                <i class="fas fa-utensils"></i>
+                <h1>Gourmet Restaurant</h1>
+            </div>
+            <div class="nav-links">
+                <a href="#" class="active">Menu</a>
+                <a href="#reservations">Reservations</a>
+                <a href="#orders">Orders</a>
+                <a href="#account">Account</a>
+            </div>
+            <div class="nav-actions">
+                <button id="themeToggle" class="icon-btn" aria-label="Toggle theme">
+                    <i class="fas fa-moon"></i>
+                </button>
+                <button id="basketToggle" class="icon-btn" aria-label="View basket">
+                    <i class="fas fa-shopping-basket"></i>
+                    <span class="basket-count">0</span>
+                </button>
+                <button id="userMenu" class="icon-btn" aria-label="User menu">
+                    <i class="fas fa-user"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Hero Section -->
+        <section class="hero-section">
+            <div class="hero-content">
+                <h2>Discover Our Culinary Journey</h2>
+                <p>Experience the finest dining with our carefully crafted menu</p>
+                <div class="hero-actions">
+                    <button class="btn primary" onclick="scrollToMenu()">View Menu</button>
+                    <button class="btn secondary" onclick="showReservationModal()">Make Reservation</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Search and Filter Section -->
+        <section class="search-section">
+            <div class="search-container">
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="searchInput" placeholder="Search menu items...">
+                    <button id="clearSearch" class="icon-btn">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="filter-options">
+                    <button class="filter-btn active" data-filter="all">All</button>
+                    <button class="filter-btn" data-filter="dietary">Dietary</button>
+                    <button class="filter-btn" data-filter="cuisine">Cuisine</button>
+                    <button class="filter-btn" data-filter="price">Price</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Menu Categories -->
+        <section class="menu-categories">
+            <div class="category-tabs">
+                <button class="category-tab active" data-category="all">
+                    <i class="fas fa-th-large"></i> All
+                </button>
+                <button class="category-tab" data-category="appetizers">
+                    <i class="fas fa-utensils"></i> Appetizers
+                </button>
+                <button class="category-tab" data-category="main-courses">
+                    <i class="fas fa-drumstick-bite"></i> Main Courses
+                </button>
+                <button class="category-tab" data-category="desserts">
+                    <i class="fas fa-ice-cream"></i> Desserts
+                </button>
+                <button class="category-tab" data-category="beverages">
+                    <i class="fas fa-glass-martini-alt"></i> Beverages
+                </button>
+                <button class="category-tab" data-category="chef-specials">
+                    <i class="fas fa-star"></i> Chef's Specials
+                </button>
+                <button class="category-tab" data-category="seasonal">
+                    <i class="fas fa-leaf"></i> Seasonal
+                </button>
+            </div>
+        </section>
+
+        <!-- Menu Items Grid -->
+        <section class="menu-items-section">
+            <div class="menu-items-container">
+                <!-- Menu items will be dynamically loaded here -->
+                <div class="skeleton-loader">
+                    <!-- Skeleton loading animation -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Dietary Preferences -->
+        <section class="dietary-preferences">
+            <h3>Dietary Preferences</h3>
+            <div class="preference-tags">
+                <button class="preference-tag" data-preference="vegetarian">
+                    <i class="fas fa-seedling"></i> Vegetarian
+                </button>
+                <button class="preference-tag" data-preference="vegan">
+                    <i class="fas fa-leaf"></i> Vegan
+                </button>
+                <button class="preference-tag" data-preference="gluten-free">
+                    <i class="fas fa-bread-slice"></i> Gluten-Free
+                </button>
+                <button class="preference-tag" data-preference="halal">
+                    <i class="fas fa-moon"></i> Halal
+                </button>
+                <button class="preference-tag" data-preference="kosher">
+                    <i class="fas fa-star-of-david"></i> Kosher
+                </button>
+            </div>
+        </section>
+    </main>
+
+    <!-- Shopping Basket Sidebar -->
+    <div id="basketSidebar" class="basket-sidebar">
+        <div class="basket-header">
+            <h2>Your Order</h2>
+            <button id="closeBasket" class="close-btn">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="basket-items">
+            <!-- Basket items will be dynamically loaded here -->
+        </div>
+        <div class="basket-summary">
+            <div class="subtotal">
+                <span>Subtotal:</span>
+                <span class="amount">$0.00</span>
+            </div>
+            <div class="delivery-fee">
+                <span>Delivery Fee:</span>
+                <span class="amount">$2.99</span>
+            </div>
+            <div class="total">
+                <span>Total:</span>
+                <span class="amount">$0.00</span>
+            </div>
+            <div class="order-type">
+                <button class="order-type-btn active" data-type="dine-in">Dine In</button>
+                <button class="order-type-btn" data-type="delivery">Delivery</button>
+                <button class="order-type-btn" data-type="pickup">Pickup</button>
+            </div>
+            <button class="checkout-btn">
+                <i class="fas fa-lock"></i>
+                Proceed to Checkout
+            </button>
+        </div>
+    </div>
+
+    <!-- Reservation Modal -->
+    <div id="reservationModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Make a Reservation</h2>
+                <button class="close-modal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="reservationForm" class="reservation-form">
+                    <div class="form-group">
+                        <label for="reservationDate">Date</label>
+                        <input type="date" id="reservationDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="reservationTime">Time</label>
+                        <input type="time" id="reservationTime" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="partySize">Party Size</label>
+                        <select id="partySize" required>
+                            <option value="1">1 Person</option>
+                            <option value="2">2 People</option>
+                            <option value="3">3 People</option>
+                            <option value="4">4 People</option>
+                            <option value="5">5 People</option>
+                            <option value="6">6 People</option>
+                            <option value="7">7 People</option>
+                            <option value="8">8 People</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="specialRequests">Special Requests</label>
+                        <textarea id="specialRequests" rows="3"></textarea>
+                    </div>
+                    <button type="submit" class="btn primary">Confirm Reservation</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Item Detail Modal -->
+    <div id="itemDetailModal" class="modal">
+        <div class="modal-content item-detail">
+            <div class="modal-header">
+                <h2>Item Details</h2>
+                <button class="close-modal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="item-detail-content">
+                <div class="item-detail-image-container">
+                    <img src="" alt="" class="item-detail-image">
+                </div>
+                <div class="item-detail-info">
+                    <h3 class="item-detail-title"></h3>
+                    <p class="item-detail-description"></p>
+                    <div class="item-detail-meta">
+                        <span class="calories"></span>
+                        <span class="prep-time"></span>
+                    </div>
+
+                    <!-- Size Selection -->
+                    <div class="size-selection">
+                        <h4>Select Size</h4>
+                        <div class="size-options">
+                            <label class="size-option">
+                                <input type="radio" name="size" value="small">
+                                <span class="size-label">Small</span>
+                                <span class="size-price"></span>
+                            </label>
+                            <label class="size-option">
+                                <input type="radio" name="size" value="medium" checked>
+                                <span class="size-label">Medium</span>
+                                <span class="size-price"></span>
+                            </label>
+                            <label class="size-option">
+                                <input type="radio" name="size" value="large">
+                                <span class="size-label">Large</span>
+                                <span class="size-price"></span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Combo Options -->
+                    <div class="combo-options">
+                        <h4>Add to Combo</h4>
+                        <div class="combo-items">
+                            <label class="combo-item">
+                                <input type="checkbox" name="combo" value="fries">
+                                <span class="combo-label">French Fries</span>
+                                <span class="combo-price">+$2.99</span>
+                            </label>
+                            <label class="combo-item">
+                                <input type="checkbox" name="combo" value="drink">
+                                <span class="combo-label">Soft Drink</span>
+                                <span class="combo-price">+$1.99</span>
+                            </label>
+                            <label class="combo-item">
+                                <input type="checkbox" name="combo" value="salad">
+                                <span class="combo-label">Side Salad</span>
+                                <span class="combo-price">+$3.99</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Quantity Selection -->
+                    <div class="quantity-selection">
+                        <h4>Quantity</h4>
+                        <div class="quantity-controls">
+                            <button class="quantity-btn decrease">-</button>
+                            <input type="number" class="quantity-input" value="1" min="1" max="10">
+                            <button class="quantity-btn increase">+</button>
+                        </div>
+                    </div>
+
+                    <!-- Special Instructions -->
+                    <div class="special-instructions">
+                        <h4>Special Instructions</h4>
+                        <textarea placeholder="Add any special requests or preferences..."></textarea>
+                    </div>
+
+                    <!-- Total Price -->
+                    <div class="item-total">
+                        <span>Total:</span>
+                        <span class="total-price"></span>
+                    </div>
+
+                    <!-- Add to Cart Button -->
+                    <button class="btn primary add-to-cart-btn">
+                        <i class="fas fa-shopping-cart"></i>
+                        Add to Cart
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div id="toastContainer" class="toast-container"></div>
+
+    <!-- User Menu Dropdown -->
+    <div id="userMenuDropdown" class="dropdown-menu">
+        <div class="dropdown-header">
+            <i class="fas fa-user-circle"></i>
+            <span>Welcome, Guest</span>
+        </div>
+        <div class="dropdown-items">
+            <a href="#account" class="dropdown-item">
+                <i class="fas fa-user"></i> My Account
+            </a>
+            <a href="#orders" class="dropdown-item">
+                <i class="fas fa-list"></i> Order History
+            </a>
+            <a href="#favorites" class="dropdown-item">
+                <i class="fas fa-heart"></i> Favorites
+            </a>
+            <a href="#settings" class="dropdown-item">
+                <i class="fas fa-cog"></i> Settings
+            </a>
+            <button class="dropdown-item" id="logoutBtn">
+                <i class="fas fa-sign-out-alt"></i> Logout
+            </button>
+        </div>
+    </div>
+
+    <script src="menuTest.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Willy's Kitchen - Menu</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="willys-menu.css">
+</head>
+
+<body>
+    <!-- Header -->
+    <header class="main-header">
+        <div class="header-container">
+            <div class="logo">
+                <img src="willys-logo.png" alt="Willy's Kitchen">
+            </div>
+            <nav class="main-nav">
+                <ul class="nav-links">
+                    <li><a href="#" class="active">Menu</a></li>
+                    <li><a href="#locations">Locations</a></li>
+                    <li><a href="#track-order">Track Order</a></li>
+                    <li><a href="#leaderboard">Leaderboard</a></li>
+                </ul>
+            </nav>
+            <div class="header-actions">
+                <button class="lang-btn">EN</button>
+                <button class="cart-btn">
+                    <i class="fas fa-shopping-cart"></i>
+                    <span class="cart-count">0</span>
+                </button>
+                <button class="login-btn">Sign In</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Menu Categories -->
+    <section class="menu-categories">
+        <div class="categories-container">
+            <button class="category-btn active" data-category="offers">Offers</button>
+            <button class="category-btn" data-category="burger-meals">Burger Meals</button>
+            <button class="category-btn" data-category="burgers">Burgers</button>
+            <button class="category-btn" data-category="chicken-meals">Chicken Meals</button>
+            <button class="category-btn" data-category="chicken">Chicken</button>
+            <button class="category-btn" data-category="nacho-meals">Nacho Meals</button>
+            <button class="category-btn" data-category="nacho">Nacho</button>
+            <button class="category-btn" data-category="sides">Sides</button>
+            <button class="category-btn" data-category="sauces">Sauces</button>
+            <button class="category-btn" data-category="dessert">Dessert</button>
+            <button class="category-btn" data-category="drinks">Drinks</button>
+        </div>
+    </section>
+
+    <!-- Menu Items Grid -->
+    <main class="menu-items">
+        <div class="menu-container">
+            <!-- Items will be dynamically loaded here -->
+        </div>
+    </main>
+
+    <!-- Cart Sidebar -->
+    <div class="cart-sidebar">
+        <div class="cart-header">
+            <h2>Your Order</h2>
+            <button class="close-cart">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="cart-items">
+            <!-- Cart items will be dynamically loaded here -->
+        </div>
+        <div class="cart-summary">
+            <div class="subtotal">
+                <span>Subtotal:</span>
+                <span class="amount">0.00 EGP</span>
+            </div>
+            <div class="delivery-fee">
+                <span>Delivery Fee:</span>
+                <span class="amount">0.00 EGP</span>
+            </div>
+            <div class="total">
+                <span>Total:</span>
+                <span class="amount">0.00 EGP</span>
+            </div>
+            <button class="checkout-btn">Complete Your Order & Gain XP</button>
+        </div>
+    </div>
+
+    <!-- Item Detail Modal -->
+    <div class="item-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Item Details</h2>
+                <button class="close-modal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="item-image">
+                    <img src="" alt="">
+                </div>
+                <div class="item-info">
+                    <h3 class="item-name"></h3>
+                    <p class="item-description"></p>
+                    <div class="item-price"></div>
+
+                    <!-- Size Options -->
+                    <div class="size-options">
+                        <h4>Select Size</h4>
+                        <div class="options-grid">
+                            <!-- Size options will be dynamically loaded -->
+                        </div>
+                    </div>
+
+                    <!-- Add-ons -->
+                    <div class="add-ons">
+                        <h4>Add-ons</h4>
+                        <div class="add-ons-grid">
+                            <!-- Add-ons will be dynamically loaded -->
+                        </div>
+                    </div>
+
+                    <!-- Quantity -->
+                    <div class="quantity-selector">
+                        <button class="quantity-btn decrease">-</button>
+                        <input type="number" value="1" min="1" max="10">
+                        <button class="quantity-btn increase">+</button>
+                    </div>
+
+                    <!-- Special Instructions -->
+                    <div class="special-instructions">
+                        <h4>Special Instructions</h4>
+                        <textarea placeholder="Add any special requests..."></textarea>
+                    </div>
+
+                    <!-- Total -->
+                    <div class="modal-total">
+                        <span>Total:</span>
+                        <span class="total-amount"></span>
+                    </div>
+
+                    <button class="add-to-cart-btn">Add to Cart</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Login Modal -->
+    <div class="login-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Login</h2>
+                <button class="close-modal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form class="login-form">
+                    <div class="form-group">
+                        <label for="username">Username or email address *</label>
+                        <input type="text" id="username" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="password">Password *</label>
+                        <input type="password" id="password" required>
+                    </div>
+                    <div class="form-options">
+                        <label>
+                            <input type="checkbox"> Remember me
+                        </label>
+                        <a href="#" class="forgot-password">Lost your password?</a>
+                    </div>
+                    <button type="submit" class="login-submit">Log in</button>
+                </form>
+                <div class="social-login">
+                    <button class="facebook-btn">
+                        <i class="fab fa-facebook"></i>
+                        Continue with Facebook
+                    </button>
+                    <button class="apple-btn">
+                        <i class="fab fa-apple"></i>
+                        Continue with Apple
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="willys-menu.js"></script>
+</body>
+
+</html>

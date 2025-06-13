@@ -1,0 +1,248 @@
+<!-- Top Bar-->
+
+<div class="topbar" data-turbo-permanent>
+    <div class="container">
+        <div class="topbar-content">
+            <!-- Left Section -->
+            <div class="topbar-left">
+                <address class="topbar-item">
+                    <div class="icon">
+                        <ion-icon name="location-outline" aria-hidden="true"></ion-icon>
+                    </div>
+                    <span class="span">Restaurant St, Delicious City, London 9578, UK</span>
+                </address>
+
+                <div class="separator"></div>
+
+                <div class="topbar-item">
+                    <div class="icon">
+                        <ion-icon name="time-outline" aria-hidden="true"></ion-icon>
+                    </div>
+                    <span class="span">Daily : 8.00 am to 10.00 pm</span>
+                </div>
+            </div>
+
+            <!-- Right Section -->
+            <div class="topbar-right">
+                <a href="tel:+11234567890" class="topbar-item">
+                    <div class="icon">
+                        <ion-icon name="call-outline" aria-hidden="true"></ion-icon>
+                    </div>
+                    <span class="span">+1 123 456 7890</span>
+                </a>
+
+                <div class="separator"></div>
+
+                <a href="mailto:booking@restaurant.com" class="topbar-item">
+                    <div class="icon">
+                        <ion-icon name="mail-outline" aria-hidden="true"></ion-icon>
+                    </div>
+                    <span class="span">booking@restaurant.com</span>
+                </a>
+
+                <div class="separator"></div>
+
+                <!-- Enhanced Login Button -->
+                <div class="auth-section">
+                    <button id="loginButton" class="login-btn">
+                        <span class="text text-1">
+                            <ion-icon name="person-outline"></ion-icon>
+                            Sign In
+                        </span>
+                        <span class="text text-2" aria-hidden="true">
+                            <ion-icon name="person-outline"></ion-icon>
+                            Sign In
+                        </span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Structure -->
+<div class="modal-overlay" id="loginModal">
+    <div class="login-modal active">
+        <button class="close-modal" id="closeLoginModal">&times;</button>
+        <h2>Welcome Back</h2>
+        <p class="modal-subtitle">Sign in to continue to your account</p>
+
+        <!-- Social Login Buttons -->
+        <div class="social-login">
+            <button class="social-btn google" id="googleLogin">
+                <i class="fab fa-google"></i>
+                Continue with Google
+            </button>
+            <button class="social-btn facebook" id="facebookLogin">
+                <i class="fab fa-facebook-f"></i>
+                Continue with Facebook
+            </button>
+            <button class="social-btn apple" id="appleLogin">
+                <i class="fab fa-apple"></i>
+                Continue with Apple
+            </button>
+        </div>
+
+        <div class="divider">
+            <span>or</span>
+        </div>
+
+        <form id="loginForm">
+            <label for="email">Email</label>
+            <input type="email" id="email" name="email" placeholder="Enter your email" required>
+
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password" placeholder="Enter your password" required>
+
+            <div class="form-options">
+                <div class="show-password">
+                    <input type="checkbox" id="showPassword">
+                    <label for="showPassword">Show Password</label>
+                </div>
+                <a href="#" class="forgot-password">Forgot Password?</a>
+            </div>
+
+            <a href="#" class="btn btn-secondary submit-btn" id="loginSubmitBtn">
+                <span class="text text-1">Sign In</span>
+                <span class="text text-2" aria-hidden="true">Sign In</span>
+            </a>
+        </form>
+        <div class="signup-link">
+            Don't have an account? <a href="#" id="showSignupModal">Create Account</a>
+        </div>
+    </div>
+
+    <div class="signup-modal">
+        <button class="close-modal" id="closeSignupModal">&times;</button>
+        <h2>Create Account</h2>
+        <p class="modal-subtitle">Join us and start your culinary journey</p>
+
+        <!-- Social Login Buttons -->
+        <div class="social-login">
+            <button class="social-btn google" id="googleSignup">
+                <i class="fab fa-google"></i>
+                Continue with Google
+            </button>
+            <button class="social-btn facebook" id="facebookSignup">
+                <i class="fab fa-facebook-f"></i>
+                Continue with Facebook
+            </button>
+            <button class="social-btn apple" id="appleSignup">
+                <i class="fab fa-apple"></i>
+                Continue with Apple
+            </button>
+        </div>
+
+        <div class="divider">
+            <span>or</span>
+        </div>
+
+        <form id="signupForm">
+            <div class="name-fields">
+                <div class="name-field">
+                    <label for="signupFirstName">First Name</label>
+                    <input type="text" id="signupFirstName" name="firstName" placeholder="Enter first name" required>
+                </div>
+                <div class="name-field">
+                    <label for="signupLastName">Last Name</label>
+                    <input type="text" id="signupLastName" name="lastName" placeholder="Enter last name" required>
+                </div>
+            </div>
+
+            <label for="signupEmail">Email</label>
+            <input type="email" id="signupEmail" name="email" placeholder="Enter your email" required>
+
+            <label for="signupPassword">Password</label>
+            <input type="password" id="signupPassword" name="password" placeholder="Create a password" required>
+
+            <label for="confirmPassword">Confirm Password</label>
+            <input type="password" id="confirmPassword" name="confirmPassword" placeholder="Confirm your password"
+                required>
+
+            <div class="form-options">
+                <div class="show-password">
+                    <input type="checkbox" id="showSignupPassword">
+                    <label for="showSignupPassword">Show Password</label>
+                </div>
+            </div>
+
+            <a href="#" class="btn btn-secondary submit-btn" id="signupSubmitBtn">
+                <span class="text text-1">Create Account</span>
+                <span class="text text-2" aria-hidden="true">Create Account</span>
+            </a>
+        </form>
+        <div class="login-link">
+            Already have an account? <a href="#" id="showLoginModal">Sign In</a>
+        </div>
+    </div>
+</div>
+
+<!-- Profile Modal Structure -->
+<div class="modal-overlay" id="profileModalOverlay">
+    <div class="profile-modal">
+        <button class="close-modal" id="closeProfileModal">&times;</button>
+        <h2>User Profile</h2>
+        <p class="modal-subtitle">Manage your account information</p>
+
+        <form id="profileForm">
+            <div class="name-fields">
+                <div class="name-field">
+                    <label for="profileFirstName">First Name</label>
+                    <input type="text" id="profileFirstName" name="firstName" required>
+                </div>
+                <div class="name-field">
+                    <label for="profileLastName">Last Name</label>
+                    <input type="text" id="profileLastName" name="lastName" required>
+                </div>
+            </div>
+
+            <label for="profileEmail">Email</label>
+            <input type="email" id="profileEmail" name="email" required>
+
+            <label for="profilePhone">Phone Number</label>
+            <input type="tel" id="profilePhone" name="phoneNumber" placeholder="+20 10XXXXXXXX">
+            <small class="input-help">Format: +20 followed by 010, 011, 012, or 015 and 7 digits</small>
+
+            <div class="address-section">
+                <h3>Address Information</h3>
+                <label for="profileStreet">Street Address</label>
+                <input type="text" id="profileStreet" name="address.street" placeholder="Enter street address">
+
+                <div class="address-fields">
+                    <div class="address-field">
+                        <label for="profileCity">City</label>
+                        <input type="text" id="profileCity" name="address.city" placeholder="Enter city">
+                    </div>
+                    <div class="address-field">
+                        <label for="profileState">State</label>
+                        <input type="text" id="profileState" name="address.state" placeholder="Enter state">
+                    </div>
+                </div>
+
+                <div class="address-fields">
+                    <div class="address-field">
+                        <label for="profileZipCode">ZIP Code</label>
+                        <input type="text" id="profileZipCode" name="address.zipCode" placeholder="Enter ZIP code">
+                    </div>
+                </div>
+            </div>
+
+            <div class="profile-actions">
+                <a href="#" class="btn btn-secondary submit-btn" id="saveProfileBtn">
+                    <span class="text text-1">Save Changes</span>
+                    <span class="text text-2" aria-hidden="true">Save Changes</span>
+                </a>
+                <a href="#" class="btn submit-btn" id="profileLogoutBtn">
+                    <span class="text text-1">Log Out</span>
+                    <span class="text text-2" aria-hidden="true">Log Out</span>
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Notification Container -->
+<div id="notificationContainer"></div>
+
+<!-- Add Font Awesome for icons -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">

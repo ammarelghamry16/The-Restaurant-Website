@@ -1,0 +1,54 @@
+<!-- Stats Cards Grid -->
+<div class="stats-cards">
+    <!-- Individual Stat Cards -->
+    <div class="card">
+        <i class="fas fa-dollar-sign card-icon"></i>
+        <h3>Today's Revenue</h3>
+        <p>$2,845</p>
+        <span class="trend up"><i class="fas fa-arrow-up"></i> 12% from yesterday</span>
+    </div>
+    <div class="card">
+        <i class="fas fa-utensils card-icon"></i>
+        <h3>Active Menu Items</h3>
+        <p>48</p>
+        <span class="trend up"><i class="fas fa-arrow-up"></i> 3 new this week</span>
+    </div>
+    <div class="card">
+        <i class="fas fa-clipboard-list card-icon"></i>
+        <h3>Today's Orders</h3>
+        <p>62</p>
+        <span class="trend down"><i class="fas fa-arrow-down"></i> 8% from yesterday</span>
+    </div>
+    <div class="card">
+        <i class="fas fa-users card-icon"></i>
+        <h3>New Customers</h3>
+        <p>14</p>
+        <span class="trend up"><i class="fas fa-arrow-up"></i> 22% from last week</span>
+    </div>
+</div>
+
+<!-- Recent Activity Section -->
+<div class="section-header">
+    <h2>Recent Activity</h2>
+    <button class="btn-outline">View All</button>
+</div>
+
+<!-- Activity Tabs -->
+<div class="card mb-3">
+    <div class="tabs">
+        <div class="tab active" data-tab="orders-tab" onclick="switchTab('orders-tab')">Recent Orders</div>
+        <div class="tab" data-tab="reservations-tab" onclick="switchTab('reservations-tab')">Upcoming Reservations</div>
+    </div>
+
+    <div id="orders-tab" class="tab-content active">
+        <!-- Recent orders table would go here -->
+        <p class="text-muted">Recent orders will be displayed here</p>
+    </div>
+
+    <div id="reservations-tab" class="tab-content">
+        <!-- Reservations table would go here -->
+        <p class="text-muted">Upcoming reservations will be displayed here</p>
+    </div>
+</div>
+
+<script src="/js/admin/dashboard.js"></script>

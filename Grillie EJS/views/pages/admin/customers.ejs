@@ -1,0 +1,79 @@
+<!-- Customer Management Section -->
+<div class="section-header">
+    <h2>Customer Management</h2>
+    <div class="header-actions">
+        <div class="search-box">
+            <input type="text" placeholder="Search customers..." class="form-control">
+            <i class="fas fa-search"></i>
+        </div>
+        <button class="btn-primary">
+            <i class="fas fa-plus"></i> Add Customer
+        </button>
+    </div>
+</div>
+
+<div class="customers-content">
+    <div class="customers-stats">
+        <div class="stat-card">
+            <i class="fas fa-users"></i>
+            <div class="stat-info">
+                <h3>Total Customers</h3>
+                <p>1,234</p>
+            </div>
+        </div>
+        <div class="stat-card">
+            <i class="fas fa-user-plus"></i>
+            <div class="stat-info">
+                <h3>New This Month</h3>
+                <p>123</p>
+            </div>
+        </div>
+        <div class="stat-card">
+            <i class="fas fa-star"></i>
+            <div class="stat-info">
+                <h3>VIP Customers</h3>
+                <p>45</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="customers-table">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>Join Date</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- Sample customer data -->
+                <tr>
+                    <td>#C001</td>
+                    <td>John Doe</td>
+                    <td>john@example.com</td>
+                    <td>+1 234 567 890</td>
+                    <td>2024-01-15</td>
+                    <td><span class="badge badge-active">Active</span></td>
+                    <td>
+                        <button class="btn-icon" title="View Details">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                        <button class="btn-icon" title="Edit">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="btn-icon" title="Delete">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script src="/js/admin/customers.js"></script>

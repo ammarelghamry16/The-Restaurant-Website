@@ -1,0 +1,388 @@
+<!--
+            - #HERO
+            -->
+
+<section class="hero text-center" aria-label="home" id="home">
+
+    <ul class="hero-slider" data-hero-slider="<%= heroSlides.length %>">
+        <% if (typeof heroSlides !=='undefined' && heroSlides.length> 0) { %>
+            <% heroSlides.forEach((slide, index)=> { %>
+                <li class="slider-item  <%= index === 0 ? 'active' : '' %>" data-hero-slider-item>
+
+                    <div class=" slider-background">
+                        <img src="<%= slide.imagePath %>" width="1880" height="950" alt="" class="img-cover">
+                    </div>
+
+                    <p class="label-2 section-subtitle slider-reveal">
+                        <%= slide.subtitle %>
+                    </p>
+                    <h1 class="display-1 hero-title slider-reveal"><%- slide.title %></h1>
+
+                    <p class="body-2 hero-text slider-reveal">
+                        <%= slide.description %>
+                    </p>
+
+                    <a href="/home/menu" class="btn btn-primary slider-reveal">
+                        <span class="text text-1">View Our Menu</span>
+                        <span class="text text-2" aria-hidden="true">View Our Menu</span>
+                    </a>
+                </li>
+                <%})}%>
+    </ul>
+
+    <button class="slider-btn prev" aria-label="slide to previous" data-prev-btn>
+        <ion-icon name="chevron-back"></ion-icon>
+    </button>
+
+
+    <button class="slider-btn next" aria-label="slide to next" data-next-btn>
+        <ion-icon name="chevron-forward"></ion-icon>
+    </button>
+
+    <a href="#" class="hero-btn has-after">
+        <img src="/images/hero-icon.png" width="48" height="48" alt="booking icon">
+        <span class="label-2 text-center span">Book A Table</span>
+    </a>
+</section>
+
+
+
+
+<!--
+- #SERVICE
+-->
+<section class="section service bg-black-10 text-center" aria-label="service">
+    <div class="container">
+        <p class="section-subtitle label-2">
+            Flavors For Royalty
+        </p>
+
+        <h2 class="headline-1 section-title">
+            We Offer Top Notch
+        </h2>
+
+        <p class="section-text">
+            At Grilli, we offer a fine dining experience with the freshest sushi, sashimi, and Japanese
+            delicacies, expertly crafted by skilled chefs.
+        </p>
+
+        <ul class="grid-list">
+            <li>
+                <div class="service-card">
+                    <a href="/menu" class="has-before hover:shine">
+                        <figure class="card-banner img-holder" style="--width:285; --height:336;">
+
+                            <img src="/images/service-1.jpg" alt="breakfast" width="285" height="336" loading="lazy"
+                                class="img-cover">
+                        </figure>
+                    </a>
+                    <div class="card-content">
+                        <h3 class="title-4 card-title">
+                            <a href="/menu">Breakfast</a>
+                        </h3>
+                        <a href="/menu" class="btn-text hover-underline label-2">View Menu</a>
+                    </div>
+
+                </div>
+            </li>
+
+
+            <li>
+                <div class="service-card">
+                    <a href="/menu" class="has-before hover:shine">
+                        <figure class="card-banner img-holder" style="--width:285; --height:336;">
+
+                            <img src="/images/service-2.jpg" alt="Appetizers" width="285" height="336" loading="lazy"
+                                class="img-cover">
+                        </figure>
+                    </a>
+                    <div class="card-content">
+                        <h3 class="title-4 card-title">
+                            <a href="/menu">Appetizers</a>
+                        </h3>
+                        <a href="/menu" class="btn-text hover-underline label-2">View Menu</a>
+                    </div>
+
+                </div>
+            </li>
+
+
+            <li>
+                <div class="service-card">
+                    <a href="/menu" class="has-before hover:shine">
+                        <figure class="card-banner img-holder" style="--width:285; --height:336;">
+
+                            <img src="/images/service-1.jpg" alt="Drinks" width="285" height="336" loading="lazy"
+                                class="img-cover">
+                        </figure>
+                    </a>
+                    <div class="card-content">
+                        <h3 class="title-4 card-title">
+                            <a href="/menu">Drinks</a>
+                        </h3>
+                        <a href="/menu" class="btn-text hover-underline label-2">View Menu</a>
+                    </div>
+
+                </div>
+            </li>
+        </ul>
+
+        <img src="/images/shape-1.png" alt="shape" width="246" height="412" loading="lazy"
+            class="shape shape-1 move-anim">
+
+        <img src="/images/shape-2.png" alt="shape" width="343" height="345" loading="lazy"
+            class="shape shape-2 move-anim">
+    </div>
+</section>
+
+
+<!-- 
+- #FEATURES
+-->
+
+<section class="section features text-center" aria-label="features">
+    <div class="container">
+
+        <p class="section-subtitle label-2">Why Choose Us</p>
+
+        <h2 class="headline-1 section-title">Our Strength</h2>
+
+        <ul class="grid-list">
+
+            <li class="feature-item">
+                <div class="feature-card">
+
+                    <div class="card-icon">
+                        <img src="/images/features-icon-1.png" width="100" height="80" loading="lazy" alt="icon">
+                    </div>
+
+                    <h3 class="title-2 card-title">Hygienic Food</h3>
+
+                    <p class="label-1 card-text">Lorem Ipsum is simply dummy printing and typesetting.</p>
+
+                </div>
+            </li>
+
+            <li class="feature-item">
+                <div class="feature-card">
+
+                    <div class="card-icon">
+                        <img src="/images/features-icon-2.png" width="100" height="80" loading="lazy" alt="icon">
+                    </div>
+
+                    <h3 class="title-2 card-title">Fresh Environment</h3>
+
+                    <p class="label-1 card-text">Lorem Ipsum is simply dummy printing and typesetting.</p>
+
+                </div>
+            </li>
+
+            <li class="feature-item">
+                <div class="feature-card">
+
+                    <div class="card-icon">
+                        <img src="/images/features-icon-3.png" width="100" height="80" loading="lazy" alt="icon">
+                    </div>
+
+                    <h3 class="title-2 card-title">Skilled Chefs</h3>
+
+                    <p class="label-1 card-text">Lorem Ipsum is simply dummy printing and typesetting.</p>
+
+                </div>
+            </li>
+
+            <li class="feature-item">
+                <div class="feature-card">
+
+                    <div class="card-icon">
+                        <img src="/images/features-icon-4.png" width="100" height="80" loading="lazy" alt="icon">
+                    </div>
+
+                    <h3 class="title-2 card-title">Event & Party</h3>
+
+                    <p class="label-1 card-text">Lorem Ipsum is simply dummy printing and typesetting.</p>
+
+                </div>
+            </li>
+
+        </ul>
+
+        <img src="/images/shape-7.png" width="208" height="178" loading="lazy" alt="shape" class="shape shape-1">
+
+        <img src="/images/shape-8.png" width="120" height="115" loading="lazy" alt="shape" class="shape shape-2">
+
+    </div>
+</section>
+
+<!--
+- #SPECIAL DISH
+-->
+<section class="special-dish text-center" aria-labelledby="dish-label">
+    <div class="special-dish-banner">
+
+        <img src="/images/special-dish-banner.jpg" width="940" height="900" loading="lazy" alt="special dish"
+            class="img-cover">
+    </div>
+
+    <div class="special-dish-content bg-black-10">
+        <div class="container">
+
+            <img src="/images/badge-1.png" width="28" height="41" loading="lazy" alt="" class="abs-img">
+
+            <p class="section-subtitle label-2">Special Dish</p>
+            <h2 class="headline-1 section-title">Lobster Tortellini</h2>
+            <p class="section-text">
+                Lorem Ipsum is simply dummy text of the printingand typesetting industry lorem
+                Ipsum has been the
+                industrys standard dummy text ever since the when an unknown printer took a
+                galley of type.
+            </p>
+
+            <div class="wrapper">
+                <del class="del body-3">$40.00</del>
+                <span class="span body-1">$20.00</span>
+            </div>
+
+            <a href="/menu" class="btn btn-primary">
+                <span class="text text-1">View All Menu</span>
+                <span class="text text-2" aria-hidden="true">View All Menu</span>
+            </a>
+        </div>
+    </div>
+
+
+    <img src="/images/shape-4.png" width="179" height="359" loading="lazy" alt="" class="shape shape-1">
+
+
+    <img src="/images/shape-9.png" width="351" height="462" alt="" class="shape shape-2">
+</section>
+
+<!-- 
+- #TESTIMONIALS
+-->
+<section class="section testi text-center has-bg-image" style="background-image: url('/images/testimonial-bg.jpg')"
+    aria-label="testimonials">
+    <div class="container">
+        <div class="quote"><br></div>
+
+        <p class="headline-2 testi-text">
+            <br><br>
+        </p>
+
+        <div class="wrapper">
+            <div class="separator"></div>
+            <div class="separator"></div>
+            <div class="separator"></div>
+        </div>
+
+        <div class="profile">
+            <img src="/images/testi-avatar.jpg" width="100" height="100" loading="lazy" alt="Shikabala" class="img">
+
+            <p class="label-2 profile-name">Shikabala</p>
+        </div>
+    </div>
+</section>
+
+<!-- 
+- #RESERVATION
+-->
+<section class="reservation" id="reservation">
+    <div class="container">
+        <div class="form reservation-form bg-black-10">
+            <form action="/reservation" method="POST" class="form-left">
+                <h2 class="headline-1 text-center">Online Reservation</h2>
+                <p class="form-text text-center">
+                    Booking request <a href="tel:+88123123456" class="link">+88-123-123456</a>
+                    or fill out the order form
+                </p>
+
+                <div class="input-wrapper">
+                    <input type="text" name="name" placeholder="Your Name" autocomplete="off" class="input-field"
+                        required>
+                    <input type="tel" name="phone" placeholder="Phone Number" autocomplete="off" class="input-field"
+                        required>
+                </div>
+
+                <div class="input-wrapper">
+                    <div class="icon-wrapper">
+                        <ion-icon name="person-outline" aria-hidden="true"></ion-icon>
+                        <select name="guests" class="input-field" required> <!-- Changed name to "guests" -->
+                            <option value="1">1 Person</option>
+                            <option value="2">2 People</option>
+                            <option value="3">3 People</option>
+                            <option value="4">4 People</option>
+                            <option value="5">5 People</option>
+                            <option value="6">6 People</option>
+                            <option value="7">7 People</option>
+                        </select>
+                        <ion-icon name="chevron-down" aria-hidden="true"></ion-icon>
+                    </div>
+
+                    <div class="icon-wrapper">
+                        <ion-icon name="calendar-clear-outline" aria-hidden="true"></ion-icon>
+                        <input type="date" name="date" class="input-field" required> <!-- Simplified name -->
+                        <ion-icon name="chevron-down" aria-hidden="true"></ion-icon>
+                    </div>
+
+                    <div class="icon-wrapper">
+                        <ion-icon name="time-outline" aria-hidden="true"></ion-icon>
+                        <select name="time" class="input-field" required> <!-- Simplified name -->
+                            <option value="08:00">08:00 am</option>
+                            <option value="09:00">09:00 am</option>
+                            <option value="10:00">10:00 am</option>
+                            <option value="11:00">11:00 am</option>
+                            <option value="12:00">12:00 pm</option>
+                            <option value="13:00">01:00 pm</option>
+                            <option value="14:00">02:00 pm</option>
+                            <option value="15:00">03:00 pm</option>
+                            <option value="16:00">04:00 pm</option>
+                            <option value="17:00">05:00 pm</option>
+                            <option value="18:00">06:00 pm</option>
+                            <option value="19:00">07:00 pm</option>
+                            <option value="20:00">08:00 pm</option>
+                            <option value="21:00">09:00 pm</option>
+                            <option value="22:00">10:00 pm</option>
+                        </select>
+                        <ion-icon name="chevron-down" aria-hidden="true"></ion-icon>
+                    </div>
+                </div>
+
+                <textarea name="message" placeholder="Message" autocomplete="off" class="input-field"></textarea>
+
+                <button type="submit" class="btn btn-secondary">
+                    <span class="text text-1">Book A Table</span>
+                    <span class="text text-2" aria-hidden="true">Book A Table</span>
+                </button>
+            </form>
+
+            <div class="form-right text-center" style="background-image: url('/images/form-pattern.png')">
+
+                <h2 class="headline-1 text-center">Contact Us</h2>
+                <p class="contact-label">Booking Request</p>
+                <a href="tel:+88123123456" class="body-1 contact-number hover-underline">+88-123-123456</a>
+
+                <div class="separator"></div>
+
+                <p class="contact-label">Location</p>
+                <address class="body-4">
+                    Restaurant St, Delicious City, <br>
+                    London 9578, UK
+                </address>
+
+                <p class="contact-label">Lunch Time</p>
+                <p class="body-4">
+                    Monday to Sunday <br>
+                    11.00 am - 2.30pm
+                </p>
+
+                <p class="contact-label">Dinner Time</p>
+                <p class="body-4">
+                    Monday to Sunday <br>
+                    05.00 pm - 10.00pm
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<script src="/js/main/home.js"></script>

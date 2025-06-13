@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+
+
+<%- include('../partials/Admin/Head.ejs') %>
+
+
+    <body>
+        <!-- Decorative background with gradient and floating elements -->
+        <div class="decorative-bg"></div>
+
+        <%- include('../partials/Admin/Nav.ejs') %>
+
+            <!-- Main Content Area -->
+            <main class="content-area">
+                <!-- Content Header with Page Title -->
+                <div class="content-header">
+                    <h1>Dashboard Overview</h1>
+                </div>
+                <!-- Content Body with Different Sections -->
+                <div class="content-body" id="admin-content">
+
+                    <%- body %>
+
+                </div>
+            </main>
+
+            <!-- JavaScript -->
+            <script src="https://cdn.jsdelivr.net/npm/axios@1.6.7/dist/axios.min.js"></script>
+            <script type="module" src="/js/admin/home.js"></script>
+
+    </body>
+
+</html>

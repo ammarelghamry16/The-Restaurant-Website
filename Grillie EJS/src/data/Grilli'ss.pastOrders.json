@@ -1,0 +1,102 @@
+[{
+  "_id": {
+    "$oid": "68474436b8562e3c8c2ee3ee"
+  },
+  "user": {
+    "$oid": "683da314f9792fa26928365b"
+  },
+  "email": "aa@gmail.com",
+  "items": [
+    {
+      "menuItem": {
+        "$oid": "6844915c774afe2f96b8fcd6"
+      },
+      "quantity": 2,
+      "size": "Large",
+      "extras": [
+        {
+          "name": "Extra Cheese",
+          "_id": {
+            "$oid": "68474436b8562e3c8c2ee3f0"
+          }
+        },
+        {
+          "name": "Add Prosciutto",
+          "_id": {
+            "$oid": "68474436b8562e3c8c2ee3f1"
+          }
+        }
+      ],
+      "_id": {
+        "$oid": "68474436b8562e3c8c2ee3ef"
+      }
+    },
+    {
+      "menuItem": {
+        "$oid": "6844915c774afe2f96b8fcd8"
+      },
+      "quantity": 1,
+      "size": "Regular",
+      "extras": [
+        {
+          "name": "Add Mushrooms",
+          "_id": {
+            "$oid": "68474436b8562e3c8c2ee3f3"
+          }
+        }
+      ],
+      "_id": {
+        "$oid": "68474436b8562e3c8c2ee3f2"
+      }
+    }
+  ],
+  "orderDate": {
+    "$date": "2024-03-15T14:30:00.000Z"
+  },
+  "__v": 0,
+  "createdAt": {
+    "$date": "2025-06-09T20:29:42.028Z"
+  },
+  "updatedAt": {
+    "$date": "2025-06-09T20:29:42.028Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "68474436b8562e3c8c2ee3f4"
+  },
+  "user": {
+    "$oid": "683da314f9792fa26928365b"
+  },
+  "email": "aa@gmail.com",
+  "items": [
+    {
+      "menuItem": {
+        "$oid": "6844915c774afe2f96b8fcd9"
+      },
+      "quantity": 1,
+      "size": "Large",
+      "extras": [
+        {
+          "name": "Double Sauce",
+          "_id": {
+            "$oid": "68474436b8562e3c8c2ee3f6"
+          }
+        }
+      ],
+      "_id": {
+        "$oid": "68474436b8562e3c8c2ee3f5"
+      }
+    }
+  ],
+  "orderDate": {
+    "$date": "2024-03-14T18:45:00.000Z"
+  },
+  "__v": 0,
+  "createdAt": {
+    "$date": "2025-06-09T20:29:42.029Z"
+  },
+  "updatedAt": {
+    "$date": "2025-06-09T20:29:42.029Z"
+  }
+}]

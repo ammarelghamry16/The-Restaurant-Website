@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout - Delicious Bites</title>
+    <script src="https://js.stripe.com/v3/"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f9f9f9;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        header {
+            background-color: #ff6b6b;
+            color: white;
+            padding: 1rem;
+            text-align: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+
+        .checkout-container {
+            max-width: 800px;
+            margin: 2rem auto;
+            padding: 2rem;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .order-items {
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid #eee;
+        }
+
+        .order-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+            padding: 0.5rem 0;
+        }
+
+        .item-notes {
+            color: #666;
+            font-size: 0.9rem;
+            margin-left: 1rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .order-total {
+            display: flex;
+            justify-content: space-between;
+            font-weight: bold;
+            font-size: 1.2rem;
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 2px solid #eee;
+        }
+
+        #payment-form {
+            margin-top: 2rem;
+        }
+
+        .StripeElement {
+            box-sizing: border-box;
+            height: 40px;
+            padding: 10px 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            background-color: white;
+            margin-bottom: 1rem;
+        }
+
+        .StripeElement--focus {
+            border-color: #ff6b6b;
+        }
+
+        .StripeElement--invalid {
+            border-color: #fa755a;
+        }
+
+        #submit {
+            background: #ff6b6b;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 1rem;
+            margin-top: 1rem;
+            width: 100%;
+            transition: background-color 0.3s ease;
+        }
+
+        #submit:hover {
+            background: #ff5252;
+        }
+
+        #payment-message {
+            color: #fa755a;
+            text-align: center;
+            margin-top: 1rem;
+            font-size: 0.9rem;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        @media (max-width: 480px) {
+            .checkout-container {
+                margin: 1rem;
+                padding: 1rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <div class="logo">Delicious Bites</div>
+        <div>Secure Checkout</div>
+    </header>
+
+    <div class="checkout-container">
+        <h2>Order Summary</h2>
+        <div id="order-summary">
+            <!-- Order items will be inserted here -->
+        </div>
+
+        <div id="payment-form">
+            <div id="link-authentication-element">
+                <!-- Used to collect email address -->
+            </div>
+            <div id="payment-element">
+                <!-- Stripe Payment Element will be inserted here -->
+            </div>
+            <button id="submit">Pay Now</button>
+            <div id="payment-message" class="hidden"></div>
+        </div>
+    </div>
+
+    <script>
+        // This is your test publishable API key from Stripe
+        const stripe = Stripe('pk_test_your_publishable_key_here');
+
+        // Load order from sessionStorage
+        const order = JSON.parse(sessionStorage.getItem('currentOrder'));
+        const total = parseFloat(sessionStorage.getItem('orderTotal'));
+
+        // Display order summary
+        const orderSummary = document.getElementById('order-summary');
+
+        if (order && order.length > 0) {
+            let summaryHTML = '<div class="order-items">';
+
+            order.forEach(item => {
+                summaryHTML += `
+                    <div class="order-item">
+                        <div>${item.quantity}x ${item.name}</div>
+                        <div>${formatPrice(item.price * item.quantity)}</div>
+                    </div>
+                    ${item.notes ? `<div class="item-notes">${item.notes}</div>` : ''}
+                `;
+            });
+
+            summaryHTML += `
+                <div class="order-total">
+                    <div>Total:</div>
+                    <div>${formatPrice(total)}</div>
+                </div>
+            `;
+
+            orderSummary.innerHTML = summaryHTML;
+        } else {
+            orderSummary.innerHTML = '<p>No items in your order. <a href="deep.html">Return to menu</a></p>';
+        }
+
+        function formatPrice(price) {
+            return `${price.toLocaleString()} EGP`;
+        }
+
+        // Initialize Stripe payment
+        initialize();
+
+        async function initialize() {
+            // Fetch payment intent from your server
+            const response = await fetch('/create-payment-intent', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    amount: Math.round(total * 100), // Amount in cents
+                    currency: 'egp',
+                }),
+            });
+
+            const { clientSecret } = await response.json();
+
+            const appearance = {
+                theme: 'stripe',
+                variables: {
+                    colorPrimary: '#ff6b6b',
+                }
+            };
+
+            const elements = stripe.elements({ appearance, clientSecret });
+
+            const linkAuthenticationElement = elements.create("linkAuthentication");
+            linkAuthenticationElement.mount("#link-authentication-element");
+
+            const paymentElement = elements.create("payment");
+            paymentElement.mount("#payment-element");
+
+            const form = document.getElementById('payment-form');
+
+            form.addEventListener('submit', async (e) => {
+                e.preventDefault();
+
+                const { error } = await stripe.confirmPayment({
+                    elements,
+                    confirmParams: {
+                        return_url: "order-confirmation.html",
+                    },
+                });
+
+                if (error) {
+                    const messageElement = document.getElementById('payment-message');
+                    messageElement.textContent = error.message;
+                    messageElement.classList.remove('hidden');
+                }
+            });
+        }
+    </script>
+</body>
+
+</html>

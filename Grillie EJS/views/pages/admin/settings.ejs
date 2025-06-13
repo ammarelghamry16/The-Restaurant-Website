@@ -1,0 +1,102 @@
+<!-- Settings Section -->
+<div class="section-header">
+    <h2>Settings</h2>
+</div>
+
+<div class="settings-content">
+    <div class="settings-grid">
+        <!-- Restaurant Information -->
+        <div class="settings-card">
+            <h3>Restaurant Information</h3>
+            <form class="settings-form">
+                <div class="form-group">
+                    <label for="restaurant-name">Restaurant Name</label>
+                    <input type="text" id="restaurant-name" class="form-control" value="Grillie Restaurant">
+                </div>
+                <div class="form-group">
+                    <label for="restaurant-address">Address</label>
+                    <textarea id="restaurant-address"
+                        class="form-control">123 Restaurant St, Delicious City, London 9578, UK</textarea>
+                </div>
+                <div class="form-group">
+                    <label for="restaurant-phone">Phone Number</label>
+                    <input type="tel" id="restaurant-phone" class="form-control" value="+88-123-123456">
+                </div>
+                <div class="form-group">
+                    <label for="restaurant-email">Email</label>
+                    <input type="email" id="restaurant-email" class="form-control" value="contact@grillie.com">
+                </div>
+                <button type="submit" class="btn-primary">Save Changes</button>
+            </form>
+        </div>
+
+        <!-- Business Hours -->
+        <div class="settings-card">
+            <h3>Business Hours</h3>
+            <form class="settings-form">
+                <div class="form-group">
+                    <label>Lunch Hours</label>
+                    <div class="time-range">
+                        <input type="time" class="form-control" value="11:00">
+                        <span>to</span>
+                        <input type="time" class="form-control" value="14:30">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Dinner Hours</label>
+                    <div class="time-range">
+                        <input type="time" class="form-control" value="17:00">
+                        <span>to</span>
+                        <input type="time" class="form-control" value="22:00">
+                    </div>
+                </div>
+                <button type="submit" class="btn-primary">Save Changes</button>
+            </form>
+        </div>
+
+        <!-- Notification Settings -->
+        <div class="settings-card">
+            <h3>Notification Settings</h3>
+            <form class="settings-form">
+                <div class="form-group">
+                    <label class="checkbox-label">
+                        <input type="checkbox" checked> Email notifications for new reservations
+                    </label>
+                </div>
+                <div class="form-group">
+                    <label class="checkbox-label">
+                        <input type="checkbox" checked> SMS notifications for urgent matters
+                    </label>
+                </div>
+                <div class="form-group">
+                    <label class="checkbox-label">
+                        <input type="checkbox" checked> Daily sales report
+                    </label>
+                </div>
+                <button type="submit" class="btn-primary">Save Changes</button>
+            </form>
+        </div>
+
+        <!-- Security Settings -->
+        <div class="settings-card">
+            <h3>Security Settings</h3>
+            <form class="settings-form">
+                <div class="form-group">
+                    <label for="current-password">Current Password</label>
+                    <input type="password" id="current-password" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label for="new-password">New Password</label>
+                    <input type="password" id="new-password" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label for="confirm-password">Confirm New Password</label>
+                    <input type="password" id="confirm-password" class="form-control">
+                </div>
+                <button type="submit" class="btn-primary">Change Password</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script src="/js/admin/settings.js"></script>
