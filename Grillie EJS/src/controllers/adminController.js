@@ -2,6 +2,7 @@ const path = require('path');
 const fs = require('fs').promises;
 const { databaseOps } = require('../services/databaseOps');
 const User = require('../models/User');
+const Reservation = require('../models/Reservation');
 
 class AdminController {
     constructor() {
@@ -138,12 +139,28 @@ class AdminController {
         });
     }
 
-    getReservations(req, res) {
-        this.renderResponse(req, res, 'pages/admin/reservations', {
-            path: '/admin/reservations',
-            title: 'Reservations',
-            user: req.session.user
-        });
+    async getReservations(req, res) {
+        try {
+            // Get all reservations
+            const reservations = await Reservation.find()
+                .sort({ date: 1, time: 1 });
+
+            this.renderResponse(req, res, 'pages/admin/reservations', {
+                path: '/admin/reservations',
+                title: 'Reservations',
+                user: req.session.user,
+                reservations: reservations
+            });
+        } catch (error) {
+            console.error('Error fetching reservations:', error);
+            this.renderResponse(req, res, 'pages/admin/reservations', {
+                path: '/admin/reservations',
+                title: 'Reservations',
+                user: req.session.user,
+                reservations: [],
+                error: 'Failed to load reservations'
+            });
+        }
     }
 
     getCustomers(req, res) {

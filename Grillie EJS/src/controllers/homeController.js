@@ -1,5 +1,8 @@
 const databaseOps = require('../services/databaseOps');
-const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY || '');
+// const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY || '');
+// Stripe is disabled for now
+const stripe = null;
+const Reservation = require('../models/Reservation');
 
 // Add error handling for missing Stripe key
 if (!process.env.STRIPE_SECRET_KEY) {
@@ -99,147 +102,18 @@ const homeController = {
         res.render('pages/main/contact')
     },
 
+    getReservation(req, res) {
+        res.render('pages/main/reservation', {
+            layout: 'layouts/layout'
+        });
+    },
+
+    // Disable payment features
     async initiateCheckout(req, res) {
-        try {
-            // Check if Stripe is properly configured
-            if (!process.env.STRIPE_SECRET_KEY) {
-                console.error('Stripe secret key is missing');
-                return res.status(500).json({
-                    success: false,
-                    message: 'Payment system is not properly configured'
-                });
-            }
-
-            const { items, total, deliveryAddress, phoneNumber } = req.body;
-            const userId = req.user.id; // From auth middleware
-
-            // Log request data for debugging
-            console.log('Checkout request data:', {
-                items,
-                total,
-                deliveryAddress,
-                phoneNumber,
-                userId
-            });
-
-            // Validate required fields
-            if (!items || !Array.isArray(items) || items.length === 0) {
-                return res.status(400).json({
-                    success: false,
-                    message: 'Cart items are required'
-                });
-            }
-
-            if (!total || total <= 0) {
-                return res.status(400).json({
-                    success: false,
-                    message: 'Invalid total amount'
-                });
-            }
-
-            if (!deliveryAddress || !deliveryAddress.street || !deliveryAddress.city) {
-                return res.status(400).json({
-                    success: false,
-                    message: 'Delivery address is required'
-                });
-            }
-
-            if (!phoneNumber) {
-                return res.status(400).json({
-                    success: false,
-                    message: 'Phone number is required'
-                });
-            }
-
-            // Validate each item in the cart
-            for (const item of items) {
-                if (!item.name || !item.price || !item.quantity) {
-                    return res.status(400).json({
-                        success: false,
-                        message: 'Invalid item data in cart'
-                    });
-                }
-            }
-
-            // Create order object
-            const order = {
-                items,
-                total,
-                status: 'pending',
-                userId,
-                deliveryAddress,
-                phoneNumber
-            };
-
-            try {
-                // Prepare line items for Stripe
-                const lineItems = items.map(item => {
-                    const lineItem = {
-                        price_data: {
-                            currency: 'egp',
-                            product_data: {
-                                name: item.name,
-                                description: item.notes || '',
-                            },
-                            unit_amount: Math.round(item.price * 100), // Convert to cents and ensure integer
-                        },
-                        quantity: item.quantity,
-                    };
-                    console.log('Stripe line item:', lineItem);
-                    return lineItem;
-                });
-
-                console.log('Creating Stripe session with line items:', lineItems);
-
-                // Create Stripe checkout session
-                const session = await stripe.checkout.sessions.create({
-                    payment_method_types: ['card'],
-                    line_items: lineItems,
-                    mode: 'payment',
-                    success_url: `${process.env.CLIENT_URL}/success?session_id={CHECKOUT_SESSION_ID}`,
-                    cancel_url: `${process.env.CLIENT_URL}/menu`,
-                    customer_email: req.user.email,
-                    metadata: {
-                        userId,
-                        orderId: Date.now().toString(), // Temporary order ID
-                        deliveryAddress: JSON.stringify(deliveryAddress),
-                        phoneNumber
-                    }
-                });
-
-                console.log('Stripe session created successfully:', session.id);
-
-                return res.status(200).json({
-                    success: true,
-                    message: 'Checkout session created successfully',
-                    sessionId: session.id,
-                    publishableKey: process.env.STRIPE_PUBLISHABLE_KEY
-                });
-            } catch (stripeError) {
-                console.error('Stripe API Error Details:', {
-                    message: stripeError.message,
-                    type: stripeError.type,
-                    code: stripeError.code,
-                    decline_code: stripeError.decline_code,
-                    raw: stripeError.raw
-                });
-
-                return res.status(500).json({
-                    success: false,
-                    message: 'Error creating payment session',
-                    error: stripeError.message,
-                    type: stripeError.type
-                });
-            }
-
-        } catch (error) {
-            console.error('Error in initiateCheckout:', error);
-            return res.status(500).json({
-                success: false,
-                message: 'Error processing checkout',
-                error: error.message
-            });
-        }
+        return res.status(503).json({
+            success: false,
+            message: 'Payment system is temporarily disabled.'
+        });
     },
 
     getSuccessPage(req, res) {
@@ -341,6 +215,90 @@ const homeController = {
                 success: false,
                 message: 'Error fetching menu items'
             });
+        }
+    },
+
+    // Create a reservation
+    async createReservation(req, res) {
+        try {
+            const { tableNumber, date, time, name, phone } = req.body;
+
+            // Validate required fields
+            if (!tableNumber || !date || !time || !name || !phone) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'All fields are required'
+                });
+            }
+
+            // Check if table is already reserved for the given date and time
+            const existingReservation = await Reservation.findOne({
+                tableNumber,
+                date,
+                time,
+                status: { $ne: 'cancelled' }
+            });
+
+            if (existingReservation) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'This table is already reserved for the selected date and time'
+                });
+            }
+
+            // Create new reservation
+            const reservation = new Reservation({
+                tableNumber,
+                date,
+                time,
+                name,
+                phone,
+                status: 'pending'
+            });
+
+            await reservation.save();
+
+            res.status(201).json({
+                success: true,
+                message: 'Reservation created successfully',
+                reservation
+            });
+        } catch (error) {
+            console.error('Error creating reservation:', error);
+            res.status(500).json({
+                success: false,
+                message: 'An error occurred while creating the reservation'
+            });
+        }
+    },
+
+    // Get reservations for a date
+    async getReservationsByDate(req, res) {
+        try {
+            const { date } = req.query;
+            if (!date) return res.status(400).json({ success: false, message: 'Date is required' });
+            const reservations = await Reservation.find({ date });
+            return res.status(200).json({ success: true, reservations });
+        } catch (error) {
+            console.error('Error fetching reservations:', error);
+            return res.status(500).json({ success: false, message: 'Error fetching reservations' });
+        }
+    },
+
+    // Check if a table is reserved for a date/time
+    async checkTableReservation(req, res) {
+        try {
+            const { tableNumber, date, time } = req.query;
+            if (!tableNumber || !date || !time) return res.status(400).json({ success: false, message: 'Missing parameters' });
+            const reservation = await Reservation.findOne({ tableNumber, date, time });
+            if (reservation) {
+                return res.status(200).json({ reserved: true, status: reservation.status });
+            } else {
+                return res.status(200).json({ reserved: false });
+            }
+        } catch (error) {
+            console.error('Error checking table reservation:', error);
+            return res.status(500).json({ success: false, message: 'Error checking reservation' });
         }
     }
 }

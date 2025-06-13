@@ -1,65 +1,265 @@
 <!-- Reservation Management Section -->
-<div class="section-header">
-    <h2>Reservation Management</h2>
-    <button class="btn-primary">
-        <i class="fas fa-plus"></i> New Reservation
-    </button>
-</div>
-
-<div class="reservations-content">
-    <div class="reservations-filters">
-        <div class="filter-group">
-            <label for="date-filter">Date:</label>
-            <input type="date" id="date-filter" class="form-control">
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Reservations</h3>
+                    <div class="card-tools">
+                        <div class="input-group">
+                            <select id="statusFilter" class="form-control">
+                                <option value="all">All Status</option>
+                                <option value="pending">Pending</option>
+                                <option value="confirmed">Confirmed</option>
+                                <option value="cancelled">Cancelled</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-striped">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Table</th>
+                                    <th>Name</th>
+                                    <th>Phone</th>
+                                    <th>Date</th>
+                                    <th>Time</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="reservationsTableBody">
+                                <!-- Reservations will be loaded here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
         </div>
-        <div class="filter-group">
-            <label for="status-filter">Status:</label>
-            <select id="status-filter" class="form-control">
-                <option value="all">All</option>
-                <option value="pending">Pending</option>
-                <option value="confirmed">Confirmed</option>
-                <option value="cancelled">Cancelled</option>
-            </select>
-        </div>
-    </div>
-
-    <div class="reservations-table">
-        <table class="table">
-            <thead>
-                <tr>
-                    <th>ID</th>
-                    <th>Customer</th>
-                    <th>Date</th>
-                    <th>Time</th>
-                    <th>Guests</th>
-                    <th>Status</th>
-                    <th>Actions</th>
-                </tr>
-            </thead>
-            <tbody>
-                <!-- Sample reservation data -->
-                <tr>
-                    <td>#1234</td>
-                    <td>John Doe</td>
-                    <td>2024-03-20</td>
-                    <td>19:00</td>
-                    <td>4</td>
-                    <td><span class="badge badge-pending">Pending</span></td>
-                    <td>
-                        <button class="btn-icon" title="View Details">
-                            <i class="fas fa-eye"></i>
-                        </button>
-                        <button class="btn-icon" title="Edit">
-                            <i class="fas fa-edit"></i>
-                        </button>
-                        <button class="btn-icon" title="Delete">
-                            <i class="fas fa-trash"></i>
-                        </button>
-                    </td>
-                </tr>
-            </tbody>
-        </table>
     </div>
 </div>
 
+<!-- Add Axios -->
+<script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+
+<!-- Add notification styles -->
+<style>
+    .reservations-content {
+        background: white;
+        border-radius: 8px;
+        padding: 20px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+
+    .reservations-filters {
+        display: flex;
+        gap: 20px;
+        margin-bottom: 20px;
+    }
+
+    .filter-group {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .filter-group label {
+        font-weight: 500;
+        color: #333;
+    }
+
+    .table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .table th,
+    .table td {
+        padding: 12px;
+        text-align: left;
+        border-bottom: 1px solid #eee;
+    }
+
+    .table th {
+        background-color: #f8f9fa;
+        font-weight: 600;
+    }
+
+    .badge {
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 0.85em;
+        font-weight: 500;
+    }
+
+    .badge-success {
+        background-color: #d4edda;
+        color: #155724;
+    }
+
+    .badge-warning {
+        background-color: #fff3cd;
+        color: #856404;
+    }
+
+    .badge-danger {
+        background-color: #f8d7da;
+        color: #721c24;
+    }
+
+    .action-buttons {
+        display: flex;
+        gap: 8px;
+    }
+
+    .btn-icon {
+        background: none;
+        border: none;
+        padding: 6px;
+        cursor: pointer;
+        color: #666;
+        transition: color 0.2s;
+    }
+
+    .btn-icon:hover {
+        color: #333;
+    }
+
+    .text-center {
+        text-align: center;
+    }
+
+    .notification {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        padding: 15px 25px;
+        border-radius: 4px;
+        color: white;
+        z-index: 1000;
+        animation: slideIn 0.5s ease-out;
+    }
+
+    .notification.success {
+        background-color: #28a745;
+    }
+
+    .notification.error {
+        background-color: #dc3545;
+    }
+
+    .notification.info {
+        background-color: #17a2b8;
+    }
+
+    @keyframes slideIn {
+        from {
+            transform: translateX(100%);
+            opacity: 0;
+        }
+        to {
+            transform: translateX(0);
+            opacity: 1;
+        }
+    }
+
+    .table-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+        gap: 20px;
+        padding: 20px;
+    }
+    .table-item {
+        position: relative;
+        border: 2px solid #ddd;
+        border-radius: 8px;
+        padding: 15px;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+    .table-item:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
+    .table-item.reserved {
+        border-color: #dc3545;
+        background-color: #fff5f5;
+    }
+    .table-item.pending {
+        border-color: #ffc107;
+        background-color: #fff9e6;
+    }
+    .table-item.available {
+        border-color: #28a745;
+        background-color: #f0fff4;
+    }
+    .status-indicator {
+        position: absolute;
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        transition: all 0.3s ease;
+        border: 2px solid #fff;
+        box-shadow: 0 0 4px rgba(0,0,0,0.2);
+        z-index: 10;
+    }
+    .status-indicator.reserved {
+        background-color: #dc3545;
+        border-color: #fff;
+    }
+    .status-indicator.pending {
+        background-color: #ffc107;
+        border-color: #fff;
+    }
+    .status-indicator.available {
+        background-color: #28a745;
+        border-color: #fff;
+    }
+    .status-indicator-1 {
+        top: 8px;
+        right: 8px;
+    }
+    .status-indicator-2 {
+        top: 8px;
+        right: 32px;
+    }
+    .table-number {
+        font-size: 1.2em;
+        font-weight: bold;
+        margin-bottom: 5px;
+        margin-top: 10px;
+    }
+    .table-status {
+        font-size: 0.9em;
+        color: #666;
+    }
+    .table-details {
+        margin-top: 10px;
+        font-size: 0.85em;
+        color: #666;
+    }
+    .table-details p {
+        margin: 2px 0;
+    }
+</style>
+
+<!-- Add the JavaScript file -->
 <script src="/js/admin/reservations.js"></script>
+
+<div class="table-grid">
+    <% for(let i = 1; i <= 10; i++) { %>
+        <div class="table-item" data-table="<%= i %>" data-status="available">
+            <div class="status-indicator status-indicator-1 available"></div>
+            <div class="status-indicator status-indicator-2 available"></div>
+            <div class="table-number">Table <%= i %></div>
+            <div class="table-status">Available</div>
+            <div class="table-details">
+                <p>No reservations</p>
+            </div>
+        </div>
+    <% } %>
+</div>
