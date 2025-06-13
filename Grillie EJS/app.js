@@ -11,6 +11,7 @@ const cors = require('cors');
 const { verifyToken } = require('./src/middleware/authMiddleware');
 const session = require('express-session');
 const MongoStore = require('connect-mongo');
+const cookieParser = require('cookie-parser');
 
 // ==================== APP SETUP ====================
 const app = express();
@@ -29,6 +30,7 @@ const io = new Server(server, {
 // ==================== MIDDLEWARE ====================
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+app.use(cookieParser());
 app.use(cors({
     origin: "*",
     methods: ["GET", "POST", "PUT", "DELETE", "PATCH"],
@@ -66,32 +68,13 @@ app.set('layout', 'layouts/layout');
 app.use(express.static(path.join(__dirname, 'public')));
 
 // ==================== DATABASE CONNECTION ====================
-mongoose.connect('mongodb+srv://ammarelghamry16:JlEZE86PlrSYbLII@grilli-database.woj3lpf.mongodb.net/Grilli\'ss?retryWrites=true&w=majority&appName=Grilli-Database', {
-    useNewUrlParser: true,
-    useUnifiedTopology: true,
-    serverSelectionTimeoutMS: 5000,
-    socketTimeoutMS: 45000,
-})
-.then(() => {
-    console.log('Connected to MongoDB Atlas - Grilli\'ss Database');
-})
-.catch((err) => {
-    console.error('MongoDB connection error:', err);
-    process.exit(1);
-});
-
-// Handle MongoDB connection events
-mongoose.connection.on('error', (err) => {
-    console.error('MongoDB connection error:', err);
-});
-
-mongoose.connection.on('disconnected', () => {
-    console.log('MongoDB disconnected');
-});
-
-mongoose.connection.on('reconnected', () => {
-    console.log('MongoDB reconnected');
-});
+mongoose.connect('mongodb+srv://ammarelghamry16:JlEZE86PlrSYbLII@grilli-database.woj3lpf.mongodb.net/Grilli\'ss?retryWrites=true&w=majority&appName=Grilli-Database')
+    .then(() => {
+        console.log('Connected to MongoDB Atlas - Grilli\'ss Database');
+    })
+    .catch(err => {
+        console.error('MongoDB connection error:', err);
+    });
 
 // ==================== UTILITY FUNCTIONS ====================
 const findAvailablePort = async (startPort) => {
@@ -126,33 +109,6 @@ app.use('/', homeRoutes);
 const { handle500, handle404 } = require('./src/middleware/ErrorHandler');
 app.use(handle500);
 app.use(handle404);
-
-// Error handling middleware
-app.use((err, req, res, next) => {
-    console.error('Error:', err);
-    
-    // Handle specific error types
-    if (err.name === 'ValidationError') {
-        return res.status(400).json({
-            success: false,
-            message: 'Validation error',
-            errors: Object.values(err.errors).map(e => e.message)
-        });
-    }
-    
-    if (err.name === 'MongoError' || err.name === 'MongoServerError') {
-        return res.status(500).json({
-            success: false,
-            message: 'Database error occurred'
-        });
-    }
-    
-    // Default error response
-    res.status(err.status || 500).json({
-        success: false,
-        message: err.message || 'An error occurred'
-    });
-});
 
 // ==================== SOCKET.IO SETUP ====================
 // let nextSlideIndex = 0;

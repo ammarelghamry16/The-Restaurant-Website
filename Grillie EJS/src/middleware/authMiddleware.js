@@ -1,5 +1,7 @@
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
+const { login } = require('../controllers/authController');
+require('dotenv').config();
 
 
 // JWT Secret Keys
@@ -8,16 +10,13 @@ const REFRESH_TOKEN_SECRET = process.env.REFRESH_TOKEN_SECRET || 'your-refresh-t
 
 // Verify Access Token Middleware (for normal users only)
 const verifyAccessToken = (req, res, next) => {
-    const authHeader = req.headers.authorization;
-    const token = authHeader && authHeader.split(' ')[1];
-
+    const token = req.cookies.accessToken;
     if (!token) {
         return res.status(401).json({
             success: false,
             message: 'Access token is required'
         });
     }
-
     try {
         const decoded = jwt.verify(token, ACCESS_TOKEN_SECRET);
         // Only allow normal users to use JWT
@@ -37,19 +36,46 @@ const verifyAccessToken = (req, res, next) => {
     }
 };
 
+const verifyRefreshToken = async (req, res, next) => {
+    const token = req.cookies.refreshToken;
+    if (!token) {
+        return res.status(401).json({
+            success: false,
+            message: 'Refresh token is required'
+        });
+    }
+
+    try {
+        const decoded = jwt.verify(token, REFRESH_TOKEN_SECRET);
+        // Set the user ID in the request object
+        req.user = { id: decoded.id };
+        next();
+    } catch (error) {
+        return res.status(401).json({
+            success: false,
+            message: 'Invalid or expired Refresh token'
+        });
+    }
+};
+
+
 // Session Authentication Middleware (for admin/staff only)
 const requireSessionAuth = async (req, res, next) => {
     try {
         // Check if session middleware is initialized and session exists
-        if (!req.session) {
-            console.error('Session middleware not properly initialized');
-            return res.redirect('/admin/login');
+        if (req.session === undefined || req.session === null) {
+            return res.status(500).json({
+                success: false,
+                message: 'Session middleware not properly initialized'
+            });
         }
 
         // Check if session has user data
         if (!req.session.user) {
-            console.log('No user data in session');
-            return res.redirect('/admin/login');
+            return res.status(401).json({
+                success: false,
+                message: 'No user data in session'
+            });
         }
 
         // Verify user exists in database
@@ -57,21 +83,27 @@ const requireSessionAuth = async (req, res, next) => {
         if (!user) {
             // If user not found, destroy the session
             req.session.destroy();
-            console.log('User no longer exists');
-            return res.redirect('/admin/login');
+            return res.status(401).json({
+                success: false,
+                message: 'User no longer exists'
+            });
         }
 
         // Verify user role is admin/staff
         if (user.role === 'user') {
-            console.log('Invalid role for admin access');
-            return res.redirect('/admin/login');
+            return res.status(403).json({
+                success: false,
+                message: 'Session authentication is only for admin/staff'
+            });
         }
 
         // Verify user is still active
         if (!user.isActive) {
             req.session.destroy();
-            console.log('User account is inactive');
-            return res.redirect('/admin/login');
+            return res.status(401).json({
+                success: false,
+                message: 'User account is inactive'
+            });
         }
 
         // Add user to request object
@@ -79,11 +111,10 @@ const requireSessionAuth = async (req, res, next) => {
         next();
     } catch (error) {
         console.error('Session authentication error:', error);
-        // Destroy session on error
-        if (req.session) {
-            req.session.destroy();
-        }
-        return res.redirect('/admin/login');
+        return res.status(500).json({
+            success: false,
+            message: 'Error during session authentication'
+        });
     }
 };
 
@@ -115,8 +146,51 @@ const requireRole = (role) => {
     };
 };
 
-module.exports = {
+const optionalAuth = (req, res, next) => {
+    // const authHeader = req.headers.authorization;
+    // if (!authHeader || !authHeader.startsWith('Bearer ')) {
+    //     req.user = null;
+    //     return next();
+    // }
+
+    // const token = authHeader.split(' ')[1];
+    // try {
+    //     const decoded = jwt.verify(token, ACCESS_TOKEN_SECRET);
+    //     req.user = decoded;
+    // } catch (error) {
+    //     req.user = null;
+    // }
+    // next();
+
+
+    const token = req.cookies.accessToken;
+    // console.log(`optionalAuth(): this is the token -> ${token}`);
+
+    if (!token) {
+        // console.log('optionalAuth(): No token provided');
+        return next();
+    }
+
+    // console.log(`optionalAuth(): this is the token -> ${token}`);
+    try {
+        const decoded = jwt.verify(token, ACCESS_TOKEN_SECRET);
+        req.user = decoded;
+        // console.log(`optionalAuth(): this is the req.user -> ${JSON.stringify(decoded)}`);
+    }
+    catch (err) {
+        console.log('In optionalAuth Error: ', err.message);
+    }
+    // console.log(`optionalAuth(): this is the req.user -> ${JSON.stringify(req.user)}`);
+    next();
+};
+
+
+const authMiddleware = {
     verifyAccessToken,
+    verifyRefreshToken,
     requireRole,
-    requireSessionAuth
-}; 
+    requireSessionAuth,
+    optionalAuth
+};
+
+module.exports = authMiddleware; 

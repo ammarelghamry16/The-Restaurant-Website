@@ -942,9 +942,10 @@
 
   .past-orders-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    grid-template-columns: repeat(3, 1fr);
     gap: 1.5rem;
     margin-top: 1rem;
+    width: 100%;
   }
 
   .past-order-card {
@@ -957,6 +958,7 @@
     display: flex;
     flex-direction: column;
     height: 100%;
+    min-height: 200px; /* Set a minimum height for consistency */
   }
 
   .past-order-card:hover {
@@ -1029,6 +1031,12 @@
     background-color: transparent;
     color: var(--gold-crayola);
     border-color: var(--gold-crayola);
+  }
+
+  @media (max-width: 1024px) {
+    .past-orders-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
   }
 
   @media (max-width: 768px) {

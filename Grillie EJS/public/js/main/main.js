@@ -145,14 +145,61 @@ let userType = null;
 
 
 // ==================== AUTHENTICATION FUNCTIONS ====================
+async function handleLogin(e) {
+    e.preventDefault();
+
+    // Get form elements with correct IDs
+    const emailInput = document.getElementById('email');
+    const passwordInput = document.getElementById('password');
+
+    // Check if elements exist
+    if (!emailInput || !passwordInput) {
+        console.error('Login form elements not found');
+        showNotification('Login form is not properly loaded', 'error');
+        return;
+    }
+
+    const email = emailInput.value;
+    const password = passwordInput.value;
+
+    try {
+        const response = await axios.post('/auth/login', { email, password });
+
+        if (response.data.success) {
+            // Store auth data and update UI
+            localStorage.setItem('user', JSON.stringify(response.data.user));
+
+            isLoggedIn = true;
+            userType = response.data.user.role;
+
+            // Update UI
+            updateLoginButton(response.data.user.firstName);
+            closeModal();
+            showNotification('Login successful', 'success');
+
+            // Handle admin/staff redirect
+            if (response.data.user.role === 'admin' || response.data.user.role === 'staff') {
+                if (response.data.redirect) {
+                    window.location.href = response.data.redirect;
+                } else {
+                    window.location.href = '/admin/dashboard';
+                }
+            }
+        }
+    } catch (error) {
+        console.error('Login error:', error);
+        showNotification(error.response?.data?.message || 'Login failed', 'error');
+    }
+}
+
 function storeAuthData(accessToken, refreshToken, userData) {
-    localStorage.setItem('accessToken', accessToken);
-    localStorage.setItem('refreshToken', refreshToken);
-    localStorage.setItem('user', JSON.stringify(userData));
+    if (accessToken) localStorage.setItem('accessToken', accessToken);
+    if (refreshToken) localStorage.setItem('refreshToken', refreshToken);
+    if (userData) localStorage.setItem('user', JSON.stringify(userData));
 }
 
 function updateAccessToken(accessToken) {
-    localStorage.setItem('accessToken', accessToken);
+    if (accessToken) localStorage.setItem('accessToken', accessToken);
 }
 
 function clearAuthData() {
@@ -164,10 +211,7 @@ function clearAuthData() {
 // Add axios interceptors for token refresh
 axios.interceptors.request.use(
     (config) => {
-        const token = localStorage.getItem('accessToken');
-        if (token) {
-            config.headers.Authorization = `Bearer ${token}`;
-        }
+        config.withCredentials = true; // Ensure cookies are sent with requests
         return config;
     },
     (error) => {
@@ -175,46 +219,31 @@ axios.interceptors.request.use(
     }
 );
 
+
+
 // Response interceptor for handling token refresh
 axios.interceptors.response.use(
     (response) => response,
     async (error) => {
         const originalRequest = error.config;
 
-        // If error is 401 and we haven't tried to refresh token yet
-        if (error.response?.status === 401 && !originalRequest._retry) {
+        // Only attempt refresh if user is logged in and we haven't tried yet
+        if (error.response?.status === 401 && !originalRequest._retry && isLoggedIn) {
             originalRequest._retry = true;
 
             try {
-                // Try to refresh the token
-                const refreshToken = localStorage.getItem('refreshToken');
-                if (!refreshToken) {
-                    console.error('No refresh token available');
-                    throw new Error('No refresh token available');
-                }
-
-                console.log('Attempting to refresh token...');
-                const response = await axios.post('/auth/refresh', { refreshToken });
+                const response = await axios.post('/auth/refresh');
 
                 if (response.data.success) {
-                    console.log('Token refresh successful');
-                    // Update the access token
-                    localStorage.setItem('accessToken', response.data.accessToken);
-
-                    // Retry the original request with new token
-                    originalRequest.headers.Authorization = `Bearer ${response.data.accessToken}`;
+                    // retry the original request with the new access token
                     return axios(originalRequest);
                 } else {
-                    console.error('Token refresh failed:', response.data.message);
                     throw new Error(response.data.message || 'Token refresh failed');
                 }
             } catch (refreshError) {
                 console.error('Token refresh error:', refreshError);
                 // If refresh fails, clear auth data and redirect to login
-                clearAuthData();
-                isLoggedIn = false;
-                userType = null;
-                updateLoginButton();
+                await handleLogout();
                 showNotification('Session expired. Please login again.', 'error');
                 openLoginModal();
                 return Promise.reject(refreshError);
@@ -225,19 +254,32 @@ axios.interceptors.response.use(
     }
 );
 
-function checkAuth() {
-    const accessToken = localStorage.getItem('accessToken');
-    const refreshToken = localStorage.getItem('refreshToken');
-    const user = JSON.parse(localStorage.getItem('user') || 'null');
+async function checkAuth() {
+    try {
+        // Make API call to verify authentication status
+        const response = await axios.get('/auth/check');
 
-    if (accessToken && refreshToken && user) {
-        isLoggedIn = true;
-        userType = user.role;
-        updateLoginButton(user.firstName);
-    } else {
+        if (response.data.success) {
+            // Update UI with user data from response
+            isLoggedIn = true;
+            userType = response.data.user.role;
+            updateLoginButton(response.data.user.firstName);
+            localStorage.setItem('user', JSON.stringify(response.data.user));
+        } else {
+            isLoggedIn = false;
+            userType = null;
+            updateLoginButton();
+            localStorage.removeItem('user');
+        }
+    } catch (error) {
+        // Only log if it's not an expected 401 response
+        if (error.response?.status !== 401) {
+            console.error('Unexpected auth check error:', error);
+        }
         isLoggedIn = false;
         userType = null;
         updateLoginButton();
+        localStorage.removeItem('user');
     }
 }
 
@@ -314,13 +356,57 @@ function clearError(element) {
     element.style.borderColor = '';
 }
 
-// ==================== UI/MODAL FUNCTIONS ====================
+// ==================== PROFILE FUNCTIONS ====================
+async function loadUserProfile() {
+    try {
+        const user = JSON.parse(localStorage.getItem('user'));
+        if (!user) {
+            showNotification('User data not found', 'error');
+            return;
+        }
+
+        // Fill form with user data
+        const firstNameInput = document.getElementById('profileFirstName');
+        const lastNameInput = document.getElementById('profileLastName');
+        const emailInput = document.getElementById('profileEmail');
+        const phoneInput = document.getElementById('profilePhone');
+        const streetInput = document.getElementById('profileStreet');
+        const cityInput = document.getElementById('profileCity');
+        const stateInput = document.getElementById('profileState');
+        const zipCodeInput = document.getElementById('profileZipCode');
+
+        if (firstNameInput) firstNameInput.value = user.firstName || '';
+        if (lastNameInput) lastNameInput.value = user.lastName || '';
+        if (emailInput) emailInput.value = user.email || '';
+        if (phoneInput) phoneInput.value = user.phoneNumber || '';
+
+        // Fill address fields if they exist
+        if (user.address) {
+            if (streetInput) streetInput.value = user.address.street || '';
+            if (cityInput) cityInput.value = user.address.city || '';
+            if (stateInput) stateInput.value = user.address.state || '';
+            if (zipCodeInput) zipCodeInput.value = user.address.zipCode || '';
+        }
+
+        // Add input event listeners for real-time validation
+        const inputs = document.querySelectorAll('#profileForm input');
+        inputs.forEach(input => {
+            input.addEventListener('input', function () {
+                clearError(this);
+            });
+        });
+    } catch (error) {
+        console.error('Error loading profile:', error);
+        showNotification('Error loading profile data', 'error');
+    }
+}
+
+// ==================== MODAL FUNCTIONS ====================
 function openLoginModal() {
     if (loginModal && loginForm) {
         loginModal.classList.add('active');
         loginForm.classList.add('active');
         if (signupForm) signupForm.classList.remove('active');
-        if (profileModal) profileModal.classList.remove('active');
         document.body.style.overflow = 'hidden';
     }
 }
@@ -330,22 +416,63 @@ function openSignupModal() {
         loginModal.classList.add('active');
         signupForm.classList.add('active');
         if (loginForm) loginForm.classList.remove('active');
-        if (profileModal) profileModal.classList.remove('active');
         document.body.style.overflow = 'hidden';
     }
 }
 
-function closeModal() {
-    if (loginModal) {
-        loginModal.classList.remove('active');
-        if (loginForm) loginForm.classList.remove('active');
-        if (signupForm) signupForm.classList.remove('active');
-        if (profileModal) profileModal.classList.remove('active');
-        document.body.style.overflow = '';
+function openProfileModal() {
+    const profileModalOverlay = document.getElementById('profileModalOverlay');
+    if (profileModalOverlay && profileModal) {
+        profileModalOverlay.classList.add('active');
+        profileModal.classList.add('active');
+        document.body.style.overflow = 'hidden';
+        loadUserProfile();
     }
 }
 
+function closeModal() {
+    const loginModal = document.getElementById('loginModal');
+    const profileModalOverlay = document.getElementById('profileModalOverlay');
+
+    if (loginModal) {
+        loginModal.classList.remove('active');
+        const loginForm = document.querySelector('.login-modal');
+        const signupForm = document.querySelector('.signup-modal');
+
+        // Clear login form fields
+        if (loginForm) {
+            loginForm.classList.remove('active');
+            const loginInputs = loginForm.querySelectorAll('input');
+            loginInputs.forEach(input => {
+                input.value = '';
+                clearError(input);
+            });
+        }
+
+        // Clear signup form fields
+        if (signupForm) {
+            signupForm.classList.remove('active');
+            const signupInputs = signupForm.querySelectorAll('input');
+            signupInputs.forEach(input => {
+                input.value = '';
+                clearError(input);
+            });
+        }
+    }
+
+    if (profileModalOverlay) {
+        profileModalOverlay.classList.remove('active');
+        const profileModal = document.querySelector('.profile-modal');
+        if (profileModal) profileModal.classList.remove('active');
+    }
+
+    document.body.style.overflow = '';
+}
+
 function updateLoginButton(name) {
+    const loginButton = document.getElementById('loginButton');
+    if (!loginButton) return;
+
     if (isLoggedIn && name) {
         loginButton.innerHTML = `
             <span class="text text-1">
@@ -357,6 +484,15 @@ function updateLoginButton(name) {
                 ${name}
             </span>
         `;
+        // Remove any existing click handlers
+        const newLoginButton = loginButton.cloneNode(true);
+        loginButton.parentNode.replaceChild(newLoginButton, loginButton);
+        // Add profile modal handler
+        newLoginButton.addEventListener('click', function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            openProfileModal();
+        });
     } else {
         loginButton.innerHTML = `
             <span class="text text-1">
@@ -368,6 +504,15 @@ function updateLoginButton(name) {
                 Sign In
             </span>
         `;
+        // Remove any existing click handlers
+        const newLoginButton = loginButton.cloneNode(true);
+        loginButton.parentNode.replaceChild(newLoginButton, loginButton);
+        // Add login modal handler
+        newLoginButton.addEventListener('click', function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            openLoginModal();
+        });
     }
 }
 
@@ -419,63 +564,6 @@ function handleSocialLogin(provider) {
     updateLoginButton();
 }
 
-async function handleLogin(e) {
-    e.preventDefault();
-
-    // Get form elements with correct IDs
-    const emailInput = document.getElementById('email');
-    const passwordInput = document.getElementById('password');
-
-    // Check if elements exist
-    if (!emailInput || !passwordInput) {
-        console.error('Login form elements not found');
-        showNotification('Login form is not properly loaded', 'error');
-        return;
-    }
-
-    const email = emailInput.value;
-    const password = passwordInput.value;
-
-    try {
-        const response = await axios.post('/auth/login',
-            { email, password },
-            { withCredentials: true } // Important for session cookies
-        );
-
-        if (response.data.success) {
-            // Check user role to determine authentication method
-            if (response.data.user.role === 'user') {
-                // Handle normal user login (JWT)
-                storeAuthData(
-                    response.data.accessToken,
-                    response.data.refreshToken,
-                    response.data.user
-                );
-                isLoggedIn = true;
-                userType = 'user';
-                updateLoginButton(response.data.user.firstName);
-                closeModal();
-                showNotification('Login successful', 'success');
-            } else if (response.data.user.role === 'admin' || response.data.user.role === 'staff') {
-                // Handle admin/staff login (Session-based)
-                isLoggedIn = true;
-                userType = response.data.user.role;
-
-                // Redirect to admin dashboard
-                if (response.data.redirect) {
-                    window.location.href = response.data.redirect;
-                } else {
-                    // Fallback redirect if server doesn't provide one
-                    window.location.href = '/admin/dashboard';
-                }
-            }
-        }
-    } catch (error) {
-        console.error('Login error:', error);
-        showNotification(error.response?.data?.message || 'Login failed', 'error');
-    }
-}
-
 async function handleSignup(e) {
     e.preventDefault();
     const firstName = document.getElementById('signupFirstName').value;
@@ -509,23 +597,67 @@ async function handleSignup(e) {
 
 async function handleLogout() {
     try {
+        // Clear any remaining localStorage data
+        localStorage.clear();
         await axios.post('/auth/logout');
-        clearAuthData(); // This function handles the original token clearing
         isLoggedIn = false;
         userType = null;
         updateLoginButton();
         closeModal();
         showNotification('Logged out successfully', 'success');
+
+        // Add a small delay to show the notification before refreshing
+        setTimeout(() => {
+            window.location.reload();
+        }, 1000);
     } catch (error) {
         showNotification('Error logging out', 'error');
     }
 }
 
+// ==================== NAVIGATION FUNCTIONS ====================
+function updateActiveNavLink() {
+    const currentPath = window.location.pathname;
+    const navLinks = document.querySelectorAll('.navbar-link');
+
+    navLinks.forEach(link => {
+        // Remove active class from all links
+        link.classList.remove('active');
+
+        // Get the href attribute and remove any hash
+        const href = link.getAttribute('href').split('#')[0];
+
+        // Add active class if the current path matches the link's href
+        if (currentPath === href ||
+            (currentPath === '' && href === '/') ||
+            (currentPath.startsWith(href) && href !== '/')) {
+            link.classList.add('active');
+        }
+    });
+}
+
 // ==================== INITIALIZATION ====================
-document.addEventListener('DOMContentLoaded', function () {
-    // Add event listeners
+document.addEventListener('DOMContentLoaded', async function () {
+    // Initial setup of login button
     if (loginButton) {
-        loginButton.addEventListener('click', handleLogout);
+        // Remove any existing event listeners
+        const newLoginButton = loginButton.cloneNode(true);
+        loginButton.parentNode.replaceChild(newLoginButton, loginButton);
+
+        // Add click handler based on login state
+        if (isLoggedIn) {
+            newLoginButton.addEventListener('click', function (e) {
+                e.preventDefault();
+                e.stopPropagation();
+                openProfileModal();
+            });
+        } else {
+            newLoginButton.addEventListener('click', function (e) {
+                e.preventDefault();
+                e.stopPropagation();
+                openLoginModal();
+            });
+        }
     }
 
     if (showSignupModal) {
@@ -552,33 +684,10 @@ document.addEventListener('DOMContentLoaded', function () {
 
     // Close modal when clicking outside
     if (loginModal) {
-        let isMouseDown = false;
-        let isMouseDownInside = false;
-
-        loginModal.addEventListener('mousedown', (e) => {
-            isMouseDown = true;
-            // Check if the click started inside any modal content
-            if (e.target.closest('.login-modal') ||
-                e.target.closest('.signup-modal') ||
-                e.target.closest('.profile-modal')) {
-                isMouseDownInside = true;
-            }
-        });
-
-        loginModal.addEventListener('mouseup', (e) => {
-            // Only close if the mouse was not pressed inside any modal content
-            if (isMouseDown && !isMouseDownInside && e.target === loginModal) {
+        loginModal.addEventListener('click', function (e) {
+            if (e.target === loginModal) {
                 closeModal();
             }
-            // Reset the flags
-            isMouseDown = false;
-            isMouseDownInside = false;
-        });
-
-        // Reset flags if mouse leaves the window
-        window.addEventListener('mouseleave', () => {
-            isMouseDown = false;
-            isMouseDownInside = false;
         });
     }
 
@@ -629,58 +738,13 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 
     // Check authentication status
-    checkAuth();
+    await checkAuth();
 
     // Profile Modal Elements
     const profileModal = document.querySelector('.profile-modal');
     const closeProfileModal = document.getElementById('closeProfileModal');
     const profileForm = document.getElementById('profileForm');
     const profileLogoutBtn = document.getElementById('profileLogoutBtn');
-
-    // Function to open profile modal
-    function openProfileModal() {
-        if (loginModal && profileModal) {
-            loginModal.classList.add('active');
-            profileModal.classList.add('active');
-            if (loginForm) loginForm.classList.remove('active');
-            if (signupForm) signupForm.classList.remove('active');
-            document.body.style.overflow = 'hidden';
-            loadUserProfile();
-        }
-    }
-
-    // Function to load user profile data
-    async function loadUserProfile() {
-        try {
-            const user = JSON.parse(localStorage.getItem('user'));
-            if (!user) return;
-
-            // Fill form with user data
-            document.getElementById('profileFirstName').value = user.firstName || '';
-            document.getElementById('profileLastName').value = user.lastName || '';
-            document.getElementById('profileEmail').value = user.email || '';
-            document.getElementById('profilePhone').value = user.phoneNumber || '';
-
-            // Fill address fields if they exist
-            if (user.address) {
-                document.getElementById('profileStreet').value = user.address.street || '';
-                document.getElementById('profileCity').value = user.address.city || '';
-                document.getElementById('profileState').value = user.address.state || '';
-                document.getElementById('profileZipCode').value = user.address.zipCode || '';
-            }
-
-            // Add input event listeners for real-time validation
-            const inputs = document.querySelectorAll('#profileForm input');
-            inputs.forEach(input => {
-                input.addEventListener('input', function () {
-                    clearError(this);
-                });
-            });
-        } catch (error) {
-            console.error('Error loading profile:', error);
-            showNotification('Error loading profile data', 'error');
-        }
-    }
 
     // Function to handle profile update
     async function handleProfileUpdate(e) {
@@ -774,7 +838,7 @@ document.addEventListener('DOMContentLoaded', function () {
         );
 
         if (hasAddressChanges) {
-            // Validate only the fields that have values
+            // Only validate non-empty fields
             if (newAddress.street && !newAddress.street) {
                 showError(street, 'Please enter a valid street address');
                 isValid = false;
@@ -848,16 +912,6 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     }
 
-    // Update login button click handler
-    function handleLoginButtonClick(e) {
-        e.preventDefault();
-        if (isLoggedIn) {
-            openProfileModal();
-        } else {
-            openLoginModal();
-        }
-    }
-
     // Profile modal event listeners
     if (closeProfileModal) {
         closeProfileModal.addEventListener('click', closeModal);
@@ -871,9 +925,6 @@ document.addEventListener('DOMContentLoaded', function () {
         profileLogoutBtn.addEventListener('click', handleLogout);
     }
 
-    // Update login button click handler
-    if (loginButton) {
-        loginButton.removeEventListener('click', handleLogout);
-        loginButton.addEventListener('click', handleLoginButtonClick);
-    }
+    // Call updateActiveNavLink when the page loads
+    updateActiveNavLink();
 });

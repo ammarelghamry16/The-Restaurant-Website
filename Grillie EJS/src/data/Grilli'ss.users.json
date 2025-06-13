@@ -1,0 +1,123 @@
+[{
+  "_id": {
+    "$oid": "683da314f9792fa26928365b"
+  },
+  "firstName": "ammar",
+  "lastName": "yasser",
+  "email": "aa@gmail.com",
+  "password": "$2b$10$nPOCX7JYSZFzDrezENzW5O8onc.iMBf7.wyYkkQaIayyHrJe7PEYC",
+  "role": "user",
+  "createdAt": {
+    "$date": "2025-06-02T13:11:48.248Z"
+  },
+  "__v": 0,
+  "address": {
+    "street": "434",
+    "city": "434",
+    "state": "434",
+    "zipCode": "56565"
+  },
+  "updatedAt": {
+    "$date": "2025-06-09T14:57:54.428Z"
+  },
+  "phoneNumber": "+201550483779",
+  "isActive": "true"
+},
+{
+  "_id": {
+    "$oid": "684029a9a70cb636e7fecb8f"
+  },
+  "firstName": "ammar",
+  "lastName": "yasser",
+  "email": "admin@gmail.com",
+  "password": "$2b$10$O8JGL8aEX2BpdQx0381qF.O.9Tx/JKVa1LV7TKjPdrKZBZir/1Cm2",
+  "phoneNumber": "",
+  "address": {
+    "street": "",
+    "city": "",
+    "state": "",
+    "zipCode": ""
+  },
+  "role": "admin",
+  "createdAt": {
+    "$date": "2025-06-04T11:10:33.656Z"
+  },
+  "updatedAt": {
+    "$date": "2025-06-04T11:10:33.656Z"
+  },
+  "__v": 0,
+  "isActive": "true"
+},
+{
+  "_id": {
+    "$oid": "68442dc25c64fd82b5e19fb1"
+  },
+  "firstName": "ammar",
+  "lastName": "yasser",
+  "email": "aa2@gmail.com",
+  "password": "$2b$10$yECw4Hwe/NVatONVtZpVPOMGKskxc8xUZ/uCTTAQ4zHEsLl/.nCPK",
+  "isActive": true,
+  "phoneNumber": "+201550483775",
+  "address": {
+    "street": "cairo",
+    "city": "asxccsac"
+  },
+  "role": "user",
+  "createdAt": {
+    "$date": "2025-06-07T12:17:06.019Z"
+  },
+  "updatedAt": {
+    "$date": "2025-06-07T12:23:55.943Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "68443c6521555874f488ea0c"
+  },
+  "firstName": "aa",
+  "lastName": "aa",
+  "email": "aa3@gmail.com",
+  "password": "$2b$10$joVfPzitN39HP7mfSuq7fOkJ8f9P68q8Ulmaj8k8X8Bvlu8xXV3AO",
+  "isActive": true,
+  "phoneNumber": "+201550483880",
+  "address": {
+    "street": "cscasc",
+    "city": "scac",
+    "state": "zX",
+    "zipCode": "213123"
+  },
+  "role": "user",
+  "createdAt": {
+    "$date": "2025-06-07T13:19:33.773Z"
+  },
+  "updatedAt": {
+    "$date": "2025-06-07T13:31:38.709Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6846f7324ce13e8be4187061"
+  },
+  "firstName": "aa",
+  "lastName": "aa",
+  "email": "aa4@gmail.com",
+  "password": "$2b$10$AFIRinZFzCF9QuYbO8QOHeCiOflyibiNrex2anlWFr7SpZjKBTyzG",
+  "isActive": true,
+  "phoneNumber": "",
+  "address": {
+    "street": "",
+    "city": "",
+    "state": "",
+    "zipCode": ""
+  },
+  "role": "user",
+  "createdAt": {
+    "$date": "2025-06-09T15:01:06.785Z"
+  },
+  "updatedAt": {
+    "$date": "2025-06-09T15:01:06.785Z"
+  },
+  "__v": 0
+}]
