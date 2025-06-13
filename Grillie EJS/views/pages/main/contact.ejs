@@ -1,18 +1,18 @@
-<br><br><br><br>
-
+<br><br><br><br><br>
+<!-- Contact Section -->
 <section class="section contact" aria-label="contact" id="contact">
     <div class="container">
 
         <h2 class="h2 section-title text-center">Contact Us</h2>
 
         <p class="section-text text-center">
-            We'd love to hear from you! Whether you have a question about our menu, want to make a
-            reservation,
+            We'd love to hear from you! Whether you have a question about our menu, want to make a reservation,
             or just want to say hello, feel free to reach out to us.
         </p>
 
         <div class="contact-card">
 
+            <!-- Map -->
             <div class="contact-card-map"
                 style="display: flex; justify-content: center; align-items: center; width: 100%;">
                 <iframe
@@ -21,96 +21,160 @@
                     loading="lazy"></iframe>
             </div>
 
+            <!-- Contact Info -->
             <div class="contact-card-content">
 
                 <h3 class="h3 card-title">Contact Information</h3>
-
-                <p class="card-text">
-                    We're here to help! Contact us with any questions or concerns.
-                </p>
+                <p class="card-text">We're here to help! Contact us with any questions or concerns.</p>
 
                 <ul class="contact-list">
-
                     <li class="contact-item">
                         <div class="item-icon">
                             <ion-icon name="location-outline" aria-hidden="true"></ion-icon>
                         </div>
-
                         <div>
                             <h4 class="h4 item-title">Our Location</h4>
-                            <address class="item-text">
-                                Restaurant St, Delicious City, London 9578, UK
-                            </address>
+                            <address class="item-text">Restaurant St, Delicious City, London 9578, UK</address>
                         </div>
                     </li>
-
                     <li class="contact-item">
                         <div class="item-icon">
                             <ion-icon name="time-outline" aria-hidden="true"></ion-icon>
                         </div>
-
                         <div>
                             <h4 class="h4 item-title">Opening Hours</h4>
                             <p class="item-text">
-                                Monday - Friday: 8:00 am - 10:00 pm
-                                <br>
+                                Monday - Friday: 8:00 am - 10:00 pm<br>
                                 Saturday - Sunday: 9:00 am - 11:00 pm
                             </p>
                         </div>
                     </li>
-
                     <li class="contact-item">
                         <div class="item-icon">
                             <ion-icon name="call-outline" aria-hidden="true"></ion-icon>
                         </div>
-
                         <div>
                             <h4 class="h4 item-title">Phone Number</h4>
                             <a href="tel:+11234567890" class="item-text">+1 123 456 7890</a>
                         </div>
                     </li>
-
                     <li class="contact-item">
                         <div class="item-icon">
                             <ion-icon name="mail-outline" aria-hidden="true"></ion-icon>
                         </div>
-
                         <div>
                             <h4 class="h4 item-title">Email Address</h4>
                             <a href="mailto:booking@restaurant.com" class="item-text">booking@restaurant.com</a>
                         </div>
                     </li>
-
                 </ul>
 
-                <form action="" class="contact-form">
-
+                <!-- Contact Form -->
+                <form id="contactForm" class="contact-form">
                     <div class="input-wrapper">
                         <input type="text" name="name" placeholder="Your Name" required class="input-field">
-
                         <input type="email" name="email_address" placeholder="Email" required class="input-field">
                     </div>
-
                     <div class="input-wrapper">
                         <input type="text" name="subject" placeholder="Subject" required class="input-field">
-
                         <input type="tel" name="phone" placeholder="Phone" required class="input-field">
                     </div>
-
                     <textarea name="message" placeholder="Message" required class="input-field"></textarea>
-
                     <button type="submit" class="btn btn-primary">
                         <span class="text text-1">Send Message</span>
                         <span class="text text-2" aria-hidden="true">Send Message</span>
                     </button>
-
                 </form>
-
             </div>
+        </div>
 
+        <!-- Comments Section -->
+        <div class="section comments">
+            <h3 class="h3 section-title text-center">Visitor Comments</h3>
+            <ul class="grid-list comments-list" id="commentsList"></ul>
+        </div>
+
+        <!-- Leave a Comment -->
+        <div class="section leave-comment">
+            <h3 class="h3 section-title text-center">Leave a Comment</h3>
+            <form id="commentForm" class="comment-form">
+                <div class="input-wrapper">
+                    <input type="text" name="username" placeholder="Your Name" required class="input-field">
+                    <input type="email" name="email" placeholder="Your Email" required class="input-field">
+                </div>
+                <textarea name="comment" placeholder="Your Comment" required class="input-field"></textarea>
+                <button type="submit" class="btn btn-primary">
+                    <span class="text text-1">Submit Comment</span>
+                    <span class="text text-2" aria-hidden="true">Submit Comment</span>
+                </button>
+            </form>
         </div>
 
     </div>
 </section>
 
-<script src="/js/main/contact.js"></script>
+<!-- JS Script -->
+
+<script>
+    const commentForm = document.querySelector('#commentForm');
+    const commentsList = document.querySelector('#commentsList');
+
+    commentForm.addEventListener('submit', async (e) => {
+        e.preventDefault();  // bto2f el form mn el reload el page w tkhly el data object
+
+        const formData = new FormData(commentForm);
+        const data = {
+            username: formData.get('username'),
+            email: formData.get('email'),
+            comment: formData.get('comment')
+        };
+
+        try {
+            const res = await fetch('/comments/submit', { // hena bn send POST request ll backend at '/comments/comments/submit' to save comment
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data) // bnhwl el data into JSON format
+            });
+
+            if (res.ok) {
+                const newComment = await res.json();  //deh btkhod el comment trtbo fe li username el awl w baadh el comment
+
+                const commentElement = document.createElement('li');
+                commentElement.classList.add('comment-card');
+                commentElement.innerHTML = `
+          <div class="card-content">
+            <h4 class="h4 card-title">${newComment.username}</h4>
+            <p class="card-text">${newComment.comment}</p>
+          </div>`;
+                commentsList.prepend(commentElement);
+                commentForm.reset();
+            } else {
+                alert("Error submitting comment.");
+            }
+        } catch (err) {
+            console.error(err);
+        }
+    });
+
+    // Fetch existing comments on page load
+    window.addEventListener('DOMContentLoaded', async () => { // lama html ykhls loading be3ml GET request l backend
+        try {
+            const res = await fetch('/comments/comments'); // hena b3ml GET request l backend at '/comments/comments' to get all comments ely maahmolha store
+            const comments = await res.json();
+            commentsList.innerHTML = ''; // Clear existing comments 
+            // Loop through each comment and create a list item
+            comments.forEach(comment => {
+                const commentElement = document.createElement('li');
+                commentElement.classList.add('comment-card');
+                commentElement.innerHTML = `
+          <div class="card-content">
+            <h4 class="h4 card-title">${comment.username}</h4>
+            <p class="card-text">${comment.comment}</p>
+          </div>`;
+                commentsList.appendChild(commentElement);
+            });
+        } catch (err) {
+            console.error("Failed to load comments", err);
+        }
+    });
+</script>

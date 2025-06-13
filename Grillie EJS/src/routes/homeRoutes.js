@@ -4,6 +4,7 @@ const homeController = require('../controllers/homeController');
 const authController = require('../controllers/authController');
 const authMiddleware = require('../middleware/authMiddleware');
 const Reservation = require('../models/Reservation');
+const Comment = require('../models/comments');
 
 // Authentication routes
 router.post('/auth/signup', authController.register);
@@ -32,7 +33,8 @@ router.post('/order/pastOrders', homeController.saveOrder);
 
 
 
-/* ===============================================================================  */
+/* ====================================== Yassen =========================================  */
+
 router.get('/api/reservations', authMiddleware.verifyAccessToken, async (req, res) => {
     try {
         const { date, status } = req.query;
@@ -151,4 +153,35 @@ router.get('/api/reservations/:id', authMiddleware.verifyAccessToken, async (req
 });
 
 
+/* ====================================== khaled =========================================  */
+router.post('/comments/submit', async (req, res) => {
+    try {
+        const { username, email, comment } = req.body;
+
+        // Simple validation
+        if (!username || !email || !comment) {
+            return res.status(400).json({ error: 'All fields are required' });
+        }
+
+        const savedCommnet = await Comment.create({
+            username,
+            email,
+            comment,
+        });
+        //  Send success response with status 201
+        res.status(201).json(savedCommnet);
+    } catch (error) {
+        console.error('Error submitting comment:', error);
+        res.status(500).json({ error: 'Error saving comment' });
+    }
+});
+// GET /comments
+router.get('/comments/comments', async (req, res) => {
+    try {
+        const comments = await Comment.find();
+        res.json(comments);
+    } catch (err) {
+        res.status(500).json({ error: 'Failed to fetch comments' });
+    }
+});
 module.exports = router; 
