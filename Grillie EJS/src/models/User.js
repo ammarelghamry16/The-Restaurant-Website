@@ -89,8 +89,8 @@ const userSchema = new mongoose.Schema({
             default: '',
             validate: {
                 validator: function (v) {
-                    // If empty string, it's valid
-                    if (v === '') return true;
+                    // If empty string or null/undefined, it's valid
+                    if (!v || v === '') return true;
                     // Otherwise validate the format
                     return /^\d{5,7}$/.test(v);
                 },

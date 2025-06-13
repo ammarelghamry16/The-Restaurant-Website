@@ -127,37 +127,37 @@ window.addEventListener("load", autoSlide);
 // Call getAllSlides when page loads
 // document.addEventListener('DOMContentLoaded', getAllSlides);
 
-// Mini Table Status Grid Updater
+// Mini Table Status Grid UpdaterAdd commentMore actions
 async function updateMiniTableGrid() {
     try {
-      const res = await axios.get('/admin/api/reservations?status=all');
-      if (!res.data || !res.data.reservations) return;
-      const reservations = res.data.reservations;
-      // Map table number to status (default: available)
-      const tableStatus = {};
-      for (let i = 1; i <= 10; i++) tableStatus[i] = 'available';
-      reservations.forEach(r => {
-        if (r.tableNumber && r.status) {
-          const num = parseInt(r.tableNumber);
-          if (num >= 1 && num <= 10) tableStatus[num] = r.status.trim().toLowerCase();
-        }
-      });
-      // Update DOM
-      document.querySelectorAll('.mini-table-item').forEach(item => {
-        const num = item.getAttribute('data-table');
-        const status = tableStatus[num] || 'available';
-        item.setAttribute('data-status', status);
-        const indicator = item.querySelector('.mini-status-indicator');
-        indicator.className = 'mini-status-indicator ' + status;
-      });
+        const res = await axios.get('/admin/api/reservations?status=all');
+        if (!res.data || !res.data.reservations) return;
+        const reservations = res.data.reservations;
+        // Map table number to status (default: available)
+        const tableStatus = {};
+        for (let i = 1; i <= 10; i++) tableStatus[i] = 'available';
+        reservations.forEach(r => {
+            if (r.tableNumber && r.status) {
+                const num = parseInt(r.tableNumber);
+                if (num >= 1 && num <= 10) tableStatus[num] = r.status.trim().toLowerCase();
+            }
+        });
+        // Update DOM
+        document.querySelectorAll('.mini-table-item').forEach(item => {
+            const num = item.getAttribute('data-table');
+            const status = tableStatus[num] || 'available';
+            item.setAttribute('data-status', status);
+            const indicator = item.querySelector('.mini-status-indicator');
+            indicator.className = 'mini-status-indicator ' + status;
+        });
     } catch (err) {
-      // Optionally show error
+        // Optionally show error
     }
-  }
-  // Initial + polling
-  updateMiniTableGrid();
-  setInterval(updateMiniTableGrid, 2000);
-  document.addEventListener('DOMContentLoaded', function() {
+}
+// Initial + polling
+updateMiniTableGrid();
+setInterval(updateMiniTableGrid, 2000);
+document.addEventListener('DOMContentLoaded', function () {
     // Get DOM elements
     const tableButtons = document.querySelectorAll('.table-btn');
     const tableNumberInput = document.getElementById('tableNumber');
@@ -211,7 +211,7 @@ async function updateMiniTableGrid() {
 
     // Table selection handling
     tableButtons.forEach(button => {
-        button.addEventListener('click', function() {
+        button.addEventListener('click', function () {
             if (this.disabled) return;
             tableButtons.forEach(btn => btn.classList.remove('selected'));
             this.classList.add('selected');
@@ -221,10 +221,10 @@ async function updateMiniTableGrid() {
     });
 
     // On date or time change, fetch reserved tables and update buttons
-    dateInput.addEventListener('change', function() {
+    dateInput.addEventListener('change', function () {
         fetchReservedTables(dateInput.value);
     });
-    timeInput.addEventListener('change', function() {
+    timeInput.addEventListener('change', function () {
         updateTableButtons();
     });
 
@@ -295,7 +295,7 @@ async function updateMiniTableGrid() {
     }
 
     // Form submission handling
-    reservationForm.addEventListener('submit', async function(e) {
+    reservationForm.addEventListener('submit', async function (e) {
         e.preventDefault();
 
         if (!validateForm()) {
@@ -353,7 +353,7 @@ async function updateMiniTableGrid() {
     // Real-time validation
     const inputs = [dateInput, timeInput, nameInput, phoneInput];
     inputs.forEach(input => {
-        input.addEventListener('input', function() {
+        input.addEventListener('input', function () {
             validateForm();
         });
     });

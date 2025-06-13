@@ -4,16 +4,16 @@ const homeController = require('../controllers/homeController');
 const authController = require('../controllers/authController');
 const authMiddleware = require('../middleware/authMiddleware');
 const Reservation = require('../models/Reservation');
-const { isAuthenticated } = require('../middleware/auth');
 
 // Authentication routes
 router.post('/auth/signup', authController.register);
 router.post('/auth/login', authController.login);
 router.post('/auth/refresh', authController.refreshAccessToken);
 router.post('/auth/logout', authController.logout);
-
-// Protected routes
 router.put('/auth/profile', authMiddleware.verifyAccessToken, authController.updateProfile);
+
+router.get('/auth/check', authMiddleware.verifyRefreshToken, authController.checkAuth)
+
 
 // Checkout routes
 router.post('/checkout', authMiddleware.verifyAccessToken, homeController.initiateCheckout);
@@ -22,13 +22,17 @@ router.get('/api/orders/session/:sessionId', authMiddleware.verifyAccessToken, h
 
 // Public routes
 router.get('/', homeController.getHome);
-router.get('/menu', homeController.getMenuDemo);
-router.get('/api/menu', homeController.getMenuItems);
+router.get('/menu', authMiddleware.optionalAuth, homeController.getMenu);
 router.get('/About', homeController.getAboutUs);
 router.get('/chefs', homeController.getOurChefs);
 router.get('/contact', homeController.getContact);
 
-// Get all reservations with filters
+
+router.post('/order/pastOrders', homeController.saveOrder);
+
+
+
+/* ===============================================================================  */
 router.get('/api/reservations', authMiddleware.verifyAccessToken, async (req, res) => {
     try {
         const { date, status } = req.query;
@@ -134,7 +138,7 @@ router.patch('/api/reservations/:id', authMiddleware.verifyAccessToken, async (r
 router.get('/api/reservations/:id', authMiddleware.verifyAccessToken, async (req, res) => {
     try {
         const reservation = await Reservation.findById(req.params.id);
-        
+
         if (!reservation) {
             return res.status(404).json({ message: 'Reservation not found' });
         }
@@ -145,5 +149,6 @@ router.get('/api/reservations/:id', authMiddleware.verifyAccessToken, async (req
         res.status(500).json({ message: 'Failed to fetch reservation details' });
     }
 });
+
 
 module.exports = router; 

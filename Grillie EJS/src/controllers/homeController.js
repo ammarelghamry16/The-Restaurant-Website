@@ -1,7 +1,5 @@
 const databaseOps = require('../services/databaseOps');
-// const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY || '');
-// Stripe is disabled for now
-const stripe = null;
+const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY || '');
 const Reservation = require('../models/Reservation');
 
 // Add error handling for missing Stripe key
@@ -29,7 +27,7 @@ const homeController = {
         }
     },
 
-    async getMenuDemo(req, res) {
+    async getMenu(req, res) {
         try {
             // Fetch all menu items from database
             const menuItems = await databaseOps.menu.getAllMenuItems();
@@ -43,43 +41,113 @@ const homeController = {
                 return acc;
             }, {});
 
-            // Demo past orders data (replace with database data later)
-            const pastOrders = [
-                {
-                    id: '1',
-                    date: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString(),
-                    items: [
-                        { name: 'Signature Grilled Salmon', quantity: 1, price: 349 },
-                        { name: 'Fresh Lemonade', quantity: 2, price: 49 }
-                    ],
-                    total: 447
-                },
-                {
-                    id: '2',
-                    date: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000).toISOString(),
-                    items: [
-                        { name: 'Family Feast', quantity: 1, price: 399 },
-                        { name: 'Chocolate Lava Cake', quantity: 1, price: 149 }
-                    ],
-                    total: 548
-                },
-                {
-                    id: '3',
-                    date: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString(),
-                    items: [
-                        { name: 'Truffle Carbonara', quantity: 2, price: 299 },
-                        { name: 'Caesar Salad', quantity: 1, price: 299 },
-                        { name: 'Iced Coffee', quantity: 2, price: 49 }
-                    ],
-                    total: 995
+            // Get past orders if user is logged in
+            let pastOrders = [];
+            if (req.user) {
+                try {
+                    // console.log(`getMenu(): req.user.email -> ${req.user.email}`);
+                    pastOrders = await databaseOps.orders.getOrdersByEmail(req.user.email);
+                    // Calculate prices for all items first
+                    pastOrders = pastOrders.map(order => {
+                        let total = 0;
+                        const orderObj = order.toObject();
+
+                        // Calculate prices for all items first
+                        const modifiedItems = orderObj.items.map(orderItem => {
+                            // Find the matching menu item from current menu
+                            const menuItem = Object.values(categorizedItems).flat().find(
+                                item => item._id.toString() === orderItem.menuItem._id.toString()
+                            );
+
+                            if (menuItem) {
+                                // Calculate base price from current menu
+                                let itemTotal = menuItem.basePrice;
+
+                                // Add size price if applicable
+                                if (orderItem.size === 'Large' && menuItem.sizes) {
+                                    const sizeOption = menuItem.sizes.find(s => s.name === 'Large');
+                                    if (sizeOption) {
+                                        itemTotal += sizeOption.price;
+                                    }
+                                }
+
+                                // Add extras prices from current menu
+                                const extrasWithPrices = [];
+                                if (orderItem.extras && menuItem.extras) {
+                                    orderItem.extras.forEach(extra => {
+                                        const extraOption = menuItem.extras.find(e => e.name === extra.name);
+                                        if (extraOption) {
+                                            itemTotal += extraOption.price;
+                                            extrasWithPrices.push({
+                                                name: extra.name,
+                                                price: extraOption.price
+                                            });
+                                        }
+                                    });
+                                }
+
+                                // Calculate total for this item (price * quantity)
+                                const itemTotalWithQuantity = itemTotal * orderItem.quantity;
+
+                                // Add to order total
+                                total += itemTotalWithQuantity;
+
+                                // Return item with its individual price and total
+                                const modifiedItem = {
+                                    ...orderItem,
+                                    price: itemTotal,
+                                    itemTotal: itemTotalWithQuantity,
+                                    extras: extrasWithPrices
+                                };
+                                return modifiedItem;
+                            }
+                            return orderItem;
+                        });
+
+                        // Calculate totalAmount (total + delivery fee)
+                        const deliveryFee = 20;
+                        const totalAmount = total + deliveryFee;
+
+                        // Return order with calculated prices
+                        const finalOrder = {
+                            ...orderObj,
+                            items: modifiedItems,
+                            total,
+                            totalAmount
+                        };
+                        return finalOrder;
+                    });
+                } catch (error) {
+                    console.error('Error fetching past orders:', error);
+                    pastOrders = [];
                 }
-            ];
+            }
 
             res.render('pages/main/menu', {
                 menuItems: categorizedItems,
-                pastOrders: pastOrders.slice(0, 5), // Only show last 5 orders
+                pastOrders: pastOrders.map(order => ({
+                    ...order,
+                    items: order.items.map(item => ({
+                        name: item.menuItem.name,
+                        price: item.price,
+                        extras: item.extras,
+                        quantity: item.quantity,
+                        size: item.size
+                    }))
+                })),
                 layout: 'layouts/layout'
             });
+            console.log('Past Orders being sent to template:', JSON.stringify(pastOrders.map(order => ({
+                items: order.items.map(item => ({
+                    name: item.menuItem.name,
+                    price: item.price,
+                    extras: item.extras,
+                    quantity: item.quantity,
+                    size: item.size
+                })),
+                total: order.total,
+                totalAmount: order.totalAmount
+            })), null, 2));
         } catch (error) {
             console.error('Error in getMenuDemo:', error);
             res.render('pages/main/menu', {
@@ -102,18 +170,163 @@ const homeController = {
         res.render('pages/main/contact')
     },
 
-    getReservation(req, res) {
-        res.render('pages/main/reservation', {
-            layout: 'layouts/layout'
-        });
-    },
-
-    // Disable payment features
     async initiateCheckout(req, res) {
-        return res.status(503).json({
-            success: false,
-            message: 'Payment system is temporarily disabled.'
-        });
+        try {
+            // Check if Stripe is properly configured
+            if (!process.env.STRIPE_SECRET_KEY) {
+                console.error('Stripe secret key is missing');
+                return res.status(500).json({
+                    success: false,
+                    message: 'Payment system is not properly configured'
+                });
+            }
+
+            const { items, total, deliveryAddress, phoneNumber } = req.body;
+            const userId = req.user.id; // From auth middleware
+
+            // Validate required fields
+            if (!items || !Array.isArray(items) || items.length === 0) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'Cart items are required'
+                });
+            }
+
+            if (!total || total <= 0) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'Invalid total amount'
+                });
+            }
+
+            if (!deliveryAddress || !deliveryAddress.street || !deliveryAddress.city) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'Delivery address is required'
+                });
+            }
+
+            if (!phoneNumber) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'Phone number is required'
+                });
+            }
+
+            // Validate each item in the cart
+            for (const item of items) {
+                if (!item.name || !item.price || !item.quantity) {
+                    return res.status(400).json({
+                        success: false,
+                        message: 'Invalid item data in cart'
+                    });
+                }
+            }
+
+            // Create order object
+            const order = {
+                items,
+                total,
+                status: 'pending',
+                userId,
+                deliveryAddress,
+                phoneNumber
+            };
+
+            try {
+                // Prepare line items for Stripe
+                const lineItems = items.map(item => {
+                    // Parse the notes to separate base item and extras
+                    const notes = item.notes.split('\n');
+                    const baseItem = notes[0];
+                    const extras = notes[1] ? notes[1].replace('Extras: ', '') : '';
+
+                    // Create description with size and extras
+                    let description = [];
+                    if (item.size && item.size !== 'Regular') {
+                        description.push(`Size: ${item.size}`);
+                    }
+                    if (extras) {
+                        description.push(extras);
+                    }
+
+                    const lineItem = {
+                        price_data: {
+                            currency: 'egp',
+                            product_data: {
+                                name: baseItem, // Use only the base item name
+                                description: description.length > 0 ? description.join('\n') : undefined,
+                            },
+                            unit_amount: Math.round(item.price * 100), // Convert to cents and ensure integer
+                        },
+                        quantity: item.quantity,
+                    };
+                    return lineItem;
+                });
+
+                // Create order object with necessary data for success page
+                const orderData = {
+                    items: items.map(item => ({
+                        id: item.id, // Use the menu item ID from the cart
+                        name: item.name,
+                        price: item.price,
+                        quantity: item.quantity,
+                        size: item.size,
+                        notes: item.notes
+                    })),
+                    total,
+                    deliveryAddress,
+                    phoneNumber,
+                    status: 'confirmed'
+                };
+
+                // Create Stripe checkout session
+                const session = await stripe.checkout.sessions.create({
+                    payment_method_types: ['card'],
+                    line_items: lineItems,
+                    mode: 'payment',
+                    success_url: `${process.env.CLIENT_URL}/success?session_id={CHECKOUT_SESSION_ID}&order_data=${encodeURIComponent(JSON.stringify(orderData))}`,
+                    cancel_url: `${process.env.CLIENT_URL}/menu`,
+                    customer_email: req.user.email,
+                    metadata: {
+                        userId,
+                        orderId: orderData.orderId,
+                        deliveryAddress: JSON.stringify(deliveryAddress),
+                        phoneNumber
+                    }
+                });
+
+                return res.status(200).json({
+                    success: true,
+                    message: 'Checkout session created successfully',
+                    sessionId: session.id,
+                    publishableKey: process.env.STRIPE_PUBLISHABLE_KEY
+                });
+            } catch (stripeError) {
+                console.error('Stripe API Error Details:', {
+                    message: stripeError.message,
+                    type: stripeError.type,
+                    code: stripeError.code,
+                    decline_code: stripeError.decline_code,
+                    raw: stripeError.raw
+                });
+
+                return res.status(500).json({
+                    success: false,
+                    message: 'Error creating payment session',
+                    error: stripeError.message,
+                    type: stripeError.type
+                });
+            }
+
+        } catch (error) {
+            console.error('Error in initiateCheckout:', error);
+            return res.status(500).json({
+                success: false,
+                message: 'Error processing checkout',
+                error: error.message
+            });
+        }
     },
 
     getSuccessPage(req, res) {
@@ -192,33 +405,52 @@ const homeController = {
         }
     },
 
-    async getMenuItems(req, res) {
+    async saveOrder(req, res) {
         try {
-            const menuItems = await databaseOps.menu.getAllMenuItems();
+            const orderData = req.body;
 
-            // Group items by category
-            const categorizedItems = menuItems.reduce((acc, item) => {
-                if (!acc[item.category]) {
-                    acc[item.category] = [];
+            // Validate required fields
+            if (!orderData.user || !orderData.email || !orderData.items || !Array.isArray(orderData.items)) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'Missing required order data'
+                });
+            }
+
+            // Validate each item in the order
+            for (const item of orderData.items) {
+                if (!item.menuItem || !item.quantity || item.quantity < 1) {
+                    return res.status(400).json({
+                        success: false,
+                        message: 'Invalid item data in order'
+                    });
                 }
-                acc[item.category].push(item);
-                return acc;
-            }, {});
+            }
+
+            // Save order to database
+            const savedOrder = await databaseOps.orders.createOrder(orderData);
 
             return res.status(200).json({
                 success: true,
-                menuItems: categorizedItems
+                message: 'Order saved successfully',
+                order: savedOrder
             });
+
         } catch (error) {
-            console.error('Error in getMenuItems:', error);
+            console.error('Error saving order:', error);
             return res.status(500).json({
                 success: false,
-                message: 'Error fetching menu items'
+                message: 'Error saving order',
+                error: error.message
             });
         }
     },
 
-    // Create a reservation
+    getReservation(req, res) {
+        res.render('pages/main/reservation', {
+            layout: 'layouts/layout'
+        });
+    },
     async createReservation(req, res) {
         try {
             const { tableNumber, date, time, name, phone } = req.body;

@@ -25,7 +25,6 @@ const tableSchema = new mongoose.Schema({
 });
 
 // Create indexes for better query performance
-tableSchema.index({ number: 1 });
 tableSchema.index({ status: 1 });
 
 const Table = mongoose.model('Table', tableSchema);

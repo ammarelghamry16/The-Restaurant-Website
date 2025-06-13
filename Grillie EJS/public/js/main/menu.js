@@ -32,6 +32,27 @@ document.addEventListener('DOMContentLoaded', async function () {
     let currentDrink = 'Cola';
     let menuItemData = {}; // Store menu items data
 
+    // ===================== Past Orders =====================
+    let pastOrders = [];
+
+    // ===================== Cart Persistence =====================
+    function saveCartToLocalStorage() {
+        localStorage.setItem('cart', JSON.stringify(cart));
+    }
+
+    function loadCartFromLocalStorage() {
+        const savedCart = localStorage.getItem('cart');
+        if (savedCart) {
+            try {
+                cart = JSON.parse(savedCart);
+                updateCart(); // Update UI with loaded cart
+            } catch (error) {
+                console.error('Error loading cart from localStorage:', error);
+                cart = [];
+            }
+        }
+    }
+
     // ===================== Utility Functions =====================
     function formatPrice(price) {
         return `${price.toLocaleString()} EGP`;
@@ -73,10 +94,17 @@ document.addEventListener('DOMContentLoaded', async function () {
 
     // ===================== Menu Items Loading =====================
     async function loadMenuItems() {
-        try {
-            const response = await axios.get('/api/menu');
-            if (response.data.success) {
-                Object.values(response.data.menuItems).forEach(items => {
+        // Get menu container
+        const menuContainer = document.querySelector('.menu-items');
+
+        // Try to get initial data from data attribute
+        if (menuContainer && menuContainer.dataset.menuItems) {
+            console.log('Found menu data in data attribute');
+            try {
+                const initialData = JSON.parse(menuContainer.dataset.menuItems);
+                console.log('Successfully parsed menu data');
+
+                Object.values(initialData).forEach(items => {
                     items.forEach(item => {
                         menuItemData[item._id] = {
                             ...item,
@@ -89,14 +117,12 @@ document.addEventListener('DOMContentLoaded', async function () {
                         };
                     });
                 });
-                console.log('Menu items loaded:', menuItemData);
-            } else {
-                console.error('Failed to load menu items:', response.data.message);
-                showNotification('Failed to load menu items', 'error');
+                console.log('Menu items loaded from data attribute:', menuItemData);
+                return;
+            } catch (parseError) {
+                console.error('Error parsing menu data:', parseError);
+                console.log('Raw data:', menuContainer.dataset.menuItems);
             }
-        } catch (error) {
-            console.error('Error loading menu items:', error);
-            showNotification('Error loading menu items', 'error');
         }
     }
 
@@ -108,6 +134,7 @@ document.addEventListener('DOMContentLoaded', async function () {
         if (cart.length === 0) {
             cartItemsContainer.innerHTML = '<div class="empty-cart-message">Your cart is empty</div>';
             cartTotal.textContent = formatPrice(0);
+            saveCartToLocalStorage(); // Save empty cart
             return;
         }
 
@@ -120,15 +147,28 @@ document.addEventListener('DOMContentLoaded', async function () {
             // Parse the notes to separate base item and extras
             const notes = item.notes.split('\n');
             const baseItem = notes[0];
-            const extras = notes[1] ? notes[1].replace('Extras: ', '').split(', ') : [];
+
+            // Check if this is a reordered item (has Size: in notes) or normal cart item
+            const isReordered = notes[1] && notes[1].startsWith('Size:');
+
+            let sizeInfo, extrasInfo;
+            if (isReordered) {
+                // Reordered item format
+                sizeInfo = notes[1] ? notes[1].replace('Size: ', '') : '';
+                extrasInfo = notes[2] ? notes[2].replace('Extras: ', '') : '';
+            } else {
+                // Normal cart item format
+                sizeInfo = item.size || 'Regular';
+                extrasInfo = notes[1] ? notes[1].replace('Extras: ', '') : '';
+            }
 
             cartItemEl.innerHTML = `
                 <div class="cart-item-info">
-                    <div class="cart-item-name">${baseItem} [${item.size === 'Large' ? 'L' : 'R'}]</div>
-                    ${extras.map(extra => {
+                    <div class="cart-item-name">${baseItem} [${sizeInfo.split(' +')[0]}]</div>
+                    ${extrasInfo ? extrasInfo.split(', ').map(extra => {
                 const [extraName, extraPrice] = extra.split(' +');
                 return `<div class="extra-price">${extraName} +${extraPrice}</div>`;
-            }).join('')}
+            }).join('') : ''}
                     <div class="item-total-price">${formatPrice(item.price)}</div>
                 </div>
                 <div class="cart-item-quantity">
@@ -151,6 +191,7 @@ document.addEventListener('DOMContentLoaded', async function () {
                     cart.splice(index, 1);
                 }
                 updateCart();
+                saveCartToLocalStorage(); // Save after quantity change
             });
         });
 
@@ -159,6 +200,7 @@ document.addEventListener('DOMContentLoaded', async function () {
                 const index = parseInt(btn.dataset.index);
                 cart[index].quantity += 1;
                 updateCart();
+                saveCartToLocalStorage(); // Save after quantity change
             });
         });
 
@@ -167,6 +209,7 @@ document.addEventListener('DOMContentLoaded', async function () {
             return sum + (item.price * item.quantity);
         }, 0);
         cartTotal.textContent = formatPrice(total);
+        saveCartToLocalStorage(); // Save after any cart update
     }
 
     // ===================== Menu Item Preview =====================
@@ -365,28 +408,6 @@ document.addEventListener('DOMContentLoaded', async function () {
     }
 
     // ===================== Order Management =====================
-    function reorderItems(items) {
-        cart = [];
-        items.forEach(item => {
-            cart.push({
-                id: item.id,
-                name: item.name,
-                price: item.price,
-                quantity: item.quantity,
-                notes: item.notes || '',
-                size: item.size || 'Regular'
-            });
-        });
-
-        updateCart();
-        cartContainer.classList.add('open');
-        setTimeout(() => {
-            cartContainer.style.transform = 'translateY(0)';
-        }, 10);
-
-        showNotification('Items added to cart', 'success');
-    }
-
     function saveOrderToPast() {
         const pastOrders = JSON.parse(localStorage.getItem('pastOrders') || '[]');
         const newOrder = {
@@ -447,6 +468,18 @@ document.addEventListener('DOMContentLoaded', async function () {
         }, 300);
     });
 
+    // Add click outside to close cart
+    document.addEventListener('click', (e) => {
+        if (cartContainer.classList.contains('open') &&
+            !cartContainer.contains(e.target) &&
+            !cartToggle.contains(e.target)) {
+            cartContainer.style.transform = 'translateY(100%)';
+            setTimeout(() => {
+                cartContainer.classList.remove('open');
+            }, 300);
+        }
+    });
+
     // Preview modal
     closePreview.addEventListener('click', () => {
         previewModal.classList.remove('open');
@@ -497,14 +530,17 @@ document.addEventListener('DOMContentLoaded', async function () {
             return `${extraText} +${extraPrice}`;
         });
 
+        // Get size value - use the size name directly from currentSize if available
+        const sizeValue = currentSize ? currentSize.name : 'Regular';
+
         const newItem = {
-            id: currentItem.id,
+            id: currentItem._id,
             name: currentItem.name,
             price: total,
             quantity: 1,
             notes: `${currentItem.name}${extras.length > 0 ? `\nExtras: ${extras.join(', ')}` : ''}`,
             image: currentItem.image,
-            size: selectedSize ? selectedSize.textContent.split(' (+')[0] : 'Regular' // Store the size
+            size: sizeValue // Use the size name directly
         };
 
         console.log('Adding to cart:', {
@@ -528,6 +564,7 @@ document.addEventListener('DOMContentLoaded', async function () {
         }
 
         updateCart();
+        saveCartToLocalStorage(); // Save after adding new item
         closeItemPreview();
 
         // Open cart automatically
@@ -594,8 +631,7 @@ document.addEventListener('DOMContentLoaded', async function () {
                 phoneNumber: userData.phoneNumber
             }, {
                 headers: {
-                    'Content-Type': 'application/json',
-                    'Authorization': `Bearer ${userData.accessToken}`
+                    'Content-Type': 'application/json'
                 }
             });
 
@@ -637,28 +673,132 @@ document.addEventListener('DOMContentLoaded', async function () {
         }
     });
 
-    // Add reorder button event listeners
-    document.querySelectorAll('.reorder-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-            const orderId = btn.dataset.orderId;
-            console.log('Reorder clicked for order:', orderId);
-            console.log('Current pastOrders:', window.pastOrders);
-
-            if (!window.pastOrders) {
-                console.error('Past orders not initialized');
+    // ===================== Past Orders =====================
+    async function initializePastOrders() {
+        const pastOrdersSection = document.querySelector('.past-orders-section');
+        if (pastOrdersSection && pastOrdersSection.dataset.pastOrders) {
+            console.log('Found past orders data in data attribute');
+            try {
+                pastOrders = JSON.parse(pastOrdersSection.dataset.pastOrders);
+                console.log('Successfully loaded past orders:', pastOrders);
+                setupReorderButtons();
                 return;
+            } catch (parseError) {
+                console.error('Error parsing past orders data:', parseError);
+                console.log('Raw data:', pastOrdersSection.dataset.pastOrders);
             }
+        }
+    }
 
-            const order = window.pastOrders.find(o => o.id === orderId);
-            if (order) {
+    function setupReorderButtons() {
+        const reorderButtons = document.querySelectorAll('.reorder-btn');
+        reorderButtons.forEach(button => {
+            button.addEventListener('click', async (e) => {
+                const orderId = e.target.dataset.orderId;
+                console.log('Reorder clicked for order:', orderId);
+
+                const order = pastOrders.find(o => o._id === orderId || o.id === orderId);
+
+                if (!order) {
+                    console.error('Order not found:', orderId);
+                    showNotification('Order not found', 'error');
+                    return;
+                }
+
                 console.log('Found order:', order);
-                reorderItems(order.items);
-            } else {
-                console.error('Order not found:', orderId);
-            }
+                console.log('Order items structure:', JSON.stringify(order.items, null, 2));
+
+                try {
+                    // Clear current cart
+                    cart = [];
+                    updateCart();
+
+                    // Add items from past order to cart
+                    order.items.forEach(item => {
+                        console.log('Processing item with full structure:', JSON.stringify(item, null, 2));
+                        console.log('Item extras:', item.extras);
+                        console.log('Item notes:', item.notes);
+
+                        // Find menu item by name
+                        const menuItem = Object.values(menuItemData).find(mi => mi.name === item.name);
+
+                        if (menuItem) {
+                            console.log('Found menu item:', menuItem);
+                            console.log('Menu item extras:', menuItem.extras);
+
+                            // Calculate current price based on size and extras
+                            let currentPrice = menuItem.basePrice;
+
+                            // Add size price if applicable
+                            if (item.size && menuItem.sizes) {
+                                const sizeOption = menuItem.sizes.find(s => s.name === item.size);
+                                if (sizeOption) {
+                                    currentPrice += sizeOption.price;
+                                }
+                            }
+
+                            // Format extras with prices
+                            const formattedExtras = [];
+                            if (item.extras && item.extras.length > 0 && menuItem.extras) {
+                                console.log('Processing extras for item:', item.name);
+                                item.extras.forEach(extra => {
+                                    console.log('Processing extra:', extra);
+                                    const extraOption = menuItem.extras.find(e => e.name === extra.name);
+                                    if (extraOption) {
+                                        console.log('Found matching extra in menu:', extraOption);
+                                        currentPrice += extraOption.price;
+                                        formattedExtras.push(`${extra.name} +${extraOption.price}`);
+                                    }
+                                });
+                            }
+
+                            // Apply special offer if exists
+                            if (menuItem.specialOffer) {
+                                currentPrice = calculateDiscountedPrice(currentPrice, menuItem.specialOffer.discount);
+                            }
+
+                            const newItem = {
+                                id: menuItem._id,
+                                name: menuItem.name,
+                                price: currentPrice,
+                                quantity: item.quantity,
+                                notes: `${menuItem.name}${item.size ? `\nSize: ${item.size}` : ''}${formattedExtras.length > 0 ? `\nExtras: ${formattedExtras.join(', ')}` : ''}`,
+                                size: item.size || 'Regular',
+                                extras: item.extras || []
+                            };
+
+                            console.log('Created new cart item:', newItem);
+                            cart.push(newItem);
+                        } else {
+                            console.error('Menu item not found for name:', item.name);
+                        }
+                    });
+
+                    console.log('Final cart state:', cart);
+                    if (cart.length > 0) {
+                        showNotification('Items added to cart from past order', 'success');
+                        updateCart();
+
+                        // Open cart automatically
+                        cartContainer.classList.add('open');
+                        setTimeout(() => {
+                            cartContainer.style.transform = 'translateY(0)';
+                        }, 10);
+                    } else {
+                        showNotification('No items could be added to cart', 'error');
+                    }
+                } catch (error) {
+                    console.error('Error reordering:', error);
+                    showNotification('Error adding items to cart', 'error');
+                }
+            });
         });
-    });
+    }
 
     // Initialize
+    await initializePastOrders();
     await loadMenuItems();
+
+    // Then load cart from localStorage
+    loadCartFromLocalStorage();
 });

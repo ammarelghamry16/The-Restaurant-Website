@@ -65,7 +65,9 @@ router.delete('/home/slider/:id', adminController.deleteSlide);
 // Image upload route
 router.post('/upload-image', uploadMulter.single('image'), adminController.handleImageUpload);
 
-// Get all reservations with filters
+
+/*======================================================*/
+// Get all reservations with filtersAdd commentMore actions
 router.get('/api/reservations', requireSessionAuth, async (req, res) => {
     try {
         const { status } = req.query;
@@ -85,15 +87,15 @@ router.get('/api/reservations', requireSessionAuth, async (req, res) => {
             date: new Date(reservation.date).toISOString().split('T')[0]
         }));
 
-        res.json({ 
+        res.json({
             success: true,
-            reservations: formattedReservations 
+            reservations: formattedReservations
         });
     } catch (error) {
         console.error('Error fetching reservations:', error);
-        res.status(500).json({ 
+        res.status(500).json({
             success: false,
-            message: 'Failed to fetch reservations' 
+            message: 'Failed to fetch reservations'
         });
     }
 });
@@ -117,20 +119,20 @@ router.put('/api/reservations/:id/status', requireSessionAuth, async (req, res) 
     try {
         const { status } = req.body;
         const validStatuses = ['pending', 'confirmed', 'cancelled'];
-        
+
         if (!validStatuses.includes(status)) {
-            return res.status(400).json({ 
+            return res.status(400).json({
                 success: false,
-                message: 'Invalid status' 
+                message: 'Invalid status'
             });
         }
 
         const reservation = await Reservation.findById(req.params.id);
-        
+
         if (!reservation) {
-            return res.status(404).json({ 
+            return res.status(404).json({
                 success: false,
-                message: 'Reservation not found' 
+                message: 'Reservation not found'
             });
         }
 
@@ -147,16 +149,16 @@ router.put('/api/reservations/:id/status', requireSessionAuth, async (req, res) 
             }
         }
 
-        res.json({ 
+        res.json({
             success: true,
-            message: 'Reservation status updated successfully', 
-            reservation 
+            message: 'Reservation status updated successfully',
+            reservation
         });
     } catch (error) {
         console.error('Error updating reservation status:', error);
-        res.status(500).json({ 
+        res.status(500).json({
             success: false,
-            message: 'Failed to update reservation status' 
+            message: 'Failed to update reservation status'
         });
     }
 });
@@ -165,11 +167,11 @@ router.put('/api/reservations/:id/status', requireSessionAuth, async (req, res) 
 router.delete('/api/reservations/:id', requireSessionAuth, async (req, res) => {
     try {
         const reservation = await Reservation.findById(req.params.id);
-        
+
         if (!reservation) {
-            return res.status(404).json({ 
+            return res.status(404).json({
                 success: false,
-                message: 'Reservation not found' 
+                message: 'Reservation not found'
             });
         }
 
@@ -186,17 +188,16 @@ router.delete('/api/reservations/:id', requireSessionAuth, async (req, res) => {
             await table.save();
         }
 
-        res.json({ 
+        res.json({
             success: true,
-            message: 'Reservation deleted successfully' 
+            message: 'Reservation deleted successfully'
         });
     } catch (error) {
         console.error('Error deleting reservation:', error);
-        res.status(500).json({ 
+        res.status(500).json({
             success: false,
-            message: 'Failed to delete reservation' 
+            message: 'Failed to delete reservation'
         });
     }
 });
-
 module.exports = router; 

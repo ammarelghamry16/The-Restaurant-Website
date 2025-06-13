@@ -1,0 +1,976 @@
+[{
+  "_id": {
+    "$oid": "6844915c774afe2f96b8fcd4"
+  },
+  "name": "Truffle Carbonara",
+  "description": "Elevated classic carbonara with black truffle, pancetta, and aged parmesan",
+  "basePrice": 299,
+  "category": "top",
+  "image": "https://images.unsplash.com/photo-1612874742237-6526221588e3?w=500&auto=format&fit=crop&q=60",
+  "ingredients": [
+    "Spaghetti",
+    "black truffle",
+    "pancetta",
+    "aged parmesan"
+  ],
+  "badges": [
+    "Chef's Special"
+  ],
+  "tags": [
+    "Italian",
+    "Premium",
+    "Signature"
+  ],
+  "dietary": [
+    "contains-dairy",
+    "contains-eggs"
+  ],
+  "sizes": [
+    {
+      "name": "Regular",
+      "price": 0
+    },
+    {
+      "name": "Large",
+      "price": 40
+    }
+  ],
+  "extras": [
+    {
+      "name": "Extra Truffle",
+      "price": 30
+    },
+    {
+      "name": "Add Mushrooms",
+      "price": 20
+    },
+    {
+      "name": "Extra Parmesan",
+      "price": 15
+    }
+  ]
+},
+{
+  "_id": {
+    "$oid": "6844915c774afe2f96b8fcdd"
+  },
+  "name": "Fresh Lemonade",
+  "description": "Homemade lemonade with fresh lemons and a hint of mint",
+  "basePrice": 49,
+  "category": "drinks",
+  "image": "https://images.unsplash.com/photo-1621263764928-df1444c5e859?w=500&auto=format&fit=crop&q=60",
+  "ingredients": [
+    "Fresh lemons",
+    "mint",
+    "honey",
+    "sparkling water"
+  ],
+  "tags": [
+    "Drinks",
+    "Refreshing",
+    "Homemade"
+  ],
+  "dietary": [
+    "vegan",
+    "gluten-free"
+  ],
+  "sizes": [
+    {
+      "name": "Regular",
+      "price": 0
+    },
+    {
+      "name": "Large",
+      "price": 20
+    }
+  ],
+  "extras": [
+    {
+      "name": "Extra Mint",
+      "price": 10
+    },
+    {
+      "name": "Add Strawberries",
+      "price": 15
+    }
+  ]
+},
+{
+  "_id": {
+    "$oid": "6844915c774afe2f96b8fcde"
+  },
+  "name": "Iced Coffee",
+  "description": "Cold brew coffee with milk and your choice of syrup",
+  "basePrice": 49,
+  "category": "drinks",
+  "image": "https://images.unsplash.com/photo-1461023058943-07fcbe16d735?w=500&auto=format&fit=crop&q=60",
+  "ingredients": [
+    "Cold brew coffee",
+    "milk",
+    "choice of syrup"
+  ],
+  "tags": [
+    "Drinks",
+    "Coffee",
+    "Refreshing"
+  ],
+  "dietary": [
+    "contains-dairy"
+  ],
+  "sizes": [
+    {
+      "name": "Regular",
+      "price": 0
+    },
+    {
+      "name": "Large",
+      "price": 20
+    }
+  ],
+  "extras": [
+    {
+      "name": "Vanilla Syrup",
+      "price": 10
+    },
+    {
+      "name": "Caramel Syrup",
+      "price": 10
+    },
+    {
+      "name": "Extra Shot",
+      "price": 15
+    }
+  ]
+},
+{
+  "_id": {
+    "$oid": "6844915c774afe2f96b8fcdf"
+  },
+  "name": "Family Feast",
+  "description": "Perfect for 4 people: 2 Large Pizzas, 1 Family Caesar Salad, 4 Drinks, and 1 Large Tiramisu",
+  "basePrice": 399,
+  "category": "combos",
+  "image": "https://images.unsplash.com/photo-1513104890138-7c749659a591?w=500&auto=format&fit=crop&q=60",
+  "ingredients": [
+    "Various ingredients based on selection"
+  ],
+  "tags": [
+    "Combo",
+    "Family",
+    "Value"
+  ],
+  "dietary": [
+    "contains-dairy"
+  ],
+  "comboItems": [
+    {
+      "name": "Large Pizza",
+      "quantity": 2,
+      "extras": [
+        {
+          "name": "Extra Cheese",
+          "price": 20
+        },
+        {
+          "name": "Extra Toppings",
+          "price": 30
+        },
+        {
+          "name": "Stuffed Crust",
+          "price": 40
+        }
+      ]
+    },
+    {
+      "name": "Family Caesar Salad",
+      "quantity": 1,
+      "extras": [
+        {
+          "name": "Extra Dressing",
+          "price": 10
+        },
+        {
+          "name": "Add Grilled Chicken",
+          "price": 30
+        },
+        {
+          "name": "Add Shrimp",
+          "price": 40
+        }
+      ]
+    },
+    {
+      "name": "Drinks",
+      "quantity": 4,
+      "extras": [
+        {
+          "name": "Upgrade to Premium",
+          "price": 15
+        },
+        {
+          "name": "Add Ice",
+          "price": 0
+        },
+        {
+          "name": "Extra Refill",
+          "price": 10
+        }
+      ]
+    },
+    {
+      "name": "Large Tiramisu",
+      "quantity": 1,
+      "extras": [
+        {
+          "name": "Extra Cream",
+          "price": 15
+        },
+        {
+          "name": "Chocolate Sauce",
+          "price": 10
+        }
+      ]
+    }
+  ]
+},
+{
+  "_id": {
+    "$oid": "6844915c774afe2f96b8fce2"
+  },
+  "name": "Seafood Special",
+  "description": "Grilled Salmon, Shrimp Caesar Salad, 2 Drinks, and Tiramisu",
+  "basePrice": 349,
+  "category": "combos",
+  "image": "https://images.unsplash.com/photo-1559847844-5315695dadae?w=500&auto=format&fit=crop&q=60",
+  "ingredients": [
+    "Salmon",
+    "shrimp",
+    "salad ingredients",
+    "tiramisu"
+  ],
+  "tags": [
+    "Combo",
+    "Seafood",
+    "Premium"
+  ],
+  "dietary": [
+    "contains-dairy"
+  ],
+  "comboItems": [
+    {
+      "name": "Grilled Salmon",
+      "quantity": 1,
+      "extras": [
+        {
+          "name": "Extra Vegetables",
+          "price": 20
+        },
+        {
+          "name": "Double Sauce",
+          "price": 15
+        },
+        {
+          "name": "Add Shrimp",
+          "price": 40
+        }
+      ]
+    },
+    {
+      "name": "Shrimp Caesar Salad",
+      "quantity": 1,
+      "extras": [
+        {
+          "name": "Extra Dressing",
+          "price": 10
+        },
+        {
+          "name": "Extra Shrimp",
+          "price": 30
+        },
+        {
+          "name": "Add Avocado",
+          "price": 20
+        }
+      ]
+    },
+    {
+      "name": "Drinks",
+      "quantity": 2,
+      "extras": [
+        {
+          "name": "Upgrade to Premium",
+          "price": 15
+        },
+        {
+          "name": "Add Ice",
+          "price": 0
+        },
+        {
+          "name": "Extra Refill",
+          "price": 10
+        }
+      ]
+    },
+    {
+      "name": "Tiramisu",
+      "quantity": 1,
+      "extras": [
+        {
+          "name": "Extra Cream",
+          "price": 15
+        },
+        {
+          "name": "Chocolate Sauce",
+          "price": 10
+        }
+      ]
+    }
+  ]
+},
+{
+  "_id": {
+    "$oid": "6844915c774afe2f96b8fcd5"
+  },
+  "name": "Chocolate Lava Cake",
+  "description": "Warm chocolate cake with a molten center, served with vanilla ice cream and fresh berries",
+  "basePrice": 149,
+  "category": "top",
+  "image": "https://images.unsplash.com/photo-1624353365286-3f8d62daad51?w=500&auto=format&fit=crop&q=60",
+  "ingredients": [
+    "Dark chocolate",
+    "butter",
+    "eggs",
+    "vanilla ice cream",
+    "fresh berries"
+  ],
+  "badges": [
+    "Most Popular"
+  ],
+  "tags": [
+    "Dessert",
+    "Chocolate",
+    "Signature"
+  ],
+  "dietary": [
+    "contains-dairy",
+    "contains-eggs"
+  ],
+  "sizes": [
+    {
+      "name": "Regular",
+      "price": 0
+    },
+    {
+      "name": "Large",
+      "price": 30
+    }
+  ],
+  "extras": [
+    {
+      "name": "Extra Ice Cream",
+      "price": 20
+    },
+    {
+      "name": "Caramel Sauce",
+      "price": 10
+    },
+    {
+      "name": "Whipped Cream",
+      "price": 10
+    }
+  ]
+},
+{
+  "_id": {
+    "$oid": "6844915c774afe2f96b8fcd6"
+  },
+  "name": "Bruschetta",
+  "description": "Toasted bread topped with tomatoes, garlic, and fresh basil",
+  "basePrice": 249,
+  "category": "starters",
+  "image": "https://images.unsplash.com/photo-1572695157366-5e585ab2b69f?w=500&auto=format&fit=crop&q=60",
+  "ingredients": [
+    "Fresh tomatoes",
+    "basil",
+    "garlic",
+    "olive oil",
+    "balsamic glaze"
+  ],
+  "tags": [
+    "Italian",
+    "Vegetarian",
+    "Gluten-Free Option"
+  ],
+  "dietary": [
+    "vegetarian",
+    "nut-free"
+  ],
+  "sizes": [
+    {
+      "name": "Regular",
+      "price": 0
+    },
+    {
+      "name": "Large",
+      "price": 50
+    }
+  ],
+  "extras": [
+    {
+      "name": "Extra Cheese",
+      "price": 20
+    },
+    {
+      "name": "Add Olives",
+      "price": 15
+    },
+    {
+      "name": "Add Prosciutto",
+      "price": 30
+    }
+  ]
+},
+{
+  "_id": {
+    "$oid": "6844915c774afe2f96b8fcd9"
+  },
+  "name": "Grilled Salmon",
+  "description": "Fresh Atlantic salmon with lemon butter sauce and seasonal vegetables",
+  "basePrice": 349,
+  "category": "mains",
+  "image": "https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?w=500&auto=format&fit=crop&q=60",
+  "ingredients": [
+    "Atlantic salmon",
+    "lemon butter sauce",
+    "seasonal vegetables"
+  ],
+  "tags": [
+    "Seafood",
+    "Healthy",
+    "Omega-3"
+  ],
+  "dietary": [
+    "gluten-free",
+    "dairy-free"
+  ],
+  "sizes": [
+    {
+      "name": "Regular",
+      "price": 0
+    },
+    {
+      "name": "Large",
+      "price": 50
+    }
+  ],
+  "extras": [
+    {
+      "name": "Extra Vegetables",
+      "price": 20
+    },
+    {
+      "name": "Add Asparagus",
+      "price": 25
+    },
+    {
+      "name": "Double Sauce",
+      "price": 15
+    }
+  ]
+},
+{
+  "_id": {
+    "$oid": "6844915c774afe2f96b8fcdb"
+  },
+  "name": "Tiramisu",
+  "description": "Classic Italian dessert with layers of coffee-soaked ladyfingers and mascarpone cream",
+  "basePrice": 149,
+  "category": "desserts",
+  "image": "https://images.unsplash.com/photo-1571877227200-a0d98ea607e9?w=500&auto=format&fit=crop&q=60",
+  "ingredients": [
+    "Ladyfingers",
+    "mascarpone",
+    "coffee",
+    "cocoa powder"
+  ],
+  "tags": [
+    "Italian",
+    "Dessert",
+    "Signature"
+  ],
+  "dietary": [
+    "contains-dairy",
+    "contains-eggs"
+  ],
+  "sizes": [
+    {
+      "name": "Regular",
+      "price": 0
+    },
+    {
+      "name": "Large",
+      "price": 30
+    }
+  ],
+  "extras": [
+    {
+      "name": "Extra Cream",
+      "price": 15
+    },
+    {
+      "name": "Chocolate Sauce",
+      "price": 10
+    }
+  ]
+},
+{
+  "_id": {
+    "$oid": "6844915c774afe2f96b8fce0"
+  },
+  "name": "Burger Combo",
+  "description": "Double Beef Burger with Fries, Drink, and Chocolate Lava Cake",
+  "basePrice": 199,
+  "category": "combos",
+  "image": "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=500&auto=format&fit=crop&q=60",
+  "ingredients": [
+    "Angus beef",
+    "fries",
+    "drink",
+    "chocolate cake"
+  ],
+  "tags": [
+    "Combo",
+    "American",
+    "Value"
+  ],
+  "dietary": [
+    "contains-dairy"
+  ],
+  "comboItems": [
+    {
+      "name": "Double Beef Burger",
+      "quantity": 1,
+      "extras": [
+        {
+          "name": "Bacon",
+          "price": 25
+        },
+        {
+          "name": "Avocado",
+          "price": 20
+        },
+        {
+          "name": "Extra Cheese",
+          "price": 15
+        },
+        {
+          "name": "Fried Egg",
+          "price": 15
+        }
+      ]
+    },
+    {
+      "name": "Fries",
+      "quantity": 1,
+      "extras": [
+        {
+          "name": "Cheese Fries",
+          "price": 20
+        },
+        {
+          "name": "Spicy Fries",
+          "price": 15
+        },
+        {
+          "name": "Extra Large",
+          "price": 20
+        }
+      ]
+    },
+    {
+      "name": "Drink",
+      "quantity": 1,
+      "extras": [
+        {
+          "name": "Upgrade to Large",
+          "price": 15
+        },
+        {
+          "name": "Add Ice",
+          "price": 0
+        },
+        {
+          "name": "Extra Refill",
+          "price": 10
+        }
+      ]
+    },
+    {
+      "name": "Chocolate Lava Cake",
+      "quantity": 1,
+      "extras": [
+        {
+          "name": "Extra Ice Cream",
+          "price": 20
+        },
+        {
+          "name": "Caramel Sauce",
+          "price": 10
+        },
+        {
+          "name": "Whipped Cream",
+          "price": 10
+        }
+      ]
+    }
+  ]
+},
+{
+  "_id": {
+    "$oid": "6844915c774afe2f96b8fce1"
+  },
+  "name": "Pasta Feast",
+  "description": "Large Spaghetti Carbonara, Caesar Salad, Garlic Bread, and 2 Drinks",
+  "basePrice": 249,
+  "category": "combos",
+  "image": "https://images.unsplash.com/photo-1551183053-bf91a1d81141?w=500&auto=format&fit=crop&q=60",
+  "ingredients": [
+    "Spaghetti",
+    "salad ingredients",
+    "garlic bread"
+  ],
+  "tags": [
+    "Combo",
+    "Italian",
+    "Value"
+  ],
+  "dietary": [
+    "contains-dairy",
+    "contains-eggs"
+  ],
+  "comboItems": [
+    {
+      "name": "Large Spaghetti Carbonara",
+      "quantity": 1,
+      "extras": [
+        {
+          "name": "Extra Cheese",
+          "price": 15
+        },
+        {
+          "name": "Add Mushrooms",
+          "price": 20
+        },
+        {
+          "name": "Add Bacon",
+          "price": 25
+        }
+      ]
+    },
+    {
+      "name": "Caesar Salad",
+      "quantity": 1,
+      "extras": [
+        {
+          "name": "Extra Dressing",
+          "price": 10
+        },
+        {
+          "name": "Add Grilled Chicken",
+          "price": 30
+        },
+        {
+          "name": "Add Shrimp",
+          "price": 40
+        }
+      ]
+    },
+    {
+      "name": "Garlic Bread",
+      "quantity": 1,
+      "extras": [
+        {
+          "name": "Extra Garlic",
+          "price": 10
+        },
+        {
+          "name": "Add Cheese",
+          "price": 15
+        },
+        {
+          "name": "Extra Butter",
+          "price": 10
+        }
+      ]
+    },
+    {
+      "name": "Drinks",
+      "quantity": 2,
+      "extras": [
+        {
+          "name": "Upgrade to Premium",
+          "price": 15
+        },
+        {
+          "name": "Add Ice",
+          "price": 0
+        },
+        {
+          "name": "Extra Refill",
+          "price": 10
+        }
+      ]
+    }
+  ]
+},
+{
+  "_id": {
+    "$oid": "6844915c774afe2f96b8fcd7"
+  },
+  "name": "Caesar Salad",
+  "description": "Romaine lettuce, croutons, parmesan cheese with Caesar dressing",
+  "basePrice": 299,
+  "category": "starters",
+  "image": "https://images.unsplash.com/photo-1550304943-4f24f54ddde9?w=500&auto=format&fit=crop&q=60",
+  "ingredients": [
+    "Romaine lettuce",
+    "parmesan",
+    "croutons",
+    "Caesar dressing"
+  ],
+  "tags": [
+    "Classic",
+    "Healthy",
+    "Gluten-Free Option"
+  ],
+  "dietary": [
+    "vegetarian",
+    "gluten-free"
+  ],
+  "sizes": [
+    {
+      "name": "Regular",
+      "price": 0
+    },
+    {
+      "name": "Large",
+      "price": 40
+    }
+  ],
+  "extras": [
+    {
+      "name": "Grilled Chicken",
+      "price": 30
+    },
+    {
+      "name": "Shrimp",
+      "price": 40
+    },
+    {
+      "name": "Extra Dressing",
+      "price": 10
+    }
+  ]
+},
+{
+  "_id": {
+    "$oid": "6844915c774afe2f96b8fcdc"
+  },
+  "name": "Chocolate Lava Cake",
+  "description": "Warm chocolate cake with a molten center, served with vanilla ice cream",
+  "basePrice": 149,
+  "category": "desserts",
+  "image": "https://images.unsplash.com/photo-1624353365286-3f8d62daad51?w=500&auto=format&fit=crop&q=60",
+  "ingredients": [
+    "Dark chocolate",
+    "butter",
+    "eggs",
+    "vanilla ice cream"
+  ],
+  "tags": [
+    "Dessert",
+    "Chocolate",
+    "Signature"
+  ],
+  "dietary": [
+    "contains-dairy",
+    "contains-eggs"
+  ],
+  "sizes": [
+    {
+      "name": "Regular",
+      "price": 0
+    },
+    {
+      "name": "Large",
+      "price": 30
+    }
+  ],
+  "extras": [
+    {
+      "name": "Extra Ice Cream",
+      "price": 20
+    },
+    {
+      "name": "Caramel Sauce",
+      "price": 10
+    },
+    {
+      "name": "Whipped Cream",
+      "price": 10
+    }
+  ]
+},
+{
+  "_id": {
+    "$oid": "6844915c774afe2f96b8fcd3"
+  },
+  "name": "Signature Grilled Salmon",
+  "description": "Our award-winning salmon with lemon butter sauce, served with seasonal vegetables and truffle mashed potatoes",
+  "basePrice": 349,
+  "category": "top",
+  "image": "https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?w=500&auto=format&fit=crop&q=60",
+  "ingredients": [
+    "Atlantic salmon",
+    "lemon butter sauce",
+    "truffle mashed potatoes",
+    "seasonal vegetables"
+  ],
+  "badges": [
+    "Best Seller"
+  ],
+  "tags": [
+    "Seafood",
+    "Signature",
+    "Premium"
+  ],
+  "dietary": [
+    "gluten-free"
+  ],
+  "sizes": [
+    {
+      "name": "Regular",
+      "price": 0
+    },
+    {
+      "name": "Large",
+      "price": 50
+    }
+  ],
+  "extras": [
+    {
+      "name": "Extra Vegetables",
+      "price": 20
+    },
+    {
+      "name": "Double Sauce",
+      "price": 15
+    },
+    {
+      "name": "Add Shrimp",
+      "price": 40
+    }
+  ]
+},
+{
+  "_id": {
+    "$oid": "6844915c774afe2f96b8fcd8"
+  },
+  "name": "Spaghetti Carbonara",
+  "description": "Classic Italian pasta with eggs, cheese, pancetta, and black pepper",
+  "basePrice": 299,
+  "category": "mains",
+  "image": "https://images.unsplash.com/photo-1612874742237-6526221588e3?w=500&auto=format&fit=crop&q=60",
+  "ingredients": [
+    "Spaghetti",
+    "pancetta",
+    "eggs",
+    "parmesan",
+    "black pepper"
+  ],
+  "tags": [
+    "Italian",
+    "Creamy",
+    "Signature"
+  ],
+  "dietary": [
+    "contains-dairy",
+    "contains-eggs"
+  ],
+  "sizes": [
+    {
+      "name": "Regular",
+      "price": 0
+    },
+    {
+      "name": "Large",
+      "price": 40
+    }
+  ],
+  "extras": [
+    {
+      "name": "Extra Cheese",
+      "price": 15
+    },
+    {
+      "name": "Add Mushrooms",
+      "price": 20
+    },
+    {
+      "name": "Add Bacon",
+      "price": 25
+    }
+  ]
+},
+{
+  "_id": {
+    "$oid": "6844915c774afe2f96b8fcda"
+  },
+  "name": "Beef Burger",
+  "description": "Juicy beef patty with cheese, lettuce, tomato, and special sauce",
+  "basePrice": 199,
+  "category": "mains",
+  "image": "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=500&auto=format&fit=crop&q=60",
+  "ingredients": [
+    "Angus beef",
+    "cheddar cheese",
+    "special sauce",
+    "fresh vegetables"
+  ],
+  "tags": [
+    "American",
+    "Juicy",
+    "Signature"
+  ],
+  "dietary": [
+    "contains-dairy"
+  ],
+  "sizes": [
+    {
+      "name": "Single",
+      "price": 0
+    },
+    {
+      "name": "Double",
+      "price": 40
+    }
+  ],
+  "extras": [
+    {
+      "name": "Bacon",
+      "price": 25
+    },
+    {
+      "name": "Avocado",
+      "price": 20
+    },
+    {
+      "name": "Fried Egg",
+      "price": 15
+    },
+    {
+      "name": "Extra Cheese",
+      "price": 15
+    }
+  ]
+}]

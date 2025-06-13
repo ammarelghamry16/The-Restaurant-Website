@@ -1,6 +1,7 @@
 const mongoose = require('mongoose');
 const HeroSlider = require('../models/HeroSlide');
 const MenuItem = require('../models/MenuItem');
+const PastOrder = require('../models/PastOrder');
 
 class DatabaseOps {
     constructor() {
@@ -103,6 +104,42 @@ class DatabaseOps {
                     return true;
                 } catch (error) {
                     console.error('Error deleting menu item:', error);
+                    throw error;
+                }
+            }
+        };
+
+        this.orders = {
+            getOrdersByEmail: async (email) => {
+                try {
+                    const orders = await PastOrder.find({ email })
+                        .populate('items.menuItem')
+                        .sort({ orderDate: -1 })
+                        .limit(6);
+                    return orders;
+                } catch (error) {
+                    console.error('Error getting orders by email:', error);
+                    throw error;
+                }
+            },
+
+            createOrder: async (orderData) => {
+                try {
+                    const order = new PastOrder(orderData);
+                    await order.save();
+                    return order;
+                } catch (error) {
+                    console.error('Error creating order:', error);
+                    throw error;
+                }
+            },
+
+            getOrderById: async (id) => {
+                try {
+                    const order = await PastOrder.findById(id);
+                    return order;
+                } catch (error) {
+                    console.error('Error getting order:', error);
                     throw error;
                 }
             }

@@ -11,7 +11,7 @@
     </header>
 
     <!-- Past Orders Section -->
-    <div class="past-orders-section">
+    <div class="past-orders-section" data-past-orders="<%= JSON.stringify(pastOrders).replace(/" /g, '&quot;' ) %>">
         <h2 class="section-title">Your Past Orders</h2>
         <div class="past-orders-grid" id="pastOrdersGrid">
             <% if (pastOrders && pastOrders.length> 0) { %>
@@ -19,26 +19,26 @@
                     <div class="past-order-card">
                         <div class="past-order-header">
                             <div class="past-order-date">
-                                <%= new Date(order.date).toLocaleDateString() %>
+                                <%= new Date(order.orderDate || order.date).toLocaleDateString() %>
                             </div>
                             <div class="past-order-total">
-                                <%= order.total.toLocaleString() %> EGP
+                                <%= (order.totalAmount || order.total).toLocaleString() %> EGP
                             </div>
                         </div>
                         <div class="past-order-items">
                             <% order.items.forEach(item=> { %>
                                 <div class="past-order-item">
                                     <span class="past-order-item-name">
-                                        <%= item.name %>
+                                        <%= item.menuItem ? item.menuItem.name : item.name %>
                                     </span>
                                     <span class="past-order-item-quantity">x<%= item.quantity %></span>
                                     <span class="past-order-item-price">
-                                        <%= item.price.toLocaleString() %> EGP
+                                        <%= item.price ? item.price.toLocaleString() : '0' %> EGP
                                     </span>
                                 </div>
                                 <% }); %>
                         </div>
-                        <button class="reorder-btn" data-order-id="<%= order.id %>">Reorder</button>
+                        <button class="reorder-btn" data-order-id="<%= order.id || order._id %>">Reorder</button>
                     </div>
                     <% }); %>
                         <% } else { %>
@@ -57,7 +57,7 @@
                 <% }); %>
         </nav>
 
-        <div class="menu-items">
+        <div class="menu-items" data-menu-items="<%= JSON.stringify(menuItems).replace(/" /g, '&quot;' ) %>">
             <% Object.entries(menuItems).forEach(([category, items])=> { %>
                 <% items.forEach(item=> { %>
                     <div class="menu-item <%= item.badges && item.badges.includes('top') ? 'top-dish' : '' %>"
@@ -173,12 +173,5 @@
     </div>
 </div>
 
-<!-- Add this script before menu.js -->
-<script>
-    // Initialize past orders data
-    window.pastOrders = <% - JSON.stringify(pastOrders || []);%>
-        console.log('Past orders initialized:', window.pastOrders);
-</script>
-
-<!-- Add JavaScript files -->
+<!-- Your scripts -->
 <script src="/js/main/menu.js"></script>

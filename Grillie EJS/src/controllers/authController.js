@@ -1,5 +1,6 @@
 const User = require('../models/User');
 const jwt = require('jsonwebtoken');
+require('dotenv').config();
 
 // JWT Secret Keys
 const ACCESS_TOKEN_SECRET = process.env.ACCESS_TOKEN_SECRET || 'your-access-token-secret';
@@ -60,6 +61,15 @@ exports.register = async (req, res) => {
             const accessToken = generateAccessToken(user);
             const refreshToken = generateRefreshToken(user);
 
+            res.cookie('accessToken', accessToken, {
+                httpOnly: true,
+                maxAge: 15 * 60 * 1000 // 15 minutes
+            });
+            res.cookie('refreshToken', refreshToken, {
+                httpOnly: true,
+                maxAge: 7 * 24 * 60 * 60 * 1000 // 7 days
+            });
+
             res.status(201).json({
                 success: true,
                 message: 'User registered successfully',
@@ -105,16 +115,9 @@ exports.login = async (req, res) => {
 
         // Find user by email
         const user = await User.findOne({ email });
-        if (!user) {
-            return res.status(401).json({
-                success: false,
-                message: 'Invalid email or password'
-            });
-        }
 
-        // Check password
-        const isMatch = await user.comparePassword(password);
-        if (!isMatch) {
+        // If user not found or password doesn't match
+        if (!user || !(await user.comparePassword(password))) {
             return res.status(401).json({
                 success: false,
                 message: 'Invalid email or password'
@@ -126,6 +129,15 @@ exports.login = async (req, res) => {
             // Generate JWT tokens for normal users
             const accessToken = generateAccessToken(user);
             const refreshToken = generateRefreshToken(user);
+
+            res.cookie('accessToken', accessToken, {
+                httpOnly: true,
+                maxAge: 15 * 60 * 1000 // 15 minutes
+            });
+            res.cookie('refreshToken', refreshToken, {
+                httpOnly: true,
+                maxAge: 7 * 24 * 60 * 60 * 1000 // 7 days
+            });
 
             res.json({
                 success: true,
@@ -178,28 +190,43 @@ exports.login = async (req, res) => {
 // Logout user
 exports.logout = async (req, res) => {
     try {
-        // Check if it's a JWT user (normal user)
-        const token = req.header('Authorization')?.replace('Bearer ', '');
-        if (token) {
-            try {
-                // Verify the token to get user info
-                const decoded = jwt.verify(token, ACCESS_TOKEN_SECRET);
+        // // Check if it's a JWT user (normal user)
+        // const token = req.header('Authorization')?.replace('Bearer ', '');
+        // if (token) {
+        //     try {
+        //         // Verify the token to get user info
+        //         const decoded = jwt.verify(token, ACCESS_TOKEN_SECRET);
 
-                // Here you could implement token blacklisting if needed
-                // For now, we'll just return success as the client will remove the tokens
-                return res.json({
-                    success: true,
-                    message: 'Logged out successfully',
-                    clearTokens: true // Signal to client to clear tokens
-                });
-            } catch (error) {
-                // Token is invalid or expired, still return success
-                return res.json({
-                    success: true,
-                    message: 'Logged out successfully',
-                    clearTokens: true
-                });
-            }
+        //         // Here you could implement token blacklisting if needed
+        //         // For now, we'll just return success as the client will remove the tokens
+        //         return res.json({
+        //             success: true,
+        //             message: 'Logged out successfully',
+        //             clearTokens: true // Signal to client to clear tokens
+        //         });
+        //     } catch (error) {
+        //         // Token is invalid or expired, still return success
+        //         return res.json({
+        //             success: true,
+        //             message: 'Logged out successfully',
+        //             clearTokens: true
+        //         });
+        //     }
+        // }
+
+        // Check if it's a cookie-based user (normal user)
+        const token = req.cookies.accessToken;
+        if (token) {
+            res.clearCookie('accessToken', {
+                httpOnly: true,
+            });
+            res.clearCookie('refreshToken', {
+                httpOnly: true,
+            });
+            return res.json({
+                success: true,
+                message: 'Logged out successfully'
+            });
         }
 
         // Handle session-based logout (admin/staff)
@@ -233,7 +260,8 @@ exports.logout = async (req, res) => {
 
 // Refresh Access Token (only for normal users)
 exports.refreshAccessToken = async (req, res) => {
-    const { refreshToken } = req.body;
+    // const { refreshToken } = req.body;
+    const refreshToken = req.cookies.refreshToken;
     if (!refreshToken) {
         return res.status(401).json({
             success: false,
@@ -264,6 +292,12 @@ exports.refreshAccessToken = async (req, res) => {
 
         // Generate new access token
         const accessToken = generateAccessToken(user);
+
+        // Set new access token cookie
+        res.cookie('accessToken', accessToken, {
+            httpOnly: true,
+            maxAge: 15 * 60 * 1000, // 15 minutes
+        });
 
         res.json({
             success: true,
@@ -346,6 +380,63 @@ exports.updateProfile = async (req, res) => {
         res.status(500).json({
             success: false,
             message: 'Error updating profile: ' + error.message
+        });
+    }
+};
+
+exports.checkAuth = async (req, res) => {
+    try {
+        // Check if user exists in request (set by auth middleware)
+        if (!req.user) {
+            return res.status(401).json({
+                success: false,
+                message: 'Not authenticated'
+            });
+        }
+
+        // Find user in database
+        const user = await User.findById(req.user.id);
+
+        if (!user) {
+            return res.status(401).json({
+                success: false,
+                message: 'User not found'
+            });
+        }
+
+        // Check if user is active
+        if (!user.isActive) {
+            return res.status(401).json({
+                success: false,
+                message: 'User account is inactive'
+            });
+        }
+
+        const accessToken = generateAccessToken(user);
+        // Return user data
+        res.cookie('accessToken', accessToken, {
+            httpOnly: true,
+            maxAge: 15 * 60 * 1000 // 15 minutes
+        });
+        return res.json({
+            success: true,
+            user: {
+                id: user._id,
+                firstName: user.firstName,
+                lastName: user.lastName,
+                email: user.email,
+                phoneNumber: user.phoneNumber,
+                address: user.address,
+                role: user.role
+            }
+        });
+
+    } catch (error) {
+        console.error('Auth check error:', error);
+        return res.status(500).json({
+            success: false,
+            authenticated: false,
+            message: 'Error checking authentication status'
         });
     }
 };
