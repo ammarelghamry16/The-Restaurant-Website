@@ -55,26 +55,51 @@ document.addEventListener('DOMContentLoaded', function () {
     const resetFormBtn = document.getElementById('resetForm');
     const slidersList = document.getElementById('slidersList');
 
-    // ==================== INITIALIZATION ====================
-    // Get initial slides from the data attribute
+    // ==================== SLIDES STATE MANAGEMENT ====================
+    // Get the persistent storage element
     const initialSlidesData = document.getElementById('initialSlidesData');
-    let initialSlides = initialSlidesData ? JSON.parse(initialSlidesData.dataset.slides) : [];
-    console.log('Initial slides:', initialSlides); // Debug log
-    updateSlidersList(initialSlides);
 
-    // Function to update initialSlidesData element
-    function updateInitialSlidesData() {
+    // Initialize the working slides array from persistent storage
+    let slides = initialSlidesData ? JSON.parse(initialSlidesData.dataset.slides) : [];
+    console.log('Initial slides loaded:', slides);
+
+    // Function to update both the working array and persistent storage
+    function updateSlidesState(updatedSlides) {
+        // Update the working array
+        slides = updatedSlides;
+
+        // Update the persistent storage
         if (initialSlidesData) {
-            initialSlidesData.dataset.slides = JSON.stringify(initialSlides);
+            initialSlidesData.dataset.slides = JSON.stringify(slides);
         }
+
+        // Update the UI
+        updateSlidersList(slides);
+
+        // Log the current state of slides after update
+        console.log('Current slides state after update:', {
+            slidesArray: slides,
+            slidesCount: slides.length,
+            slidesIds: slides.map(slide => slide._id)
+        });
     }
+
+    // Initial UI update
+    updateSlidersList(slides);
+
+    // Log initial state
+    console.log('Initial slides state:', {
+        slidesArray: slides,
+        slidesCount: slides.length,
+        slidesIds: slides.map(slide => slide._id)
+    });
 
     // ==================== FORM HANDLING ====================
     // Make functions available globally
     window.editSlider = async function (index) {
         try {
-            // Get the slide data from initialSlides array
-            const slide = initialSlides[index];
+            // Get the slide data from our working array
+            const slide = slides[index];
             if (!slide) {
                 console.error('Slide not found');
                 return;
@@ -144,37 +169,16 @@ document.addEventListener('DOMContentLoaded', function () {
 
                 if (response.data.success) {
                     if (isEditMode) {
-                        // Update the existing slide in the UI and initialSlides
-                        const sliderCard = document.querySelector(`.slider-card[data-id="${slideId}"]`);
-                        if (sliderCard) {
-                            // Update the card's data attributes
-                            sliderCard.dataset.subtitle = subtitle;
-                            sliderCard.dataset.title = title;
-                            sliderCard.dataset.description = description;
-
-                            // Update the card's content
-                            const previewImg = sliderCard.querySelector('.slider-preview');
-                            if (response.data.data.imagePath) {
-                                previewImg.src = response.data.data.imagePath;
-                            }
-
-                            sliderCard.querySelector('h3').textContent = title;
-                            sliderCard.querySelector('.subtitle').textContent = subtitle;
-                            sliderCard.querySelector('.description').textContent = description;
-
-                            // Update initialSlides array
-                            const slideIndex = initialSlides.findIndex(slide => slide._id === slideId);
-                            if (slideIndex !== -1) {
-                                initialSlides[slideIndex] = response.data.data;
-                                updateInitialSlidesData();
-                            }
+                        // Update the slide in our working array
+                        const slideIndex = slides.findIndex(slide => slide._id === slideId);
+                        if (slideIndex !== -1) {
+                            slides[slideIndex] = response.data.data;
+                            updateSlidesState(slides);
                         }
                     } else {
-                        // Add the new slide to the UI and initialSlides
-                        const newSlide = response.data.data;
-                        initialSlides.unshift(newSlide); // Add to beginning of array
-                        updateInitialSlidesData();
-                        updateSlidersList(initialSlides);
+                        // Add the new slide to our working array
+                        slides.unshift(response.data.data);
+                        updateSlidesState(slides);
                     }
 
                     // Reset form
@@ -255,29 +259,40 @@ document.addEventListener('DOMContentLoaded', function () {
         if (!confirm('Are you sure you want to delete this slider?')) return;
 
         try {
-            // Get the slide data from initialSlides array
-            const slide = initialSlides[index];
+            // Get the slide data from our working array
+            const slide = slides[index];
             if (!slide) {
                 showErrorMessage('Slide not found');
                 return;
             }
 
+            // Log the slide data being sent
+            console.log('Deleting slide with data:', {
+                id: slide._id,
+                imagePath: slide.imagePath,
+                fullSlide: slide
+            });
+
             const response = await axios.delete(`/admin/home/slider/${slide._id}`, {
                 data: { imagePath: slide.imagePath }
             });
 
+            // Log the response
+            console.log('Delete response:', response.data);
+
             if (response.data.success) {
-                // Remove the slide from initialSlides array
-                initialSlides = initialSlides.filter(s => s._id !== slide._id);
-                updateInitialSlidesData();
-
-                // Update the UI
-                updateSlidersList(initialSlides);
-
+                // Remove the slide from our working array
+                slides = slides.filter(s => s._id !== slide._id);
+                updateSlidesState(slides);
                 showSuccessMessage('Slide deleted successfully!');
             }
         } catch (error) {
             console.error('Error deleting slider:', error);
+            console.error('Error details:', {
+                message: error.message,
+                response: error.response?.data,
+                status: error.response?.status
+            });
             showErrorMessage('Failed to delete slider. Please try again.');
         }
     };

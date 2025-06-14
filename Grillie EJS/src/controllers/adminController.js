@@ -284,14 +284,16 @@ class AdminController {
     async updateSlide(req, res) {
         try {
             // Get the existing slide to check if we need to delete the old image
-            const existingSlide = await databaseOps.heroSlider.getSlideById(req.params.id);
-            if (!existingSlide) {
+            const existingSlide = await databaseOps.heroSlider.getAllSlides();
+            const slideToUpdate = existingSlide.find(slide => slide._id.toString() === req.params.id);
+
+            if (!slideToUpdate) {
                 return res.status(404).json({ success: false, error: 'Slide not found' });
             }
 
             // If a new image was uploaded, delete the old one
-            if (req.file && existingSlide.imagePath) {
-                const oldImagePath = path.join(__dirname, '../../public', existingSlide.imagePath);
+            if (req.file && slideToUpdate.imagePath) {
+                const oldImagePath = path.join(__dirname, '../../public', slideToUpdate.imagePath);
                 try {
                     await fs.unlink(oldImagePath);
                     console.log('Old image file deleted:', oldImagePath);
@@ -304,7 +306,7 @@ class AdminController {
             // Create update data
             const updateData = {
                 ...req.body,
-                imagePath: req.file ? '/images/hero-slides/' + req.file.filename : existingSlide.imagePath
+                imagePath: req.file ? '/images/hero-slides/' + req.file.filename : slideToUpdate.imagePath
             };
 
             // Update the slide
@@ -327,17 +329,18 @@ class AdminController {
     async deleteSlide(req, res) {
         try {
             // First get the slide to get its image path
-            const imagePathh = req.data.imagePath;
-            if (!imagePathh) {
-                return res.status(404).json({ success: false, error: 'Slide not found' });
+            const imagePath = req.body.imagePath;
+            console.log(`deleteSlide(): imagePath sent is "${imagePath}"`);
+            if (!imagePath) {
+                return res.status(404).json({ success: false, error: 'Image path not provided' });
             }
 
             // Delete the image file if it exists
-            if (imagePathh) {
-                const imagePath = path.join(__dirname, '../../public', imagePathh);
+            if (imagePath) {
+                const fullImagePath = path.join(__dirname, '../../public', imagePath);
                 try {
-                    await fs.unlink(imagePath);
-                    console.log('Image file deleted:', imagePath);
+                    await fs.unlink(fullImagePath);
+                    console.log('Image file deleted:', fullImagePath);
                 } catch (error) {
                     console.error('Error deleting image file:', error);
                     // Continue with slide deletion even if image deletion fails
