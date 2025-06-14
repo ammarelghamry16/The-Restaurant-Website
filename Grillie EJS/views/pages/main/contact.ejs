@@ -2,31 +2,17 @@
 <!-- Contact Section -->
 <section class="section contact" aria-label="contact" id="contact">
     <div class="container">
+        <div class="separator"></div>
+        <h2 class="headline-1 section-title">Contact Us</h2>
 
-        <h2 class="h2 section-title text-center">Contact Us</h2>
-
-        <p class="section-text text-center">
+        <p class="section-text">
             We'd love to hear from you! Whether you have a question about our menu, want to make a reservation,
             or just want to say hello, feel free to reach out to us.
         </p>
 
         <div class="contact-card">
-
-            <!-- Map -->
-            <div class="contact-card-map"
-                style="display: flex; justify-content: center; align-items: center; width: 100%;">
-                <iframe
-                    src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2482.9050207912896!2d-0.14675028422966177!3d51.514955979636384!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x48761ad554c335c1%3A0xda2164b934c67c1a!2sOxford%20St%2C%20London%2C%20UK!5e0!3m2!1sen!2sbd!4v1647608789441!5m2!1sen!2sbd"
-                    width="100%" height="450" style="border:0; max-width: 600px;" allowfullscreen=""
-                    loading="lazy"></iframe>
-            </div>
-
             <!-- Contact Info -->
             <div class="contact-card-content">
-
-                <h3 class="h3 card-title">Contact Information</h3>
-                <p class="card-text">We're here to help! Contact us with any questions or concerns.</p>
-
                 <ul class="contact-list">
                     <li class="contact-item">
                         <div class="item-icon">
@@ -34,9 +20,13 @@
                         </div>
                         <div>
                             <h4 class="h4 item-title">Our Location</h4>
-                            <address class="item-text">Restaurant St, Delicious City, London 9578, UK</address>
+                            <address class="item-text">
+                                Restaurant St, Delicious City,<br>
+                                London 9578, UK
+                            </address>
                         </div>
                     </li>
+
                     <li class="contact-item">
                         <div class="item-icon">
                             <ion-icon name="time-outline" aria-hidden="true"></ion-icon>
@@ -44,20 +34,22 @@
                         <div>
                             <h4 class="h4 item-title">Opening Hours</h4>
                             <p class="item-text">
-                                Monday - Friday: 8:00 am - 10:00 pm<br>
-                                Saturday - Sunday: 9:00 am - 11:00 pm
+                                Monday - Friday: 9:00 AM - 10:00 PM<br>
+                                Saturday - Sunday: 10:00 AM - 11:00 PM
                             </p>
                         </div>
                     </li>
+
                     <li class="contact-item">
                         <div class="item-icon">
                             <ion-icon name="call-outline" aria-hidden="true"></ion-icon>
                         </div>
                         <div>
                             <h4 class="h4 item-title">Phone Number</h4>
-                            <a href="tel:+11234567890" class="item-text">+1 123 456 7890</a>
+                            <a href="tel:+804001234567" class="item-text">+80 (400) 123 4567</a>
                         </div>
                     </li>
+
                     <li class="contact-item">
                         <div class="item-icon">
                             <ion-icon name="mail-outline" aria-hidden="true"></ion-icon>
@@ -86,17 +78,26 @@
                     </button>
                 </form>
             </div>
+
+            <!-- Map -->
+            <div class="contact-card-map">
+                <iframe
+                    src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2482.9050207912896!2d-0.14675028422966177!3d51.514955979636384!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x48761ad554c335c1%3A0xda2164b934c67c1a!2sOxford%20St%2C%20London%2C%20UK!5e0!3m2!1sen!2sbd!4v1647608789441!5m2!1sen!2sbd"
+                    allowfullscreen="" loading="lazy"></iframe>
+            </div>
         </div>
 
         <!-- Comments Section -->
         <div class="section comments">
-            <h3 class="h3 section-title text-center">Visitor Comments</h3>
+            <div class="separator"></div>
+            <h2 class="headline-1 section-title">Visitor Comments</h2>
             <ul class="grid-list comments-list" id="commentsList"></ul>
         </div>
 
         <!-- Leave a Comment -->
         <div class="section leave-comment">
-            <h3 class="h3 section-title text-center">Leave a Comment</h3>
+            <div class="separator"></div>
+            <h2 class="headline-1 section-title">Leave a Comment</h2>
             <form id="commentForm" class="comment-form">
                 <div class="input-wrapper">
                     <input type="text" name="username" placeholder="Your Name" required class="input-field">
@@ -120,7 +121,7 @@
     const commentsList = document.querySelector('#commentsList');
 
     commentForm.addEventListener('submit', async (e) => {
-        e.preventDefault();  // bto2f el form mn el reload el page w tkhly el data object
+        e.preventDefault();
 
         const formData = new FormData(commentForm);
         const data = {
@@ -130,51 +131,118 @@
         };
 
         try {
-            const res = await fetch('/comments/submit', { // hena bn send POST request ll backend at '/comments/comments/submit' to save comment
+            const res = await fetch('/comments/submit', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(data) // bnhwl el data into JSON format
+                body: JSON.stringify(data)
             });
 
             if (res.ok) {
-                const newComment = await res.json();  //deh btkhod el comment trtbo fe li username el awl w baadh el comment
+                const newComment = await res.json();
 
                 const commentElement = document.createElement('li');
                 commentElement.classList.add('comment-card');
                 commentElement.innerHTML = `
-          <div class="card-content">
-            <h4 class="h4 card-title">${newComment.username}</h4>
-            <p class="card-text">${newComment.comment}</p>
-          </div>`;
+                    <div class="card-content">
+                        <h4 class="card-title">${newComment.username}</h4>
+                        <p class="card-text">${newComment.comment}</p>
+                    </div>`;
                 commentsList.prepend(commentElement);
                 commentForm.reset();
+                
+                // Show success notification
+                showNotification('Comment submitted successfully!', 'success');
             } else {
-                alert("Error submitting comment.");
+                showNotification('Error submitting comment. Please try again.', 'error');
             }
         } catch (err) {
             console.error(err);
+            showNotification('Error submitting comment. Please try again.', 'error');
         }
     });
 
+    // Function to show notification
+    function showNotification(message, type = 'success') {
+        const notification = document.createElement('div');
+        notification.className = `notification ${type}`;
+        notification.innerHTML = `
+            <div class="notification-content">
+                <div class="notification-icon">
+                    <i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-circle'}"></i>
+                </div>
+                <div class="notification-message">${message}</div>
+            </div>
+            <button class="notification-close">
+                <i class="fas fa-times"></i>
+            </button>
+        `;
+        document.body.appendChild(notification);
+
+        // Remove notification after 3 seconds
+        setTimeout(() => {
+            notification.remove();
+        }, 3000);
+
+        // Close button functionality
+        const closeBtn = notification.querySelector('.notification-close');
+        closeBtn.addEventListener('click', () => {
+            notification.remove();
+        });
+    }
+
     // Fetch existing comments on page load
-    window.addEventListener('DOMContentLoaded', async () => { // lama html ykhls loading be3ml GET request l backend
+    window.addEventListener('DOMContentLoaded', async () => {
         try {
-            const res = await fetch('/comments/comments'); // hena b3ml GET request l backend at '/comments/comments' to get all comments ely maahmolha store
+            const res = await fetch('/comments/comments');
             const comments = await res.json();
-            commentsList.innerHTML = ''; // Clear existing comments 
-            // Loop through each comment and create a list item
+            commentsList.innerHTML = '';
+            
             comments.forEach(comment => {
                 const commentElement = document.createElement('li');
                 commentElement.classList.add('comment-card');
                 commentElement.innerHTML = `
-          <div class="card-content">
-            <h4 class="h4 card-title">${comment.username}</h4>
-            <p class="card-text">${comment.comment}</p>
-          </div>`;
+                    <div class="card-content">
+                        <h4 class="card-title">${comment.username}</h4>
+                        <p class="card-text">${comment.comment}</p>
+                    </div>`;
                 commentsList.appendChild(commentElement);
             });
         } catch (err) {
             console.error("Failed to load comments", err);
+            showNotification('Error loading comments. Please refresh the page.', 'error');
+        }
+    });
+
+    const contactForm = document.querySelector('#contactForm');
+
+    contactForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        const formData = new FormData(contactForm);
+        const data = {
+            name: formData.get('name'),
+            email: formData.get('email_address'),
+            subject: formData.get('subject'),
+            phone: formData.get('phone'),
+            message: formData.get('message')
+        };
+
+        try {
+            const res = await fetch('/contact/submit', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            });
+
+            if (res.ok) {
+                showNotification('Message sent successfully! We will get back to you soon.', 'success');
+                contactForm.reset();
+            } else {
+                showNotification('Error sending message. Please try again.', 'error');
+            }
+        } catch (err) {
+            console.error(err);
+            showNotification('Error sending message. Please try again.', 'error');
         }
     });
 </script>
