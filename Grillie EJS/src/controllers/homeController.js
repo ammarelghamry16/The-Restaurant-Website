@@ -1,20 +1,69 @@
 const databaseOps = require('../services/databaseOps');
 const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY || '');
 const Reservation = require('../models/Reservation');
+const FAQ = require('../models/FAQ');
+const Comment = require('../models/Comment');
+const Settings = require('../models/Settings');
 
 // Add error handling for missing Stripe key
 if (!process.env.STRIPE_SECRET_KEY) {
     console.error('Warning: STRIPE_SECRET_KEY is not set in environment variables');
 }
 
+// Helper function to get settings
+async function getSettings() {
+    try {
+        const settings = await Settings.find();
+        const settingsMap = {};
+        settings.forEach(setting => {
+            settingsMap[setting.type] = setting.value;
+        });
+
+        // Default values if not found in database
+        const defaultSettings = {
+            address: '123 Restaurant St, Delicious City, London 9578, UK',
+            phone: '+88-123-123456',
+            email: 'contact@grillie.com',
+            hours: '11:00-22:00'
+        };
+
+        // Merge database settings with defaults
+        const mergedSettings = { ...defaultSettings, ...settingsMap };
+
+        // Ensure hours are properly formatted
+        if (mergedSettings.hours) {
+            const [from, to] = mergedSettings.hours.split('-');
+            if (from && to) {
+                const formatTime = (time) => {
+                    const [h, m] = time.trim().split(':');
+                    return `${h.padStart(2, '0')}:${m.padStart(2, '0')}`;
+                };
+                mergedSettings.hours = `${formatTime(from)}-${formatTime(to)}`;
+            }
+        }
+
+        return mergedSettings;
+    } catch (error) {
+        console.error('Error fetching settings:', error);
+        return {
+            address: '123 Restaurant St, Delicious City, London 9578, UK',
+            phone: '+88-123-123456',
+            email: 'contact@grillie.com',
+            hours: '11:00-22:00'
+        };
+    }
+}
+
 const homeController = {
     async getHome(req, res) {
         try {
             const slides = await databaseOps.heroSlider.getAllSlides();
+            const settings = await getSettings();
 
             // For initial page load, render with slides
             res.render('pages/main/home', {
                 heroSlides: slides,
+                settings,
                 layout: 'layouts/layout'
             });
         } catch (error) {
@@ -22,6 +71,7 @@ const homeController = {
             // If there's an error, render with empty slides
             res.render('pages/main/home', {
                 heroSlides: [],
+                settings: await getSettings(),
                 layout: 'layouts/layout'
             });
         }
@@ -31,6 +81,7 @@ const homeController = {
         try {
             // Fetch all menu items from database
             const menuItems = await databaseOps.menu.getAllMenuItems();
+            const settings = await getSettings();
 
             // Group items by category
             const categorizedItems = menuItems.reduce((acc, item) => {
@@ -45,7 +96,6 @@ const homeController = {
             let pastOrders = [];
             if (req.user) {
                 try {
-                    // console.log(`getMenu(): req.user.email -> ${req.user.email}`);
                     pastOrders = await databaseOps.orders.getOrdersByEmail(req.user.email);
                     // Calculate prices for all items first
                     pastOrders = pastOrders.map(order => {
@@ -134,6 +184,7 @@ const homeController = {
                         size: item.size
                     }))
                 })),
+                settings,
                 layout: 'layouts/layout'
             });
             console.log('Past Orders being sent to template:', JSON.stringify(pastOrders.map(order => ({
@@ -148,25 +199,105 @@ const homeController = {
                 totalAmount: order.totalAmount
             })), null, 2));
         } catch (error) {
-            console.error('Error in getMenuDemo:', error);
+            console.error('Error in getMenu:', error);
             res.render('pages/main/menu', {
                 menuItems: {},
                 pastOrders: [],
+                settings: await getSettings(),
                 layout: 'layouts/layout'
             });
         }
     },
 
-    getAboutUs(req, res) {
-        res.render('pages/main/about')
+    getAboutPage: async function(req, res) {
+        try {
+            const faqs = await FAQ.find();
+            const faqMap = {};
+            faqs.forEach(faq => {
+                faqMap[faq.type] = faq;
+            });
+
+            // Default FAQs if not found in database
+            const defaultFAQs = [
+                {
+                    type: 'hours',
+                    question: 'What are your operating hours?',
+                    answer: 'We are open from 11:00 AM to 10:00 PM daily.'
+                },
+                {
+                    type: 'vegetarian',
+                    question: 'Do you offer vegetarian options?',
+                    answer: 'Yes, we have a variety of vegetarian and vegan options available.'
+                },
+                {
+                    type: 'reservation',
+                    question: 'How can I make a reservation?',
+                    answer: 'While walk-ins are welcome, we recommend making a reservation for larger groups.'
+                },
+                {
+                    type: 'catering',
+                    question: 'Do you offer catering services?',
+                    answer: 'Yes, we provide catering services for events of all sizes. Please contact us for more information.'
+                },
+                {
+                    type: 'parking',
+                    question: 'Is parking available?',
+                    answer: 'Yes, we have complimentary valet parking available for our guests.'
+                }
+            ];
+
+            // Merge database FAQs with defaults
+            const finalFAQs = defaultFAQs.map(defaultFaq => {
+                return faqMap[defaultFaq.type] || defaultFaq;
+            });
+
+            const settings = await getSettings();
+
+            res.render('pages/main/about', {
+                faqs: finalFAQs,
+                settings,
+                layout: 'layouts/layout'
+            });
+        } catch (error) {
+            console.error('Error in getAboutPage:', error);
+            res.render('pages/main/about', {
+                faqs: [],
+                settings: await getSettings(),
+                layout: 'layouts/layout'
+            });
+        }
     },
 
-    getOurChefs(req, res) {
-        res.render('pages/main/chefs')
+    getOurChefs: async function(req, res) {
+        try {
+            const settings = await getSettings();
+            res.render('pages/main/chefs', {
+                settings,
+                layout: 'layouts/layout'
+            });
+        } catch (error) {
+            console.error('Error in getOurChefs:', error);
+            res.render('pages/main/chefs', {
+                settings: await getSettings(),
+                layout: 'layouts/layout'
+            });
+        }
     },
 
-    getContact(req, res) {
-        res.render('pages/main/contact')
+    getContactPage: async function(req, res) {
+        try {
+            const settings = await getSettings();
+            res.render('pages/main/contact', {
+                settings,
+                layout: 'layouts/layout'
+            });
+        } catch (error) {
+            console.error('Error in getContactPage:', error);
+            res.render('pages/main/contact', {
+                settings: await getSettings(),
+                layout: 'layouts/layout'
+            });
+        }
     },
 
     async initiateCheckout(req, res) {
@@ -530,6 +661,47 @@ const homeController = {
         } catch (error) {
             console.error('Error checking table reservation:', error);
             return res.status(500).json({ success: false, message: 'Error checking reservation' });
+        }
+    },
+
+    async submitComment(req, res) {
+        try {
+            const { username, email, comment } = req.body;
+
+            const newComment = await Comment.create({
+                username,
+                email,
+                comment,
+                status: 'pending'
+            });
+
+            res.json({
+                success: true,
+                message: 'Comment submitted successfully and awaiting moderation',
+                comment: newComment
+            });
+        } catch (error) {
+            console.error('Error submitting comment:', error);
+            res.status(500).json({
+                success: false,
+                message: 'Error submitting comment',
+                error: error.message
+            });
+        }
+    },
+
+    async getComments(req, res) {
+        try {
+            const comments = await Comment.find({ status: 'approved' })
+                .sort({ createdAt: -1 });
+            res.json(comments);
+        } catch (error) {
+            console.error('Error fetching comments:', error);
+            res.status(500).json({
+                success: false,
+                message: 'Error fetching comments',
+                error: error.message
+            });
         }
     }
 }

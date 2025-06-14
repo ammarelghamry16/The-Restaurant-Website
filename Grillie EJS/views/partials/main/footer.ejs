@@ -8,12 +8,12 @@
                     <img src="/images/logo.svg" width="160" height="50" loading="lazy" alt="grilli home">
                 </a>
                 <address class="body-4">
-                    Restaurant St, Delicious City,london 9578,UK
+                    <i class="fas fa-map-marker-alt"></i> <%= settings.address %>
                 </address>
-                <a href="mailto:booking@grilli.com" class="body-4 contact-link"></a>
-                <a href="tel:" class="body-4 contact-link">Booking Request : +20-111-000566</a>
+                <a href="mailto:<%= settings.email %>" class="body-4 contact-link"></a>
+                <a href="tel:<%= settings.phone %>" class="body-4 contact-link">Booking Request : <%= settings.phone %></a>
                 <p class="body-4">
-                    Open:09:00 am - 1:00 pm
+                    <i class="fas fa-clock"></i> <%= settings.hours %>
                 </p>
                 <div class="wrapper">
                     <div class="separator"></div>

@@ -4,7 +4,7 @@ const homeController = require('../controllers/homeController');
 const authController = require('../controllers/authController');
 const authMiddleware = require('../middleware/authMiddleware');
 const Reservation = require('../models/Reservation');
-const Comment = require('../models/comments');
+const Comment = require('../models/Comment');
 
 // Authentication routes
 router.post('/auth/signup', authController.register);
@@ -22,11 +22,11 @@ router.get('/success', homeController.getSuccessPage);
 router.get('/api/orders/session/:sessionId', authMiddleware.verifyAccessToken, homeController.getOrderBySession);
 
 // Public routes
-router.get('/', homeController.getHome);
-router.get('/menu', authMiddleware.optionalAuth, homeController.getMenu);
-router.get('/About', homeController.getAboutUs);
-router.get('/chefs', homeController.getOurChefs);
-router.get('/contact', homeController.getContact);
+router.get('/', (req, res) => homeController.getHome(req, res));
+router.get('/about', (req, res) => homeController.getAboutPage(req, res));
+router.get('/menu', authMiddleware.optionalAuth, (req, res) => homeController.getMenu(req, res));
+router.get('/chefs', (req, res) => homeController.getOurChefs(req, res));
+router.get('/contact', (req, res) => homeController.getContactPage(req, res));
 
 
 router.post('/order/pastOrders', homeController.saveOrder);

@@ -21,7 +21,7 @@ router.get('/menu', adminController.getMenu);
 router.get('/reservations', adminController.getReservations);
 router.get('/customers', adminController.getCustomers);
 router.get('/staff', adminController.getStaff);
-router.get('/reports', adminController.getReports);
+router.get('/faq', adminController.getFAQ);
 router.get('/settings', adminController.getSettings);
 router.post('/logout', adminController.logout);
 
@@ -178,5 +178,30 @@ router.get('/api/customers', adminController.getAllCustomers);
 router.get('/api/customers/:id', adminController.getCustomerById);
 router.put('/api/customers/:id', adminController.updateCustomer);
 router.delete('/api/customers/:id', adminController.deleteCustomer);
+
+// FAQ API routes
+router.get('/api/faqs', adminController.getAllFAQs);
+router.get('/api/faqs/:id', adminController.getFAQById);
+router.post('/api/faqs', adminController.createFAQ);
+router.put('/api/faqs/:id', adminController.updateFAQ);
+router.delete('/api/faqs/:id', adminController.deleteFAQ);
+
+// Comments routes
+router.get('/comments', adminController.getComments);
+router.get('/api/comments', adminController.getAllComments);
+router.put('/api/comments/:id/moderate', adminController.moderateComment);
+router.delete('/api/comments/:id', adminController.deleteComment);
+
+// Settings routes
+router.get('/settings', adminController.getSettings);
+router.put('/api/settings', adminController.updateSettings);
+
+// Staff management routes
+router.get('/staff', adminController.getStaff);
+router.get('/api/staff', adminController.getStaff);
+router.post('/api/staff', adminController.createStaff);
+router.get('/api/staff/:id', adminController.getStaffById);
+router.put('/api/staff/:id', adminController.updateStaff);
+router.delete('/api/staff/:id', adminController.deleteStaff);
 
 module.exports = router; 

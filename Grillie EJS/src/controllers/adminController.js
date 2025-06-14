@@ -5,6 +5,9 @@ const User = require('../models/User');
 const Reservation = require('../models/Reservation');
 const Customer = require('../models/Customer');
 const MenuItem = require('../models/MenuItem');
+const FAQ = require('../models/FAQ');
+const Comment = require('../models/Comment');
+const Settings = require('../models/Settings');
 
 class AdminController {
     constructor() {
@@ -16,7 +19,7 @@ class AdminController {
         this.getReservations = this.getReservations.bind(this);
         this.getCustomers = this.getCustomers.bind(this);
         this.getStaff = this.getStaff.bind(this);
-        this.getReports = this.getReports.bind(this);
+        this.getFAQ = this.getFAQ.bind(this);
         this.getSettings = this.getSettings.bind(this);
         this.logout = this.logout.bind(this);
         this.getAllSlides = this.getAllSlides.bind(this);
@@ -34,6 +37,22 @@ class AdminController {
         this.createMenuItem = this.createMenuItem.bind(this);
         this.updateMenuItem = this.updateMenuItem.bind(this);
         this.deleteMenuItem = this.deleteMenuItem.bind(this);
+        // Add FAQ management methods
+        this.getAllFAQs = this.getAllFAQs.bind(this);
+        this.getFAQById = this.getFAQById.bind(this);
+        this.createFAQ = this.createFAQ.bind(this);
+        this.updateFAQ = this.updateFAQ.bind(this);
+        this.deleteFAQ = this.deleteFAQ.bind(this);
+        // Add comment management methods
+        this.getAllComments = this.getAllComments.bind(this);
+        this.getComments = this.getComments.bind(this);
+        this.moderateComment = this.moderateComment.bind(this);
+        this.deleteComment = this.deleteComment.bind(this);
+        // Add staff management methods
+        this.createStaff = this.createStaff.bind(this);
+        this.getStaffById = this.getStaffById.bind(this);
+        this.updateStaff = this.updateStaff.bind(this);
+        this.deleteStaff = this.deleteStaff.bind(this);
     }
 
     // ==================== HELPER METHODS ====================
@@ -264,31 +283,216 @@ class AdminController {
         }
     }
 
-    getStaff(req, res) {
-        res.render('pages/admin/staff', {
-            layout: 'layouts/AdminLayout',
-            path: '/admin/staff',
-            title: 'Staff Management',
-            user: req.session.user
-        });
+    async getStaff(req, res) {
+        try {
+            // Get all staff members (users with admin or staff role)
+            const staff = await User.find({ role: { $in: ['admin', 'staff'] } })
+                .select('-password') // Exclude password from the response
+                .sort({ createdAt: -1 });
+
+            // Check if this is an API request
+            if (req.path.startsWith('/api/')) {
+                return res.json({
+                    success: true,
+                    data: staff
+                });
+            }
+
+            // Regular page render
+            res.render('pages/admin/staff', {
+                layout: 'layouts/AdminLayout',
+                path: '/admin/staff',
+                title: 'Staff Management',
+                user: req.session.user,
+                staff: staff
+            });
+        } catch (error) {
+            console.error('Error fetching staff:', error);
+            
+            // Check if this is an API request
+            if (req.path.startsWith('/api/')) {
+                return res.status(500).json({
+                    success: false,
+                    message: 'Failed to load staff members'
+                });
+            }
+
+            // Regular page render with error
+            res.render('pages/admin/staff', {
+                layout: 'layouts/AdminLayout',
+                path: '/admin/staff',
+                title: 'Staff Management',
+                user: req.session.user,
+                staff: [],
+                error: 'Failed to load staff members'
+            });
+        }
     }
 
-    getReports(req, res) {
-        res.render('pages/admin/reports', {
-            layout: 'layouts/AdminLayout',
-            path: '/admin/reports',
-            title: 'Reports & Analytics',
-            user: req.session.user
-        });
+    async getFAQ(req, res) {
+        try {
+            // Get all FAQs from database
+            const faqs = await FAQ.find();
+            
+            // Create a map of FAQs by type
+            const faqMap = {};
+            faqs.forEach(faq => {
+                faqMap[faq.type] = faq;
+            });
+
+            // Default FAQs if not in database
+            const defaultFaqs = {
+                hours: {
+                    type: 'hours',
+                    question: 'What are your restaurant\'s operating hours?',
+                    answer: 'We are open Monday through Sunday from 11:00 AM to 10:00 PM. Our kitchen closes at 9:30 PM for last orders.'
+                },
+                vegetarian: {
+                    type: 'vegetarian',
+                    question: 'Do you offer vegetarian or vegan options?',
+                    answer: 'Yes, we have a dedicated vegetarian and vegan menu with various options. Our chefs are happy to accommodate dietary restrictions and preferences.'
+                },
+                reservation: {
+                    type: 'reservation',
+                    question: 'How can I make a reservation?',
+                    answer: 'You can make a reservation through our website, by calling us directly, or by using our mobile app. We recommend booking at least 24 hours in advance for weekend dining.'
+                },
+                catering: {
+                    type: 'catering',
+                    question: 'Do you offer catering services?',
+                    answer: 'Yes, we provide catering services for events of all sizes. Please contact our events team at least one week in advance to discuss your requirements and get a customized quote.'
+                },
+                parking: {
+                    type: 'parking',
+                    question: 'Is there parking available?',
+                    answer: 'Yes, we have complimentary valet parking available for our guests. There is also street parking and a public parking garage within walking distance of our restaurant.'
+                }
+            };
+
+            // Merge database FAQs with defaults
+            const finalFaqs = Object.keys(defaultFaqs).map(type => {
+                return faqMap[type] || defaultFaqs[type];
+            });
+
+            res.render('pages/admin/faq', {
+                layout: 'layouts/AdminLayout',
+                path: '/admin/faq',
+                title: 'FAQ Management',
+                user: req.session.user,
+                faqs: finalFaqs
+            });
+        } catch (error) {
+            console.error('Error loading FAQs:', error);
+            res.status(500).render('pages/admin/faq', {
+                layout: 'layouts/AdminLayout',
+                path: '/admin/faq',
+                title: 'FAQ Management',
+                user: req.session.user,
+                faqs: [],
+                error: 'Error loading FAQs'
+            });
+        }
     }
 
-    getSettings(req, res) {
-        res.render('pages/admin/settings', {
-            layout: 'layouts/AdminLayout',
-            path: '/admin/settings',
-            title: 'Settings',
-            user: req.session.user
-        });
+    async getSettings(req, res) {
+        try {
+            const settings = await Settings.find();
+            const settingsMap = {};
+            settings.forEach(setting => {
+                settingsMap[setting.type] = setting.value;
+            });
+
+            // Default values if not found in database
+            const defaultSettings = {
+                address: '123 Restaurant St, Delicious City, London 9578, UK',
+                phone: '+88-123-123456',
+                email: 'contact@grillie.com',
+                hours: '11:00-22:00'
+            };
+
+            // Merge database settings with defaults
+            const finalSettings = { ...defaultSettings, ...settingsMap };
+
+            res.render('pages/admin/settings', {
+                layout: 'layouts/AdminLayout',
+                path: '/admin/settings',
+                title: 'Settings',
+                user: req.session.user,
+                settings: finalSettings
+            });
+        } catch (error) {
+            console.error('Error fetching settings:', error);
+            res.status(500).render('pages/admin/settings', {
+                layout: 'layouts/AdminLayout',
+                path: '/admin/settings',
+                title: 'Settings',
+                user: req.session.user,
+                error: 'Error loading settings'
+            });
+        }
+    }
+
+    async updateSettings(req, res) {
+        try {
+            const { address, phone, email, hours } = req.body;
+
+            // Update each setting individually
+            const updates = [];
+            
+            if (address) {
+                updates.push(Settings.findOneAndUpdate(
+                    { type: 'address' },
+                    { value: address },
+                    { upsert: true, new: true }
+                ));
+            }
+            
+            if (phone) {
+                updates.push(Settings.findOneAndUpdate(
+                    { type: 'phone' },
+                    { value: phone },
+                    { upsert: true, new: true }
+                ));
+            }
+            
+            if (email) {
+                updates.push(Settings.findOneAndUpdate(
+                    { type: 'email' },
+                    { value: email },
+                    { upsert: true, new: true }
+                ));
+            }
+            
+            if (hours) {
+                // Format hours before saving
+                const formattedHours = hours.split('-').map(time => {
+                    const [h, m] = time.trim().split(':');
+                    const hour = parseInt(h);
+                    const ampm = hour >= 12 ? 'PM' : 'AM';
+                    const hour12 = hour % 12 || 12;
+                    return `${hour12}:${m.padStart(2, '0')} ${ampm}`;
+                }).join('-');
+
+                updates.push(Settings.findOneAndUpdate(
+                    { type: 'hours' },
+                    { value: formattedHours },
+                    { upsert: true, new: true }
+                ));
+            }
+
+            await Promise.all(updates);
+
+            res.json({
+                success: true,
+                message: 'Settings updated successfully'
+            });
+        } catch (error) {
+            console.error('Error updating settings:', error);
+            res.status(500).json({
+                success: false,
+                message: 'Error updating settings'
+            });
+        }
     }
 
     logout(req, res) {
@@ -755,6 +959,328 @@ class AdminController {
                 success: false,
                 message: 'Error deleting menu item',
                 error: error.message
+            });
+        }
+    }
+
+    // ==================== FAQ MANAGEMENT METHODS ====================
+
+    async getAllFAQs(req, res) {
+        try {
+            const faqs = await FAQ.find().sort({ createdAt: -1 });
+            res.json({ success: true, data: faqs });
+        } catch (error) {
+            res.status(500).json({ success: false, message: error.message });
+        }
+    }
+
+    async getFAQById(req, res) {
+        try {
+            const faq = await FAQ.findOne({ type: req.params.id });
+            if (!faq) {
+                return res.status(404).json({ success: false, message: 'FAQ not found' });
+            }
+            res.json({ success: true, data: faq });
+        } catch (error) {
+            res.status(500).json({ success: false, message: error.message });
+        }
+    }
+
+    async createFAQ(req, res) {
+        try {
+            const { question, answer, type } = req.body;
+            const faq = new FAQ({ question, answer, type });
+            await faq.save();
+            res.json({ success: true, data: faq });
+        } catch (error) {
+            res.status(500).json({ success: false, message: error.message });
+        }
+    }
+
+    async updateFAQ(req, res) {
+        try {
+            const { question, answer } = req.body;
+            const type = req.params.id;
+
+            // Find the FAQ by type or create it if it doesn't exist
+            let faq = await FAQ.findOne({ type });
+            
+            if (!faq) {
+                faq = new FAQ({ type, question, answer });
+            } else {
+                faq.question = question;
+                faq.answer = answer;
+            }
+
+            await faq.save();
+            res.json({ success: true, data: faq });
+        } catch (error) {
+            res.status(500).json({ success: false, message: error.message });
+        }
+    }
+
+    async deleteFAQ(req, res) {
+        try {
+            const faq = await FAQ.findOneAndDelete({ type: req.params.id });
+            if (!faq) {
+                return res.status(404).json({ success: false, message: 'FAQ not found' });
+            }
+            res.json({ success: true, message: 'FAQ deleted successfully' });
+        } catch (error) {
+            res.status(500).json({ success: false, message: error.message });
+        }
+    }
+
+    // ==================== COMMENT MANAGEMENT METHODS ====================
+
+    async getAllComments(req, res) {
+        try {
+            const comments = await Comment.find().sort({ createdAt: -1 });
+            res.json(comments);
+        } catch (error) {
+            console.error('Error fetching comments:', error);
+            res.status(500).json({ 
+                success: false, 
+                message: 'Error loading comments',
+                error: error.message 
+            });
+        }
+    }
+
+    async getComments(req, res) {
+        try {
+            const comments = await Comment.find().sort({ createdAt: -1 });
+            res.render('pages/admin/comments', {
+                layout: 'layouts/AdminLayout',
+                path: '/admin/comments',
+                title: 'Comments Management',
+                user: req.session.user,
+                comments
+            });
+        } catch (error) {
+            console.error('Error fetching comments:', error);
+            res.status(500).render('pages/admin/comments', { 
+                layout: 'layouts/AdminLayout',
+                path: '/admin/comments',
+                title: 'Comments Management',
+                user: req.session.user,
+                comments: [],
+                error: 'Error loading comments'
+            });
+        }
+    }
+
+    async moderateComment(req, res) {
+        try {
+            const { id } = req.params;
+            const { status } = req.body;
+
+            if (!['pending', 'approved', 'rejected'].includes(status)) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'Invalid status'
+                });
+            }
+
+            const comment = await Comment.findByIdAndUpdate(
+                id,
+                { status },
+                { new: true }
+            );
+
+            if (!comment) {
+                return res.status(404).json({
+                    success: false,
+                    message: 'Comment not found'
+                });
+            }
+
+            res.json({
+                success: true,
+                message: `Comment ${status} successfully`,
+                comment
+            });
+        } catch (error) {
+            console.error('Error moderating comment:', error);
+            res.status(500).json({
+                success: false,
+                message: 'Error moderating comment',
+                error: error.message
+            });
+        }
+    }
+
+    async deleteComment(req, res) {
+        try {
+            const { id } = req.params;
+            const comment = await Comment.findByIdAndDelete(id);
+
+            if (!comment) {
+                return res.status(404).json({
+                    success: false,
+                    message: 'Comment not found'
+                });
+            }
+
+            res.json({
+                success: true,
+                message: 'Comment deleted successfully'
+            });
+        } catch (error) {
+            console.error('Error deleting comment:', error);
+            res.status(500).json({
+                success: false,
+                message: 'Error deleting comment',
+                error: error.message
+            });
+        }
+    }
+
+    // Add staff management methods
+    async createStaff(req, res) {
+        try {
+            const { firstName, lastName, email, password, role } = req.body;
+
+            // Check if user already exists
+            const existingUser = await User.findOne({ email });
+            if (existingUser) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'User with this email already exists'
+                });
+            }
+
+            // Create new staff member
+            const staff = new User({
+                firstName,
+                lastName,
+                email,
+                password, // Password will be hashed by the User model
+                role: role || 'staff' // Default to staff role if not specified
+            });
+
+            await staff.save();
+
+            res.json({
+                success: true,
+                message: 'Staff member created successfully',
+                data: {
+                    _id: staff._id,
+                    firstName: staff.firstName,
+                    lastName: staff.lastName,
+                    email: staff.email,
+                    role: staff.role
+                }
+            });
+        } catch (error) {
+            console.error('Error creating staff member:', error);
+            res.status(500).json({
+                success: false,
+                message: 'Failed to create staff member'
+            });
+        }
+    }
+
+    async getStaffById(req, res) {
+        try {
+            const staff = await User.findById(req.params.id).select('-password');
+            if (!staff) {
+                return res.status(404).json({
+                    success: false,
+                    message: 'Staff member not found'
+                });
+            }
+
+            res.json({
+                success: true,
+                data: staff
+            });
+        } catch (error) {
+            console.error('Error fetching staff member:', error);
+            res.status(500).json({
+                success: false,
+                message: 'Failed to fetch staff member'
+            });
+        }
+    }
+
+    async updateStaff(req, res) {
+        try {
+            const { firstName, lastName, email, role } = req.body;
+            const staffId = req.params.id;
+
+            // Check if staff member exists
+            const staff = await User.findById(staffId);
+            if (!staff) {
+                return res.status(404).json({
+                    success: false,
+                    message: 'Staff member not found'
+                });
+            }
+
+            // Update staff member
+            staff.firstName = firstName;
+            staff.lastName = lastName;
+            staff.email = email;
+            staff.role = role;
+
+            await staff.save();
+
+            res.json({
+                success: true,
+                message: 'Staff member updated successfully',
+                data: {
+                    _id: staff._id,
+                    firstName: staff.firstName,
+                    lastName: staff.lastName,
+                    email: staff.email,
+                    role: staff.role
+                }
+            });
+        } catch (error) {
+            console.error('Error updating staff member:', error);
+            res.status(500).json({
+                success: false,
+                message: 'Failed to update staff member'
+            });
+        }
+    }
+
+    async deleteStaff(req, res) {
+        try {
+            const staffId = req.params.id;
+
+            // Check if staff member exists
+            const staff = await User.findById(staffId);
+            if (!staff) {
+                return res.status(404).json({
+                    success: false,
+                    message: 'Staff member not found'
+                });
+            }
+
+            // Prevent deleting the last admin
+            if (staff.role === 'admin') {
+                const adminCount = await User.countDocuments({ role: 'admin' });
+                if (adminCount <= 1) {
+                    return res.status(400).json({
+                        success: false,
+                        message: 'Cannot delete the last admin account'
+                    });
+                }
+            }
+
+            await User.findByIdAndDelete(staffId);
+
+            res.json({
+                success: true,
+                message: 'Staff member deleted successfully'
+            });
+        } catch (error) {
+            console.error('Error deleting staff member:', error);
+            res.status(500).json({
+                success: false,
+                message: 'Failed to delete staff member'
             });
         }
     }

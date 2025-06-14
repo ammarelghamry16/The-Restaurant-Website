@@ -14,8 +14,15 @@ const commentSchema = new mongoose.Schema({
     comment: {
         type: String,
         required: true,
-
+        trim: true
+    },
+    status: {
+        type: String,
+        enum: ['pending', 'approved', 'rejected'],
+        default: 'pending'
     }
-}, { timestamps: true });
+}, {
+    timestamps: true
+});
 
-module.exports = mongoose.model('comments', commentSchema);
+module.exports = mongoose.model('Comment', commentSchema); 

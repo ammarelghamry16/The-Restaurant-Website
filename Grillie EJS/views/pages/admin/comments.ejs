@@ -1,0 +1,296 @@
+<!-- Comments Management Section -->
+<div class="section-header">
+    <h2>Comments Management</h2>
+</div>
+
+<div class="comments-content">
+    <div class="comments-list">
+        <% if (comments && comments.length > 0) { %>
+            <% comments.forEach(comment => { %>
+                <div class="comment-item" data-comment-id="<%= comment._id %>">
+                    <div class="comment-header">
+                        <div class="comment-info">
+                            <h3><%= comment.username %></h3>
+                            <p class="email"><%= comment.email %></p>
+                            <p class="date"><%= new Date(comment.createdAt).toLocaleDateString() %></p>
+                        </div>
+                        <div class="comment-status <%= comment.status %>">
+                            <%= comment.status.charAt(0).toUpperCase() + comment.status.slice(1) %>
+                        </div>
+                    </div>
+                    <div class="comment-body">
+                        <p><%= comment.comment %></p>
+                    </div>
+                    <div class="comment-actions">
+                        <% if (comment.status === 'pending') { %>
+                            <button class="btn-approve" onclick="moderateComment('<%= comment._id %>', 'approved')">
+                                <i class="fas fa-check"></i> Approve
+                            </button>
+                            <button class="btn-reject" onclick="moderateComment('<%= comment._id %>', 'rejected')">
+                                <i class="fas fa-times"></i> Reject
+                            </button>
+                        <% } else if (comment.status === 'approved') { %>
+                            <button class="btn-delete" onclick="deleteComment('<%= comment._id %>')">
+                                <i class="fas fa-trash"></i> Delete
+                            </button>
+                        <% } %>
+                    </div>
+                </div>
+            <% }); %>
+        <% } else { %>
+            <p class="text-muted">No comments found.</p>
+        <% } %>
+    </div>
+</div>
+
+<style>
+.comments-content {
+    background: white;
+    border-radius: 8px;
+    padding: 20px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.comment-item {
+    border: 1px solid #E6BE8A;
+    border-radius: 14px;
+    margin-bottom: 20px;
+    padding: 20px;
+    background-color: var(--eerie-black-2);
+}
+
+.comment-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 15px;
+}
+
+.comment-info h3 {
+    color: #E6BE8A;
+    margin: 0;
+    font-size: var(--fs-4);
+}
+
+.comment-info .email {
+    color: var(--white);
+    margin: 5px 0;
+    font-size: var(--fs-5);
+}
+
+.comment-info .date {
+    color: #888;
+    font-size: var(--fs-6);
+}
+
+.comment-status {
+    padding: 5px 10px;
+    border-radius: 4px;
+    font-size: var(--fs-6);
+    font-weight: 500;
+}
+
+.comment-status.pending {
+    background-color: #ffd700;
+    color: #000;
+}
+
+.comment-status.approved {
+    background-color: #28a745;
+    color: white;
+}
+
+.comment-status.rejected {
+    background-color: #dc3545;
+    color: white;
+}
+
+.comment-body {
+    color: var(--white);
+    margin-bottom: 15px;
+    line-height: 1.6;
+}
+
+.comment-actions {
+    display: flex;
+    gap: 10px;
+}
+
+.btn-approve, .btn-reject, .btn-delete {
+    padding: 8px 15px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    transition: background-color 0.3s ease;
+}
+
+.btn-approve {
+    background-color: #28a745;
+    color: white;
+}
+
+.btn-reject {
+    background-color: #dc3545;
+    color: white;
+}
+
+.btn-delete {
+    background-color: #dc3545;
+    color: white;
+}
+
+.btn-approve:hover {
+    background-color: #218838;
+}
+
+.btn-reject:hover {
+    background-color: #c82333;
+}
+
+.btn-delete:hover {
+    background-color: #c82333;
+}
+
+.notification {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    padding: 15px 25px;
+    border-radius: 4px;
+    color: white;
+    z-index: 1000;
+    animation: slideIn 0.5s ease-out;
+}
+
+.notification.success {
+    background-color: #28a745;
+}
+
+.notification.error {
+    background-color: #dc3545;
+}
+
+@keyframes slideIn {
+    from {
+        transform: translateX(100%);
+        opacity: 0;
+    }
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+</style>
+
+<script>
+// Function to fetch and update comments
+async function fetchComments() {
+    try {
+        const response = await axios.get('/admin/api/comments');
+        const comments = response.data;
+        updateCommentsList(comments);
+    } catch (error) {
+        console.error('Error fetching comments:', error);
+    }
+}
+
+// Function to update the comments list in the DOM
+function updateCommentsList(comments) {
+    const commentsList = document.querySelector('.comments-list');
+    
+    if (comments.length === 0) {
+        commentsList.innerHTML = '<p class="text-muted">No comments found.</p>';
+        return;
+    }
+
+    commentsList.innerHTML = comments.map(comment => `
+        <div class="comment-item" data-comment-id="${comment._id}">
+            <div class="comment-header">
+                <div class="comment-info">
+                    <h3>${comment.username}</h3>
+                    <p class="email">${comment.email}</p>
+                    <p class="date">${new Date(comment.createdAt).toLocaleDateString()}</p>
+                </div>
+                <div class="comment-status ${comment.status}">
+                    ${comment.status.charAt(0).toUpperCase() + comment.status.slice(1)}
+                </div>
+            </div>
+            <div class="comment-body">
+                <p>${comment.comment}</p>
+            </div>
+            <div class="comment-actions">
+                ${comment.status === 'pending' ? `
+                    <button class="btn-approve" onclick="moderateComment('${comment._id}', 'approved')">
+                        <i class="fas fa-check"></i> Approve
+                    </button>
+                    <button class="btn-reject" onclick="moderateComment('${comment._id}', 'rejected')">
+                        <i class="fas fa-times"></i> Reject
+                    </button>
+                ` : comment.status === 'approved' ? `
+                    <button class="btn-delete" onclick="deleteComment('${comment._id}')">
+                        <i class="fas fa-trash"></i> Delete
+                    </button>
+                ` : ''}
+            </div>
+        </div>
+    `).join('');
+}
+
+// Function to moderate a comment
+async function moderateComment(commentId, status) {
+    try {
+        const response = await axios.put(`/admin/api/comments/${commentId}/moderate`, { status });
+        if (response.data.success) {
+            showNotification(`Comment ${status} successfully!`, 'success');
+            // Fetch updated comments immediately after moderation
+            fetchComments();
+        }
+    } catch (error) {
+        console.error('Error moderating comment:', error);
+        showNotification('Error moderating comment. Please try again.', 'error');
+    }
+}
+
+// Function to delete a comment
+async function deleteComment(commentId) {
+    if (!confirm('Are you sure you want to delete this comment?')) {
+        return;
+    }
+
+    try {
+        const response = await axios.delete(`/admin/api/comments/${commentId}`);
+        if (response.data.success) {
+            showNotification('Comment deleted successfully!', 'success');
+            // Fetch updated comments immediately after deletion
+            fetchComments();
+        }
+    } catch (error) {
+        console.error('Error deleting comment:', error);
+        showNotification('Error deleting comment. Please try again.', 'error');
+    }
+}
+
+// Function to show notification
+function showNotification(message, type = 'success') {
+    const notification = document.createElement('div');
+    notification.className = `notification ${type}`;
+    notification.textContent = message;
+    document.body.appendChild(notification);
+
+    setTimeout(() => {
+        notification.remove();
+    }, 3000);
+}
+
+// Start periodic comment updates when the page loads
+document.addEventListener('DOMContentLoaded', function() {
+    // Initial fetch
+    fetchComments();
+    
+    // Set up interval for periodic updates
+    setInterval(fetchComments, 2000);
+});
+</script> 

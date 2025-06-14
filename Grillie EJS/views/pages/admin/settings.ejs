@@ -8,23 +8,18 @@
         <!-- Restaurant Information -->
         <div class="settings-card">
             <h3>Restaurant Information</h3>
-            <form class="settings-form">
-                <div class="form-group">
-                    <label for="restaurant-name">Restaurant Name</label>
-                    <input type="text" id="restaurant-name" class="form-control" value="Grillie Restaurant">
-                </div>
+            <form class="settings-form" id="settingsForm">
                 <div class="form-group">
                     <label for="restaurant-address">Address</label>
-                    <textarea id="restaurant-address"
-                        class="form-control">123 Restaurant St, Delicious City, London 9578, UK</textarea>
+                    <textarea id="restaurant-address" name="address" class="form-control"><%= settings.address %></textarea>
                 </div>
                 <div class="form-group">
                     <label for="restaurant-phone">Phone Number</label>
-                    <input type="tel" id="restaurant-phone" class="form-control" value="+88-123-123456">
+                    <input type="tel" id="restaurant-phone" name="phone" class="form-control" value="<%= settings.phone %>">
                 </div>
                 <div class="form-group">
                     <label for="restaurant-email">Email</label>
-                    <input type="email" id="restaurant-email" class="form-control" value="contact@grillie.com">
+                    <input type="email" id="restaurant-email" name="email" class="form-control" value="<%= settings.email %>">
                 </div>
                 <button type="submit" class="btn-primary">Save Changes</button>
             </form>
@@ -33,70 +28,152 @@
         <!-- Business Hours -->
         <div class="settings-card">
             <h3>Business Hours</h3>
-            <form class="settings-form">
+            <form class="settings-form" id="hoursForm">
                 <div class="form-group">
-                    <label>Lunch Hours</label>
+                    <label>Operating Hours</label>
                     <div class="time-range">
-                        <input type="time" class="form-control" value="11:00">
+                        <input type="time" id="hours-from" class="form-control" value="<%= settings.hours ? settings.hours.split('-')[0].split(' ')[0] : '11:00' %>">
                         <span>to</span>
-                        <input type="time" class="form-control" value="14:30">
+                        <input type="time" id="hours-to" class="form-control" value="<%= settings.hours ? settings.hours.split('-')[1].split(' ')[0] : '22:00' %>">
                     </div>
-                </div>
-                <div class="form-group">
-                    <label>Dinner Hours</label>
-                    <div class="time-range">
-                        <input type="time" class="form-control" value="17:00">
-                        <span>to</span>
-                        <input type="time" class="form-control" value="22:00">
-                    </div>
+                    <small class="form-text text-muted">Hours will be displayed in 12-hour format with AM/PM</small>
                 </div>
                 <button type="submit" class="btn-primary">Save Changes</button>
-            </form>
-        </div>
-
-        <!-- Notification Settings -->
-        <div class="settings-card">
-            <h3>Notification Settings</h3>
-            <form class="settings-form">
-                <div class="form-group">
-                    <label class="checkbox-label">
-                        <input type="checkbox" checked> Email notifications for new reservations
-                    </label>
-                </div>
-                <div class="form-group">
-                    <label class="checkbox-label">
-                        <input type="checkbox" checked> SMS notifications for urgent matters
-                    </label>
-                </div>
-                <div class="form-group">
-                    <label class="checkbox-label">
-                        <input type="checkbox" checked> Daily sales report
-                    </label>
-                </div>
-                <button type="submit" class="btn-primary">Save Changes</button>
-            </form>
-        </div>
-
-        <!-- Security Settings -->
-        <div class="settings-card">
-            <h3>Security Settings</h3>
-            <form class="settings-form">
-                <div class="form-group">
-                    <label for="current-password">Current Password</label>
-                    <input type="password" id="current-password" class="form-control">
-                </div>
-                <div class="form-group">
-                    <label for="new-password">New Password</label>
-                    <input type="password" id="new-password" class="form-control">
-                </div>
-                <div class="form-group">
-                    <label for="confirm-password">Confirm New Password</label>
-                    <input type="password" id="confirm-password" class="form-control">
-                </div>
-                <button type="submit" class="btn-primary">Change Password</button>
             </form>
         </div>
     </div>
 </div>
 
-<script src="/js/admin/settings.js"></script>
+<style>
+    .notification {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        padding: 15px 25px;
+        border-radius: 4px;
+        color: white;
+        z-index: 1000;
+        animation: slideIn 0.5s ease-out;
+    }
+
+    .notification.success {
+        background-color: #28a745;
+    }
+
+    .notification.error {
+        background-color: #dc3545;
+    }
+
+    @keyframes slideIn {
+        from {
+            transform: translateX(100%);
+            opacity: 0;
+        }
+        to {
+            transform: translateX(0);
+            opacity: 1;
+        }
+    }
+
+    .time-range {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .time-range input {
+        width: 120px;
+    }
+
+    .form-text {
+        margin-top: 5px;
+        color: #666;
+        font-size: 0.875rem;
+    }
+</style>
+
+<script>
+    // Function to show notification
+    function showNotification(message, type = 'success') {
+        const notification = document.createElement('div');
+        notification.className = `notification ${type}`;
+        notification.textContent = message;
+        document.body.appendChild(notification);
+
+        setTimeout(() => {
+            notification.remove();
+        }, 3000);
+    }
+
+    // Handle settings form submission
+    document.getElementById('settingsForm').addEventListener('submit', async function(e) {
+        e.preventDefault();
+        
+        const formData = {
+            address: document.getElementById('restaurant-address').value,
+            phone: document.getElementById('restaurant-phone').value,
+            email: document.getElementById('restaurant-email').value
+        };
+
+        try {
+            const response = await fetch('/admin/api/settings', {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(formData)
+            });
+
+            const data = await response.json();
+            
+            if (data.success) {
+                showNotification('Settings updated successfully!');
+            } else {
+                showNotification(data.message || 'Error updating settings', 'error');
+            }
+        } catch (error) {
+            console.error('Error:', error);
+            showNotification('Error updating settings', 'error');
+        }
+    });
+
+    // Handle hours form submission
+    document.getElementById('hoursForm').addEventListener('submit', async function(e) {
+        e.preventDefault();
+        
+        const fromTime = document.getElementById('hours-from').value;
+        const toTime = document.getElementById('hours-to').value;
+        
+        if (!fromTime || !toTime) {
+            showNotification('Please enter both opening and closing times', 'error');
+            return;
+        }
+
+        const hours = `${fromTime}-${toTime}`;
+
+        try {
+            const response = await fetch('/admin/api/settings', {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ hours })
+            });
+
+            const data = await response.json();
+            
+            if (data.success) {
+                showNotification('Operating hours updated successfully!');
+                // Refresh the page to show updated hours
+                setTimeout(() => {
+                    window.location.reload();
+                }, 1000);
+            } else {
+                showNotification(data.message || 'Error updating hours', 'error');
+            }
+        } catch (error) {
+            console.error('Error:', error);
+            showNotification('Error updating hours', 'error');
+        }
+    });
+</script>

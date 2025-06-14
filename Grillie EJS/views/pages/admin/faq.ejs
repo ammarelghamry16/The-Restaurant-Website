@@ -1,0 +1,209 @@
+<!-- FAQ Management Section -->
+<div class="section-header">
+    <h2>FAQ Management</h2>
+</div>
+
+<div class="faq-content">
+    <div class="faq-list">
+        <% if (faqs && faqs.length > 0) { %>
+            <% faqs.forEach(faq => { %>
+                <div class="faq-item">
+                    <div class="faq-header">
+                        <h3><%= faq.question %></h3>
+                        <div class="faq-actions">
+                            <button class="btn-icon edit" onclick="editFAQ('<%= faq.type %>')" title="Edit">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="faq-answer">
+                        <p><%= faq.answer %></p>
+                    </div>
+                </div>
+            <% }); %>
+        <% } else { %>
+            <p class="text-muted">No FAQs found.</p>
+        <% } %>
+    </div>
+</div>
+
+<!-- Edit FAQ Modal -->
+<div id="faqModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3 id="modalTitle">Edit FAQ</h3>
+            <button class="close-modal" onclick="closeFAQModal()">&times;</button>
+        </div>
+        <form id="faqForm">
+            <input type="hidden" id="faqId">
+            <div class="form-group">
+                <label for="question">Question</label>
+                <input type="text" id="question" class="form-control" required>
+            </div>
+            <div class="form-group">
+                <label for="answer">Answer</label>
+                <textarea id="answer" class="form-control" rows="4" required></textarea>
+            </div>
+            <div class="form-actions">
+                <button type="button" class="btn-secondary" onclick="closeFAQModal()">Cancel</button>
+                <button type="submit" class="btn-primary">Save Changes</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+.faq-list {
+    max-width: 800px;
+    margin: 0 auto;
+}
+
+.faq-item {
+    border: 1px solid #E6BE8A;
+    border-radius: 14px;
+    margin-bottom: 20px;
+    overflow: hidden;
+    background-color: var(--eerie-black-2);
+}
+
+.faq-header {
+    padding: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background-color: var(--eerie-black-1);
+}
+
+.faq-header h3 {
+    margin: 0;
+    color: #E6BE8A;
+    font-size: var(--fs-5);
+    font-weight: var(--fw-500);
+}
+
+.faq-actions {
+    display: flex;
+    gap: 10px;
+}
+
+.btn-icon {
+    background: none;
+    border: none;
+    color: #E6BE8A;
+    cursor: pointer;
+    padding: 5px;
+    transition: color 0.3s ease;
+}
+
+.btn-icon:hover {
+    color: var(--white);
+}
+
+.faq-answer {
+    padding: 20px;
+    background-color: var(--eerie-black-2);
+}
+
+.faq-answer p {
+    color: var(--white);
+    margin: 0;
+    line-height: 1.6;
+}
+
+.modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5);
+    z-index: 1000;
+}
+
+.modal-content {
+    position: relative;
+    background-color: var(--eerie-black-2);
+    margin: 10% auto;
+    padding: 20px;
+    width: 80%;
+    max-width: 600px;
+    border-radius: 14px;
+    border: 1px solid #E6BE8A;
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.modal-header h3 {
+    color: #E6BE8A;
+    margin: 0;
+}
+
+.close-modal {
+    background: none;
+    border: none;
+    color: #E6BE8A;
+    font-size: 24px;
+    cursor: pointer;
+}
+
+.form-group {
+    margin-bottom: 20px;
+}
+
+.form-group label {
+    display: block;
+    color: #E6BE8A;
+    margin-bottom: 5px;
+}
+
+.form-control {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #E6BE8A;
+    border-radius: 4px;
+    background-color: var(--eerie-black-1);
+    color: var(--white);
+}
+
+.form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.btn-primary, .btn-secondary {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+}
+
+.btn-primary {
+    background-color: #E6BE8A;
+    color: var(--eerie-black-1);
+}
+
+.btn-secondary {
+    background-color: transparent;
+    border: 1px solid #E6BE8A;
+    color: #E6BE8A;
+}
+
+.btn-primary:hover {
+    background-color: #d4a76a;
+}
+
+.btn-secondary:hover {
+    background-color: rgba(230, 190, 138, 0.1);
+}
+</style>
+
+<script src="/js/admin/faq.js"></script> 
