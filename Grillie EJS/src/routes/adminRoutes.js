@@ -2,41 +2,10 @@ const express = require('express');
 const router = express.Router();
 const { adminController } = require('../controllers/adminController');
 const authController = require('../controllers/authController');
-const upload = require('../middleware/upload');
-const multer = require('multer');
-const path = require('path');
+const upload = require('../middleware/uploadMiddleware');
 const { requireRole, requireSessionAuth } = require('../middleware/authMiddleware');
 const Reservation = require('../models/Reservation');
 const Table = require('../models/Table');
-
-// Configure multer for image upload
-const storage = multer.diskStorage({
-    destination: function (req, file, cb) {
-        cb(null, 'public/images/hero-slides');
-    },
-    filename: function (req, file, cb) {
-        const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
-        cb(null, 'slider-' + uniqueSuffix + path.extname(file.originalname));
-    }
-});
-
-const uploadMulter = multer({
-    storage: storage,
-    fileFilter: function (req, file, cb) {
-        // Accept images only
-        if (!file.originalname.match(/\.(jpg|jpeg|png|gif)$/)) {
-            return cb(new Error('Only image files are allowed!'), false);
-        }
-        cb(null, true);
-    },
-    limits: {
-        fileSize: 5 * 1024 * 1024 // 5MB limit
-    }
-});
-
-// Session check route (no auth required)  
-////////// NOT USED
-router.get('/check-session', authController.checkSession);
 
 // Apply session authentication and role-based middleware to all admin routes
 // router.use(requireSessionAuth);
@@ -54,17 +23,20 @@ router.get('/customers', adminController.getCustomers);
 router.get('/staff', adminController.getStaff);
 router.get('/reports', adminController.getReports);
 router.get('/settings', adminController.getSettings);
-router.get('/logout', adminController.logout);
+router.post('/logout', adminController.logout);
 
 // Hero Slider Routes
-// router.get('/home/sliders', adminController.getAllSlides);
 router.post('/home/slider', upload.single('imagePath'), adminController.addSlide);
 router.put('/home/slider/:id', upload.single('imagePath'), adminController.updateSlide);
 router.delete('/home/slider/:id', adminController.deleteSlide);
 
 // Image upload route
-router.post('/upload-image', uploadMulter.single('image'), adminController.handleImageUpload);
+router.post('/upload-image', upload.single('image'), adminController.handleImageUpload);
 
+// Menu Management Routes
+router.post('/menu/items', upload.single('image'), adminController.createMenuItem);
+router.put('/menu/items/:id', upload.single('image'), adminController.updateMenuItem);
+router.delete('/menu/items/:id', adminController.deleteMenuItem);
 
 /*======================================================*/
 // Get all reservations with filtersAdd commentMore actions

@@ -227,6 +227,9 @@
     // Get user data from localStorage
     const userData = JSON.parse(localStorage.getItem('user'));
 
+    // Clear cart from localStorage
+    localStorage.removeItem('cart');
+
     async function handleOrder(orderData, userData) {
         try {
             console.log('Original order data:', orderData);

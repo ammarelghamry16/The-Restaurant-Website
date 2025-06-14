@@ -587,9 +587,8 @@ document.addEventListener('DOMContentLoaded', function () {
         });
 
         // Calculate totals
-        const deliveryFee = 2.99;
         const tax = subtotal * 0.08; // 8% tax
-        const total = subtotal + deliveryFee + tax;
+        const total = subtotal + tax;
 
         cartSummarySubtotal.textContent = `$${subtotal.toFixed(2)}`;
         cartSummaryTax.textContent = `$${tax.toFixed(2)}`;
@@ -652,19 +651,10 @@ document.addEventListener('DOMContentLoaded', function () {
         });
 
         // Update order totals
-        const deliveryOption = document.querySelector('input[name="deliveryOption"]:checked').value;
-        let deliveryFee = 2.99;
-        if (deliveryOption === 'express') {
-            deliveryFee = 4.99;
-        } else if (deliveryOption === 'pickup') {
-            deliveryFee = 0;
-        }
-
         const tax = subtotal * 0.08;
-        const total = subtotal + deliveryFee + tax;
+        const total = subtotal + tax;
 
         document.querySelector('#reviewStep .subtotal').textContent = `$${subtotal.toFixed(2)}`;
-        document.querySelector('#reviewStep .delivery-fee').textContent = `$${deliveryFee.toFixed(2)}`;
         document.querySelector('#reviewStep .tax').textContent = `$${tax.toFixed(2)}`;
         document.querySelector('#reviewStep .total').textContent = `$${total.toFixed(2)}`;
     }
