@@ -1,6 +1,6 @@
 const path = require('path');
 const fs = require('fs').promises;
-const { databaseOps } = require('../services/databaseOps');
+const databaseOps = require('../services/databaseOps');
 const User = require('../models/User');
 const Reservation = require('../models/Reservation');
 const Customer = require('../models/Customer');
@@ -33,34 +33,34 @@ class AdminController {
 
     // ==================== HELPER METHODS ====================
 
-    /**
-     * Check if the request is an AJAX request
-     * @param {Object} req - Express request object
-     * @returns {boolean} - True if request is AJAX
-     */
-    isAjaxRequest(req) {
-        return req.xhr || req.headers['x-requested-with'] === 'XMLHttpRequest';
-    }
+    // /**
+    //  * Check if the request is an AJAX request
+    //  * @param {Object} req - Express request object
+    //  * @returns {boolean} - True if request is AJAX
+    //  */
+    // isAjaxRequest(req) {
+    //     return req.xhr || req.headers['x-requested-with'] === 'XMLHttpRequest';
+    // }
 
-    /**
-     * Render response based on request type (AJAX or regular)
-     * @param {Object} req - Express request object
-     * @param {Object} res - Express response object
-     * @param {string} view - View template to render
-     * @param {Object} data - Data to pass to the view
-     */
-    renderResponse(req, res, view, data = {}) {
-        if (this.isAjaxRequest(req)) {
-            // For AJAX requests, render only the content
-            res.render(view, { ...data, layout: false });
-        } else {
-            // For regular requests, render with admin layout
-            res.render(view, {
-                ...data,
-                layout: 'layouts/AdminLayout'
-            });
-        }
-    }
+    // /**
+    //  * Render response based on request type (AJAX or regular)
+    //  * @param {Object} req - Express request object
+    //  * @param {Object} res - Express response object
+    //  * @param {string} view - View template to render
+    //  * @param {Object} data - Data to pass to the view
+    //  */
+    // renderResponse(req, res, view, data = {}) {
+    //     if (this.isAjaxRequest(req)) {
+    //         // For AJAX requests, render only the content
+    //         res.render(view, { ...data, layout: false });
+    //     } else {
+    //         // For regular requests, render with admin layout
+    //         res.render(view, {
+    //             ...data,
+    //             layout: 'layouts/AdminLayout'
+    //         });
+    //     }
+    // }
 
     /**
      * Handle image upload and return the path
@@ -111,7 +111,8 @@ class AdminController {
             });
         }
 
-        this.renderResponse(req, res, 'pages/admin/dashboard', {
+        res.render('pages/admin/dashboard', {
+            layout: 'layouts/AdminLayout',
             path: '/admin/dashboard',
             title: 'Dashboard Overview',
             user: req.session.user
@@ -120,8 +121,9 @@ class AdminController {
 
     async getHome(req, res) {
         try {
-            const slides = await databaseOps.getAllSlides();
-            this.renderResponse(req, res, 'pages/admin/Home', {
+            const slides = await databaseOps.heroSlider.getAllSlides();
+            res.render('pages/admin/Home', {
+                layout: 'layouts/AdminLayout',
                 path: '/admin/home',
                 title: 'Home Management',
                 user: req.session.user,
@@ -129,7 +131,8 @@ class AdminController {
             });
         } catch (error) {
             console.error('Error in getHome:', error);
-            this.renderResponse(req, res, 'pages/admin/Home', {
+            res.render('pages/admin/Home', {
+                layout: 'layouts/AdminLayout',
                 path: '/admin/home',
                 title: 'Home Management',
                 user: req.session.user,
@@ -139,7 +142,8 @@ class AdminController {
     }
 
     getMenu(req, res) {
-        this.renderResponse(req, res, 'pages/admin/menu', {
+        res.render('pages/admin/menu', {
+            layout: 'layouts/AdminLayout',
             path: '/admin/menu',
             title: 'Menu Management',
             user: req.session.user
@@ -152,7 +156,8 @@ class AdminController {
             const reservations = await Reservation.find()
                 .sort({ date: 1, time: 1 });
 
-            this.renderResponse(req, res, 'pages/admin/reservations', {
+            res.render('pages/admin/reservations', {
+                layout: 'layouts/AdminLayout',
                 path: '/admin/reservations',
                 title: 'Reservations',
                 user: req.session.user,
@@ -160,7 +165,8 @@ class AdminController {
             });
         } catch (error) {
             console.error('Error fetching reservations:', error);
-            this.renderResponse(req, res, 'pages/admin/reservations', {
+            res.render('pages/admin/reservations', {
+                layout: 'layouts/AdminLayout',
                 path: '/admin/reservations',
                 title: 'Reservations',
                 user: req.session.user,
@@ -172,10 +178,9 @@ class AdminController {
 
     async getCustomers(req, res) {
         try {
-            // Get all customers (users with role 'user')
             const customers = await User.find({ role: 'user' });
-            
-            this.renderResponse(req, res, 'pages/admin/customers', {
+            res.render('pages/admin/customers', {
+                layout: 'layouts/AdminLayout',
                 path: '/admin/customers',
                 title: 'Customer Management',
                 user: req.session.user,
@@ -183,7 +188,8 @@ class AdminController {
             });
         } catch (error) {
             console.error('Error fetching customers:', error);
-            this.renderResponse(req, res, 'pages/admin/customers', {
+            res.render('pages/admin/customers', {
+                layout: 'layouts/AdminLayout',
                 path: '/admin/customers',
                 title: 'Customer Management',
                 user: req.session.user,
@@ -194,7 +200,8 @@ class AdminController {
     }
 
     getStaff(req, res) {
-        this.renderResponse(req, res, 'pages/admin/staff', {
+        res.render('pages/admin/staff', {
+            layout: 'layouts/AdminLayout',
             path: '/admin/staff',
             title: 'Staff Management',
             user: req.session.user
@@ -202,7 +209,8 @@ class AdminController {
     }
 
     getReports(req, res) {
-        this.renderResponse(req, res, 'pages/admin/reports', {
+        res.render('pages/admin/reports', {
+            layout: 'layouts/AdminLayout',
             path: '/admin/reports',
             title: 'Reports & Analytics',
             user: req.session.user
@@ -210,7 +218,8 @@ class AdminController {
     }
 
     getSettings(req, res) {
-        this.renderResponse(req, res, 'pages/admin/settings', {
+        res.render('pages/admin/settings', {
+            layout: 'layouts/AdminLayout',
             path: '/admin/settings',
             title: 'Settings',
             user: req.session.user
@@ -231,7 +240,7 @@ class AdminController {
 
     async getAllSlides(req, res) {
         try {
-            const slides = await databaseOps.getAllSlides();
+            const slides = await databaseOps.heroSlider.getAllSlides();
             res.json({
                 success: true,
                 data: slides
@@ -256,10 +265,10 @@ class AdminController {
                 imagePath
             };
 
-            const result = await databaseOps.addSlide(slideData);
+            const result = await databaseOps.heroSlider.addSlide(slideData);
 
             // Get all slides after adding the new one
-            const slides = await databaseOps.getAllSlides();
+            const slides = await databaseOps.heroSlider.getAllSlides();
 
             res.json({
                 success: true,
@@ -275,7 +284,7 @@ class AdminController {
     async updateSlide(req, res) {
         try {
             // Get the existing slide to check if we need to delete the old image
-            const existingSlide = await databaseOps.getSlideById(req.params.id);
+            const existingSlide = await databaseOps.heroSlider.getSlideById(req.params.id);
             if (!existingSlide) {
                 return res.status(404).json({ success: false, error: 'Slide not found' });
             }
@@ -299,10 +308,10 @@ class AdminController {
             };
 
             // Update the slide
-            const result = await databaseOps.updateSlide(req.params.id, updateData);
+            const result = await databaseOps.heroSlider.updateSlide(req.params.id, updateData);
 
             // Get all slides after update
-            const slides = await databaseOps.getAllSlides();
+            const slides = await databaseOps.heroSlider.getAllSlides();
 
             res.json({
                 success: true,
@@ -318,14 +327,14 @@ class AdminController {
     async deleteSlide(req, res) {
         try {
             // First get the slide to get its image path
-            const slide = await databaseOps.getSlideById(req.params.id);
-            if (!slide) {
+            const imagePathh = req.data.imagePath;
+            if (!imagePathh) {
                 return res.status(404).json({ success: false, error: 'Slide not found' });
             }
 
             // Delete the image file if it exists
-            if (slide.imagePath) {
-                const imagePath = path.join(__dirname, '../../public', slide.imagePath);
+            if (imagePathh) {
+                const imagePath = path.join(__dirname, '../../public', imagePathh);
                 try {
                     await fs.unlink(imagePath);
                     console.log('Image file deleted:', imagePath);
@@ -336,7 +345,7 @@ class AdminController {
             }
 
             // Delete the slide from database
-            const result = await databaseOps.deleteSlide(req.params.id);
+            const result = await databaseOps.heroSlider.deleteSlide(req.params.id);
             res.json({ success: true, data: result });
         } catch (error) {
             console.error('Error deleting slide:', error);
@@ -394,7 +403,7 @@ class AdminController {
             console.log('Fetching all customers...');
             const customers = await User.find({ role: 'user' }).select('-password');
             console.log('Found customers:', customers);
-            
+
             if (!customers) {
                 console.log('No customers found in database');
                 return res.json([]);

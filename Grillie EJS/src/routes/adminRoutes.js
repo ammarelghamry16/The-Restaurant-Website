@@ -57,7 +57,7 @@ router.get('/settings', adminController.getSettings);
 router.get('/logout', adminController.logout);
 
 // Hero Slider Routes
-router.get('/home/sliders', adminController.getAllSlides);
+// router.get('/home/sliders', adminController.getAllSlides);
 router.post('/home/slider', upload.single('imagePath'), adminController.addSlide);
 router.put('/home/slider/:id', upload.single('imagePath'), adminController.updateSlide);
 router.delete('/home/slider/:id', adminController.deleteSlide);

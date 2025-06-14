@@ -58,43 +58,37 @@ document.addEventListener('DOMContentLoaded', function () {
     // ==================== INITIALIZATION ====================
     // Get initial slides from the data attribute
     const initialSlidesData = document.getElementById('initialSlidesData');
-    const initialSlides = initialSlidesData ? JSON.parse(initialSlidesData.dataset.slides) : [];
+    let initialSlides = initialSlidesData ? JSON.parse(initialSlidesData.dataset.slides) : [];
     console.log('Initial slides:', initialSlides); // Debug log
     updateSlidersList(initialSlides);
+
+    // Function to update initialSlidesData element
+    function updateInitialSlidesData() {
+        if (initialSlidesData) {
+            initialSlidesData.dataset.slides = JSON.stringify(initialSlides);
+        }
+    }
 
     // ==================== FORM HANDLING ====================
     // Make functions available globally
     window.editSlider = async function (index) {
         try {
-            // Get the slide data from the card
-            const sliderCard = document.querySelector(`.slider-card[data-slide-index="${index}"]`);
-            if (!sliderCard) {
-                console.error('Slider card not found');
+            // Get the slide data from initialSlides array
+            const slide = initialSlides[index];
+            if (!slide) {
+                console.error('Slide not found');
                 return;
             }
-
-            const slideId = sliderCard.dataset.id;
-            const subtitle = sliderCard.dataset.subtitle;
-            const title = sliderCard.dataset.title;
-            const description = sliderCard.dataset.description;
-
-            // Get the image path from the preview image
-            const previewImg = sliderCard.querySelector('.slider-preview');
-            if (!previewImg) {
-                console.error('Preview image not found');
-                return;
-            }
-            const imagePath = previewImg.src;
 
             // Populate form
-            document.getElementById('subtitle').value = subtitle;
-            document.getElementById('title').value = title;
-            document.getElementById('description').value = description;
+            document.getElementById('subtitle').value = slide.subtitle;
+            document.getElementById('title').value = slide.title;
+            document.getElementById('description').value = slide.description;
 
             // Set image preview
             const imagePreview = document.getElementById('imagePreview');
             if (imagePreview) {
-                imagePreview.src = imagePath;
+                imagePreview.src = slide.imagePath;
                 imagePreview.style.display = 'block';
             }
 
@@ -103,7 +97,7 @@ document.addEventListener('DOMContentLoaded', function () {
             if (submitButton) {
                 submitButton.textContent = 'Update Slider';
             }
-            addSliderForm.dataset.editId = slideId;
+            addSliderForm.dataset.editId = slide._id;
             addSliderForm.dataset.editMode = 'true';
 
             // Scroll to form
@@ -150,7 +144,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
                 if (response.data.success) {
                     if (isEditMode) {
-                        // Update the existing slide in the UI
+                        // Update the existing slide in the UI and initialSlides
                         const sliderCard = document.querySelector(`.slider-card[data-id="${slideId}"]`);
                         if (sliderCard) {
                             // Update the card's data attributes
@@ -167,48 +161,20 @@ document.addEventListener('DOMContentLoaded', function () {
                             sliderCard.querySelector('h3').textContent = title;
                             sliderCard.querySelector('.subtitle').textContent = subtitle;
                             sliderCard.querySelector('.description').textContent = description;
+
+                            // Update initialSlides array
+                            const slideIndex = initialSlides.findIndex(slide => slide._id === slideId);
+                            if (slideIndex !== -1) {
+                                initialSlides[slideIndex] = response.data.data;
+                                updateInitialSlidesData();
+                            }
                         }
                     } else {
-                        // Add the new slide to the UI
+                        // Add the new slide to the UI and initialSlides
                         const newSlide = response.data.data;
-                        const slidersList = document.getElementById('slidersList');
-
-                        // Remove "no slides" message if it exists
-                        const noSlides = slidersList.querySelector('.no-sliders');
-                        if (noSlides) {
-                            noSlides.remove();
-                        }
-
-                        // Create new slide card
-                        const slideCard = document.createElement('div');
-                        slideCard.className = 'slider-card';
-                        slideCard.dataset.slideIndex = document.querySelectorAll('.slider-card').length;
-                        slideCard.dataset.id = newSlide._id;
-                        slideCard.dataset.subtitle = newSlide.subtitle;
-                        slideCard.dataset.title = newSlide.title;
-                        slideCard.dataset.description = newSlide.description;
-
-                        slideCard.innerHTML = `
-                            <div class="slider-preview-container">
-                                <img src="${newSlide.imagePath}" alt="Slider" class="slider-preview">
-                                <div class="slider-overlay">
-                                    <button onclick="editSlider(${slideCard.dataset.slideIndex})" class="btn-edit">
-                                        <i class="fas fa-edit"></i> Edit
-                                    </button>
-                                    <button onclick="deleteSlider(${slideCard.dataset.slideIndex})" class="btn-delete">
-                                        <i class="fas fa-trash"></i> Delete
-                                    </button>
-                                </div>
-                            </div>
-                            <div class="slider-info">
-                                <h3>${newSlide.title}</h3>
-                                <p class="subtitle">${newSlide.subtitle}</p>
-                                <p class="description">${newSlide.description}</p>
-                            </div>
-                        `;
-
-                        // Add the new card to the list
-                        slidersList.insertBefore(slideCard, slidersList.firstChild);
+                        initialSlides.unshift(newSlide); // Add to beginning of array
+                        updateInitialSlidesData();
+                        updateSlidersList(initialSlides);
                     }
 
                     // Reset form
@@ -289,40 +255,24 @@ document.addEventListener('DOMContentLoaded', function () {
         if (!confirm('Are you sure you want to delete this slider?')) return;
 
         try {
-            // Get the slide ID from the data attribute
-            const sliderCard = document.querySelector(`.slider-card[data-slide-index="${index}"]`);
-            if (!sliderCard) {
+            // Get the slide data from initialSlides array
+            const slide = initialSlides[index];
+            if (!slide) {
                 showErrorMessage('Slide not found');
                 return;
             }
-            const slideId = sliderCard.dataset.id;
 
-            const response = await axios.delete(`/admin/home/slider/${slideId}`);
+            const response = await axios.delete(`/admin/home/slider/${slide._id}`, {
+                data: { imagePath: slide.imagePath }
+            });
 
             if (response.data.success) {
-                // Remove the slide from the UI
-                sliderCard.remove();
+                // Remove the slide from initialSlides array
+                initialSlides = initialSlides.filter(s => s._id !== slide._id);
+                updateInitialSlidesData();
 
-                // If no slides left, show the "no slides" message
-                const remainingSlides = document.querySelectorAll('.slider-card');
-                if (remainingSlides.length === 0) {
-                    const slidersList = document.getElementById('slidersList');
-                    slidersList.innerHTML = `
-                        <div class="no-sliders">
-                            <i class="fas fa-images"></i>
-                            <p>No sliders found. Add your first slider using the form above.</p>
-                        </div>
-                    `;
-                } else {
-                    // Update indices of remaining slides
-                    remainingSlides.forEach((card, idx) => {
-                        card.dataset.slideIndex = idx;
-                        const editBtn = card.querySelector('.btn-edit');
-                        const deleteBtn = card.querySelector('.btn-delete');
-                        if (editBtn) editBtn.onclick = () => editSlider(idx);
-                        if (deleteBtn) deleteBtn.onclick = () => deleteSlider(idx);
-                    });
-                }
+                // Update the UI
+                updateSlidersList(initialSlides);
 
                 showSuccessMessage('Slide deleted successfully!');
             }
