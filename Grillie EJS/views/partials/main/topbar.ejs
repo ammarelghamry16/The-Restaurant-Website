@@ -9,7 +9,9 @@
                     <div class="icon">
                         <ion-icon name="location-outline" aria-hidden="true"></ion-icon>
                     </div>
-                    <span class="span"><%= settings.address %></span>
+                    <span class="span">
+                        <%= settings.address %>
+                    </span>
                 </address>
             </div>
 
@@ -19,7 +21,9 @@
                     <div class="icon">
                         <ion-icon name="call-outline" aria-hidden="true"></ion-icon>
                     </div>
-                    <span class="span"><%= settings.phone %></span>
+                    <span class="span">
+                        <%= settings.phone %>
+                    </span>
                 </a>
 
                 <div class="separator"></div>
@@ -28,7 +32,9 @@
                     <div class="icon">
                         <ion-icon name="mail-outline" aria-hidden="true"></ion-icon>
                     </div>
-                    <span class="span"><%= settings.email %></span>
+                    <span class="span">
+                        <%= settings.email %>
+                    </span>
                 </a>
 
                 <div class="separator"></div>
@@ -242,8 +248,12 @@
 <div class="top-bar">
     <div class="container">
         <div class="contact-info">
-            <span><i class="fas fa-phone"></i> <%= settings.phone %></span>
-            <span><i class="fas fa-envelope"></i> <%= settings.email %></span>
+            <span><i class="fas fa-phone"></i>
+                <%= settings.phone %>
+            </span>
+            <span><i class="fas fa-envelope"></i>
+                <%= settings.email %>
+            </span>
         </div>
     </div>
 </div>

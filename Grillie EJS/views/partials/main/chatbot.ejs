@@ -1,0 +1,134 @@
+<!-- Chat icon -->
+
+<!-- Chatbot Icon -->
+<div id="chatbot-icon"
+  style="position: fixed; bottom: 20px; left: 20px; background: #333; color: #fff; border-radius: 50%; width: 50px; height: 50px; display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 9999;">
+  💬
+</div>
+
+<!-- Chat box -->
+<div id="chatbox" class="chat-box-hidden" style="
+  position: fixed;
+  bottom: 90px;
+  left: 20px;
+  width: 320px;
+  height: 450px;
+  background: #1e1e1e;
+  color: white;
+  border: 2px solid gold;
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+  flex-direction: column;
+  z-index: 9999;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+">
+
+  <!-- Messages Area -->
+  <div id="chat-messages" style="
+    flex: 1;
+    padding: 12px;
+    overflow-y: auto;
+    font-size: 14px;
+    line-height: 1.5;
+  "></div>
+
+  <!-- Input Field -->
+  <div style="padding: 10px; border-top: 1px solid gold;">
+    <input id="user-input" type="text" placeholder="Type your message..." style="
+      width: 100%;
+      padding: 10px 12px;
+      border: 2px solid gold;
+      border-radius: 8px;
+      background-color: #fff;
+      color: #000;
+      font-size: 14px;
+      outline: none;
+      box-sizing: border-box;
+    " />
+  </div>
+
+</div>
+
+<style>
+  .chat-box-hidden {
+    display: none !important;
+  }
+
+  .chat-box-visible {
+    display: flex !important;
+  }
+</style>
+
+<script>
+  // Wait for the DOM to be fully loaded
+  window.addEventListener('load', function () {
+    console.log('Chat script loaded'); // Debug log
+
+    const chatIcon = document.getElementById('chatbot-icon');
+    const chatbox = document.getElementById('chatbox');
+    const userInput = document.getElementById('user-input');
+    const chatMessages = document.getElementById('chat-messages');
+
+    if (!chatIcon || !chatbox) {
+      console.error('Chat elements not found'); // Debug log
+      return;
+    }
+
+    // Toggle chat box visibility
+    chatIcon.addEventListener('click', function () {
+      console.log('Chat icon clicked'); // Debug log
+      if (chatbox.classList.contains('chat-box-hidden')) {
+        chatbox.classList.remove('chat-box-hidden');
+        chatbox.classList.add('chat-box-visible');
+        console.log('Opening chat box'); // Debug log
+      } else {
+        chatbox.classList.remove('chat-box-visible');
+        chatbox.classList.add('chat-box-hidden');
+        console.log('Closing chat box'); // Debug log
+      }
+    });
+
+    // Handle user input
+    userInput.addEventListener('keypress', async function (e) {
+      if (e.key === 'Enter' && userInput.value.trim()) {
+        const userMessage = userInput.value.trim();
+
+        // Add user message to chat
+        chatMessages.innerHTML += `<div style="margin-bottom: 10px; text-align: right;">
+                <span style="background: #4a90e2; padding: 8px 12px; border-radius: 12px; display: inline-block;">
+                    ${userMessage}
+                </span>
+            </div>`;
+
+        userInput.value = '';
+
+        try {
+          const response = await fetch('/api/chat', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ message: userMessage })
+          });
+
+          const data = await response.json();
+
+          // Add bot response to chat
+          chatMessages.innerHTML += `<div style="margin-bottom: 10px;">
+                    <span style="background: #333; padding: 8px 12px; border-radius: 12px; display: inline-block;">
+                        ${data.reply}
+                    </span>
+                </div>`;
+
+          // Scroll to bottom
+          chatMessages.scrollTop = chatMessages.scrollHeight;
+        } catch (error) {
+          console.error('Error:', error);
+          chatMessages.innerHTML += `<div style="margin-bottom: 10px; color: #ff4444;">
+                    Sorry, there was an error processing your message.
+                </div>`;
+        }
+      }
+    });
+  });
+</script>

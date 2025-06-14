@@ -4,6 +4,8 @@ const Reservation = require('../models/Reservation');
 const FAQ = require('../models/FAQ');
 const Comment = require('../models/Comment');
 const Settings = require('../models/Settings');
+const liveTrackingController = require('./liveTrackingController');
+const { v4: uuidv4 } = require('uuid');
 
 // Add error handling for missing Stripe key
 if (!process.env.STRIPE_SECRET_KEY) {
@@ -95,8 +97,11 @@ const homeController = {
             // Get past orders if user is logged in
             let pastOrders = [];
             if (req.user) {
+                console.log('User is logged in:', req.user);
                 try {
+                    console.log('Fetching orders for email:', req.user.email);
                     pastOrders = await databaseOps.orders.getOrdersByEmail(req.user.email);
+                    console.log('Raw past orders from database:', JSON.stringify(pastOrders, null, 2));
                     // Calculate prices for all items first
                     pastOrders = pastOrders.map(order => {
                         let total = 0;
@@ -104,6 +109,12 @@ const homeController = {
 
                         // Calculate prices for all items first
                         const modifiedItems = orderObj.items.map(orderItem => {
+                            // Skip items with missing menuItem
+                            if (!orderItem.menuItem || !orderItem.menuItem._id) {
+                                console.log('Skipping item with missing menuItem:', orderItem);
+                                return null;
+                            }
+
                             // Find the matching menu item from current menu
                             const menuItem = Object.values(categorizedItems).flat().find(
                                 item => item._id.toString() === orderItem.menuItem._id.toString()
@@ -151,8 +162,9 @@ const homeController = {
                                 };
                                 return modifiedItem;
                             }
-                            return orderItem;
-                        });
+                            console.log('Menu item not found for order item:', orderItem);
+                            return null;
+                        }).filter(item => item !== null); // Remove null items
 
                         // Calculate totalAmount (total + delivery fee)
                         const totalAmount = total;
@@ -209,7 +221,7 @@ const homeController = {
         }
     },
 
-    getAboutPage: async function(req, res) {
+    getAboutPage: async function (req, res) {
         try {
             const faqs = await FAQ.find();
             const faqMap = {};
@@ -268,7 +280,7 @@ const homeController = {
         }
     },
 
-    getOurChefs: async function(req, res) {
+    getOurChefs: async function (req, res) {
         try {
             const settings = await getSettings();
             res.render('pages/main/chefs', {
@@ -284,7 +296,7 @@ const homeController = {
         }
     },
 
-    getContactPage: async function(req, res) {
+    getContactPage: async function (req, res) {
         try {
             const settings = await getSettings();
             res.render('pages/main/contact', {
@@ -353,8 +365,12 @@ const homeController = {
                 }
             }
 
+            // Generate 8-character order ID
+            const orderId = uuidv4().substring(0, 8);
+
             // Create order object
             const order = {
+                orderId, // Add the generated order ID
                 items,
                 total,
                 status: 'pending',
@@ -366,25 +382,20 @@ const homeController = {
             try {
                 // Prepare line items for Stripe
                 const lineItems = items.map(item => {
-                    // Parse the notes to separate base item and extras
-                    const notes = item.notes.split('\n');
-                    const baseItem = notes[0];
-                    const extras = notes[1] ? notes[1].replace('Extras: ', '') : '';
-
                     // Create description with size and extras
                     let description = [];
                     if (item.size && item.size !== 'Regular') {
                         description.push(`Size: ${item.size}`);
                     }
-                    if (extras) {
-                        description.push(extras);
+                    if (item.extras && item.extras.length > 0) {
+                        description.push(`Extras: ${item.extras.map(extra => extra.name).join(', ')}`);
                     }
 
                     const lineItem = {
                         price_data: {
                             currency: 'egp',
                             product_data: {
-                                name: baseItem, // Use only the base item name
+                                name: item.name,
                                 description: description.length > 0 ? description.join('\n') : undefined,
                             },
                             unit_amount: Math.round(item.price * 100), // Convert to cents and ensure integer
@@ -397,12 +408,13 @@ const homeController = {
                 // Create order object with necessary data for success page
                 const orderData = {
                     items: items.map(item => ({
-                        id: item.id, // Use the menu item ID from the cart
+                        menuItemId: item.id,
+                        id: item.id,
                         name: item.name,
                         price: item.price,
                         quantity: item.quantity,
                         size: item.size,
-                        notes: item.notes
+                        extras: item.extras || []
                     })),
                     total,
                     deliveryAddress,
@@ -420,7 +432,6 @@ const homeController = {
                     customer_email: req.user.email,
                     metadata: {
                         userId,
-                        orderId: orderData.orderId,
                         deliveryAddress: JSON.stringify(deliveryAddress),
                         phoneNumber
                     }
@@ -448,7 +459,6 @@ const homeController = {
                     type: stripeError.type
                 });
             }
-
         } catch (error) {
             console.error('Error in initiateCheckout:', error);
             return res.status(500).json({
@@ -661,6 +671,88 @@ const homeController = {
         } catch (error) {
             console.error('Error checking table reservation:', error);
             return res.status(500).json({ success: false, message: 'Error checking reservation' });
+        }
+    },
+
+    async checkActiveOrder(req, res) {
+        try {
+            const userId = req.user.id;
+
+            // Find the most recent active order for the user
+            const activeOrder = await databaseOps.orders.getActiveOrder(userId);
+
+            if (activeOrder) {
+                res.json({
+                    hasActiveOrder: true,
+                    orderId: activeOrder._id
+                });
+            } else {
+                res.json({
+                    hasActiveOrder: false
+                });
+            }
+        } catch (error) {
+            console.error('Error checking active order:', error);
+            res.status(500).json({
+                success: false,
+                message: 'Failed to check active order'
+            });
+        }
+    },
+
+    async getTrackOrder(req, res) {
+        try {
+            const userId = req.user.id;
+            const activeOrder = await databaseOps.orders.getActiveOrder(userId);
+
+            if (!activeOrder) {
+                return res.redirect('/menu');
+            }
+
+            // Calculate estimated delivery time if not set
+            if (!activeOrder.estimatedDeliveryTime) {
+                const estimatedTime = new Date();
+                estimatedTime.setMinutes(estimatedTime.getMinutes() + 45); // Default 45 minutes
+                activeOrder.estimatedDeliveryTime = estimatedTime.toLocaleTimeString();
+            }
+
+            res.render('pages/main/track-order', {
+                order: activeOrder,
+                layout: 'layouts/layout'
+            });
+        } catch (error) {
+            console.error('Error in getTrackOrder:', error);
+            res.redirect('/menu');
+        }
+    },
+
+    async createTrackingOrder(req, res) {
+        try {
+            const { userId, items, total, status, deliveryAddress, phoneNumber, orderDate } = req.body;
+
+            // Create tracking order using liveTrackingController
+            const trackingOrder = {
+                userId,
+                items,
+                total,
+                status: status || 'received',
+                deliveryAddress,
+                phoneNumber,
+                orderDate: orderDate || new Date()
+            };
+
+            const result = await liveTrackingController.createOrderTracking({
+                ...req,
+                body: trackingOrder
+            });
+
+            res.json(result);
+        } catch (error) {
+            console.error('Error creating tracking order:', error);
+            res.status(500).json({
+                success: false,
+                message: 'Failed to create tracking order'
+            });
         }
     },
 

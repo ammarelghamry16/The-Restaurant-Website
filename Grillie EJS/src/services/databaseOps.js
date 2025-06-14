@@ -112,10 +112,34 @@ class DatabaseOps {
         this.orders = {
             getOrdersByEmail: async (email) => {
                 try {
+                    console.log('Searching for orders with email:', email);
                     const orders = await PastOrder.find({ email })
-                        .populate('items.menuItem')
+                        .populate({
+                            path: 'items.menuItem',
+                            model: 'MenuItem'
+                        })
                         .sort({ orderDate: -1 })
                         .limit(6);
+
+                    console.log('Found orders:', orders.length);
+                    if (orders.length > 0) {
+                        console.log('First order items:', orders[0].items.map(item => ({
+                            menuItemId: item.menuItem?._id,
+                            menuItemName: item.menuItem?.name,
+                            quantity: item.quantity
+                        })));
+                    }
+
+                    if (orders.length === 0) {
+                        // Check if any orders exist at all
+                        const totalOrders = await PastOrder.countDocuments();
+                        console.log('Total orders in database:', totalOrders);
+                        // Check if any orders exist with similar email
+                        const similarOrders = await PastOrder.find({
+                            email: { $regex: email, $options: 'i' }
+                        });
+                        console.log('Orders with similar email:', similarOrders.length);
+                    }
                     return orders;
                 } catch (error) {
                     console.error('Error getting orders by email:', error);
@@ -140,6 +164,34 @@ class DatabaseOps {
                     return order;
                 } catch (error) {
                     console.error('Error getting order:', error);
+                    throw error;
+                }
+            },
+
+            getActiveOrder: async (userId) => {
+                try {
+                    // Find the most recent order that is not completed or cancelled
+                    const activeOrder = await PastOrder.findOne({
+                        userId,
+                        status: { $nin: ['completed', 'cancelled'] }
+                    })
+                        .sort({ orderDate: -1 })
+                        .populate('items.menuItem');
+
+                    return activeOrder;
+                } catch (error) {
+                    console.error('Error getting active order:', error);
+                    throw error;
+                }
+            },
+
+            createTrackingOrder: async (orderData) => {
+                try {
+                    const order = new PastOrder(orderData);
+                    await order.save();
+                    return order;
+                } catch (error) {
+                    console.error('Error creating tracking order:', error);
                     throw error;
                 }
             }

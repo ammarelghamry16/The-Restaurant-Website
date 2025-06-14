@@ -6,12 +6,12 @@ const expressLayouts = require('express-ejs-layouts');
 const mongoose = require('mongoose');
 const http = require('http');
 const { Server } = require('socket.io');
-const databaseOps = require('./src/services/databaseOps');
 const cors = require('cors');
-const { verifyToken } = require('./src/middleware/authMiddleware');
 const session = require('express-session');
 const MongoStore = require('connect-mongo');
 const cookieParser = require('cookie-parser');
+const fs = require('fs');
+const axios = require('axios');
 
 // ==================== APP SETUP ====================
 const app = express();
@@ -23,9 +23,11 @@ const io = new Server(server, {
         credentials: true,
         allowedHeaders: ['Content-Type', 'Authorization']
     },
-    transports: ['websocket'],
+    transports: ['websocket', 'polling'],
     allowEIO3: true
 });
+
+app.set('io', io);
 
 // ==================== MIDDLEWARE ====================
 app.use(express.json({ limit: '50mb' }));
@@ -77,6 +79,7 @@ mongoose.connect('mongodb+srv://ammarelghamry16:JlEZE86PlrSYbLII@grilli-database
     });
 
 // ==================== UTILITY FUNCTIONS ====================
+
 const findAvailablePort = async (startPort) => {
     const net = require('net');
     return new Promise((resolve, reject) => {
@@ -111,57 +114,60 @@ app.use(handle500);
 app.use(handle404);
 
 // ==================== SOCKET.IO SETUP ====================
-// let nextSlideIndex = 0;
 
-// io.on('connection', (socket) => {
-//     console.log('User Connected with ID: ' + socket.id);
+io.on('connection', (socket) => {
+    console.log(`New client connected: ${socket.id}`);
 
-//     socket.on('getAllSlides', async () => {
-//         try {
-//             const result = await databaseOps.getAllSlides();
-//             nextSlideIndex = result.length;
-//             socket.emit('server:slidesFetched', result);
-//         } catch (error) {
-//             console.error('Error fetching slides:', error);
-//             socket.emit('error', { message: 'Error fetching slides' });
-//         }
-//     });
+    // Join specific room
+    socket.on('joinOrderRoom', (orderID) => {
+        socket.join(orderID);
+        console.log(`Socket ${socket.id} joined order room ${orderID}`);
+    });
 
-//     socket.on('addSlider', async (data) => {
-//         try {
-//             const result = await databaseOps.addSlide(data);
-//             socket.emit('server:slideAdded', result);
-//         } catch (error) {
-//             console.error('Error adding slide:', error);
-//             socket.emit('error', { message: error.message });
-//         }
-//     });
+    // leave order room
+    socket.on('leaveOrderRoom', (orderID) => {
+        socket.leave(orderID);
+        console.log(`Socket ${socket.id} left order room ${orderID}`);
+    });
 
-//     socket.on('updateSlider', async (data) => {
-//         try {
-//             const result = await databaseOps.updateSlide(data.id, data);
-//             socket.emit('server:slideUpdated', result);
-//         } catch (error) {
-//             console.error('Error updating slide:', error);
-//             socket.emit('error', { message: error.message });
-//         }
-//     });
+    socket.on('disconnect', () => {
+        console.log(`Client disconnected: ${socket.id}`);
+    });
+})
 
-//     socket.on('deleteSlider', async (id) => {
-//         try {
-//             const result = await databaseOps.deleteSlide(id);
-//             socket.emit('server:slideDeleted', { id });
-//         } catch (error) {
-//             console.error('Error deleting slide:', error);
-//             socket.emit('error', { message: error.message });
-//         }
-//     });
+//================= CHATBOT BACKEND ROUTE 3ASHAN BEKHOD MN PUBLIC OPEN AI EL RAD====================
 
-//     socket.on('disconnect', () => {
-//         console.log('User disconnected:', socket.id);
-//     });
+// app.post('/api/chat', async (req, res) => {
+//     const userMessage = req.body.message;
+
+//     try {
+//         const response = await axios.post(
+//             'https://openrouter.ai/api/v1/chat/completions',
+//             {
+//                 model: 'mistralai/mistral-7b-instruct', // valid and free
+//                 messages: [
+//                     { role: 'system', content: 'You are a helpful restaurant assistant.' },
+//                     { role: 'user', content: userMessage }
+//                 ]
+//             },
+//             {
+//                 headers: {
+//                     'Authorization': `Bearer ${process.env.OPENROUTER_API_KEY}`,
+//                     'Content-Type': 'application/json',
+//                     'HTTP-Referer': 'http://localhost:3001', // or your domain
+//                     'X-Title': 'Grillie Chatbot'
+//                 }
+//             }
+//         );
+
+//         const botReply = response.data.choices[0].message.content;
+//         res.json({ reply: botReply });
+
+//     } catch (error) {
+//         console.error('OpenRouter error:', error.response?.data || error.message);
+//         res.status(500).json({ reply: 'There was an error. Please try again later.' });
+//     }
 // });
-
 // ==================== SERVER STARTUP ====================
 findAvailablePort(3000)
     .then(port => {

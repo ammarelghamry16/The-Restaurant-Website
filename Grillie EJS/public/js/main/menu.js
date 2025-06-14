@@ -144,31 +144,12 @@ document.addEventListener('DOMContentLoaded', async function () {
             const cartItemEl = document.createElement('div');
             cartItemEl.className = 'cart-item';
 
-            // Parse the notes to separate base item and extras
-            const notes = item.notes.split('\n');
-            const baseItem = notes[0];
-
-            // Check if this is a reordered item (has Size: in notes) or normal cart item
-            const isReordered = notes[1] && notes[1].startsWith('Size:');
-
-            let sizeInfo, extrasInfo;
-            if (isReordered) {
-                // Reordered item format
-                sizeInfo = notes[1] ? notes[1].replace('Size: ', '') : '';
-                extrasInfo = notes[2] ? notes[2].replace('Extras: ', '') : '';
-            } else {
-                // Normal cart item format
-                sizeInfo = item.size || 'Regular';
-                extrasInfo = notes[1] ? notes[1].replace('Extras: ', '') : '';
-            }
-
             cartItemEl.innerHTML = `
                 <div class="cart-item-info">
-                    <div class="cart-item-name">${baseItem} [${sizeInfo.split(' +')[0]}]</div>
-                    ${extrasInfo ? extrasInfo.split(', ').map(extra => {
-                const [extraName, extraPrice] = extra.split(' +');
-                return `<div class="extra-price">${extraName} +${extraPrice}</div>`;
-            }).join('') : ''}
+                    <div class="cart-item-name">${item.name} [${item.size}]</div>
+                    ${item.extras && item.extras.length > 0 ? item.extras.map(extra =>
+                `<div class="extra-price">${extra.name} +${formatPrice(extra.price)}</div>`
+            ).join('') : ''}
                     <div class="item-total-price">${formatPrice(item.price)}</div>
                 </div>
                 <div class="cart-item-quantity">
@@ -509,13 +490,18 @@ document.addEventListener('DOMContentLoaded', async function () {
             total += currentSize.price;
         }
 
-        // Calculate extras total
-        const extrasTotal = Array.from(selectedExtras).reduce((sum, extra) => {
+        // Calculate extras total and format extras as objects
+        const extras = Array.from(selectedExtras).map(extra => {
+            const extraName = extra.textContent.split(' (+')[0];
             const extraPrice = parseInt(extra.dataset.price);
-            return sum + extraPrice;
-        }, 0);
+            return {
+                name: extraName,
+                price: extraPrice
+            };
+        });
 
         // Add extras total
+        const extrasTotal = extras.reduce((sum, extra) => sum + extra.price, 0);
         total += extrasTotal;
 
         // Apply special offer discount if exists
@@ -523,14 +509,7 @@ document.addEventListener('DOMContentLoaded', async function () {
             total = calculateDiscountedPrice(total, currentItem.specialOffer.discount);
         }
 
-        // Format extras for display
-        const extras = Array.from(selectedExtras).map(extra => {
-            const extraText = extra.textContent.split(' (+')[0]; // Remove price from display
-            const extraPrice = extra.dataset.price;
-            return `${extraText} +${extraPrice}`;
-        });
-
-        // Get size value - use the size name directly from currentSize if available
+        // Get size value
         const sizeValue = currentSize ? currentSize.name : 'Regular';
 
         const newItem = {
@@ -538,9 +517,10 @@ document.addEventListener('DOMContentLoaded', async function () {
             name: currentItem.name,
             price: total,
             quantity: 1,
-            notes: `${currentItem.name}${extras.length > 0 ? `\nExtras: ${extras.join(', ')}` : ''}`,
+            notes: currentItem.name, // Only store the item name in notes
             image: currentItem.image,
-            size: sizeValue // Use the size name directly
+            size: sizeValue,
+            extras: extras // Store extras as an array of objects
         };
 
         console.log('Adding to cart:', {
@@ -554,7 +534,8 @@ document.addEventListener('DOMContentLoaded', async function () {
         const existingItemIndex = cart.findIndex(item =>
             item.id === newItem.id &&
             item.notes === newItem.notes &&
-            item.size === newItem.size
+            item.size === newItem.size &&
+            JSON.stringify(item.extras) === JSON.stringify(newItem.extras) // Compare extras arrays
         );
 
         if (existingItemIndex !== -1) {
@@ -619,8 +600,19 @@ document.addEventListener('DOMContentLoaded', async function () {
                 throw new Error('Invalid total amount. Please try again.');
             }
 
-            const response = await axios.post('/checkout', {
-                items: cart,
+            // Get selected payment method
+            const paymentMethod = document.querySelector('input[name="paymentMethod"]:checked').value;
+
+            // Create order data
+            const orderData = {
+                items: cart.map(item => ({
+                    id: item.id,
+                    name: item.name,
+                    price: item.price,
+                    quantity: item.quantity,
+                    size: item.size || 'Regular',
+                    extras: item.extras || []
+                })),
                 total,
                 deliveryAddress: {
                     street: address.street,
@@ -628,48 +620,51 @@ document.addEventListener('DOMContentLoaded', async function () {
                     state: address.state || '',
                     zipCode: address.zipCode || ''
                 },
-                phoneNumber: userData.phoneNumber
-            }, {
-                headers: {
-                    'Content-Type': 'application/json'
-                }
-            });
+                phoneNumber: userData.phoneNumber,
+                paymentMethod
+            };
 
-            if (response.data.success) {
-                if (!response.data.publishableKey) {
-                    throw new Error('Payment system is not properly configured');
-                }
-
-                const stripe = Stripe(response.data.publishableKey);
-                const { error } = await stripe.redirectToCheckout({
-                    sessionId: response.data.sessionId
+            if (paymentMethod === 'cash') {
+                // For cash payment, redirect directly to success page
+                const successUrl = `/success?order_data=${encodeURIComponent(JSON.stringify(orderData))}`;
+                window.location.href = successUrl;
+            } else {
+                // For card payment, proceed with Stripe checkout
+                const response = await axios.post('/checkout', orderData, {
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
                 });
 
-                if (error) {
-                    throw new Error(error.message);
+                if (response.data.success) {
+                    if (!response.data.publishableKey) {
+                        throw new Error('Payment system is not properly configured');
+                    }
+
+                    const stripe = Stripe(response.data.publishableKey);
+                    const { error } = await stripe.redirectToCheckout({
+                        sessionId: response.data.sessionId
+                    });
+
+                    if (error) {
+                        throw new Error(error.message);
+                    }
+                } else {
+                    throw new Error(response.data.message || 'Failed to initiate checkout');
                 }
-
-                cart = [];
-                updateCart();
-
-                cartContainer.style.transform = 'translateY(100%)';
-                setTimeout(() => {
-                    cartContainer.classList.remove('open');
-                }, 300);
-            } else {
-                throw new Error(response.data.message || 'Failed to initiate checkout');
             }
+
+            // Clear cart and update UI
+            cart = [];
+            updateCart();
+            cartContainer.style.transform = 'translateY(100%)';
+            setTimeout(() => {
+                cartContainer.classList.remove('open');
+            }, 300);
+
         } catch (error) {
-            console.error('Error during checkout:', error);
-            let errorMessage = 'Failed to process checkout. Please try again.';
-
-            if (error.response) {
-                errorMessage = error.response.data.message || errorMessage;
-            } else if (error.request) {
-                errorMessage = 'No response from server. Please check your internet connection.';
-            }
-
-            showNotification(errorMessage, 'error');
+            console.error('Checkout error:', error);
+            showNotification(error.message || 'Error processing checkout', 'error');
         }
     });
 
@@ -716,15 +711,12 @@ document.addEventListener('DOMContentLoaded', async function () {
                     // Add items from past order to cart
                     order.items.forEach(item => {
                         console.log('Processing item with full structure:', JSON.stringify(item, null, 2));
-                        console.log('Item extras:', item.extras);
-                        console.log('Item notes:', item.notes);
 
                         // Find menu item by name
                         const menuItem = Object.values(menuItemData).find(mi => mi.name === item.name);
 
                         if (menuItem) {
                             console.log('Found menu item:', menuItem);
-                            console.log('Menu item extras:', menuItem.extras);
 
                             // Calculate current price based on size and extras
                             let currentPrice = menuItem.basePrice;
@@ -737,8 +729,8 @@ document.addEventListener('DOMContentLoaded', async function () {
                                 }
                             }
 
-                            // Format extras with prices
-                            const formattedExtras = [];
+                            // Process extras
+                            const extras = [];
                             if (item.extras && item.extras.length > 0 && menuItem.extras) {
                                 console.log('Processing extras for item:', item.name);
                                 item.extras.forEach(extra => {
@@ -747,7 +739,10 @@ document.addEventListener('DOMContentLoaded', async function () {
                                     if (extraOption) {
                                         console.log('Found matching extra in menu:', extraOption);
                                         currentPrice += extraOption.price;
-                                        formattedExtras.push(`${extra.name} +${extraOption.price}`);
+                                        extras.push({
+                                            name: extra.name,
+                                            price: extraOption.price
+                                        });
                                     }
                                 });
                             }
@@ -762,9 +757,9 @@ document.addEventListener('DOMContentLoaded', async function () {
                                 name: menuItem.name,
                                 price: currentPrice,
                                 quantity: item.quantity,
-                                notes: `${menuItem.name}${item.size ? `\nSize: ${item.size}` : ''}${formattedExtras.length > 0 ? `\nExtras: ${formattedExtras.join(', ')}` : ''}`,
+                                notes: menuItem.name,
                                 size: item.size || 'Regular',
-                                extras: item.extras || []
+                                extras: extras
                             };
 
                             console.log('Created new cart item:', newItem);

@@ -8,6 +8,7 @@ const MenuItem = require('../models/MenuItem');
 const FAQ = require('../models/FAQ');
 const Comment = require('../models/Comment');
 const Settings = require('../models/Settings');
+const Order = require('../models/Order');
 
 class AdminController {
     constructor() {
@@ -308,7 +309,7 @@ class AdminController {
             });
         } catch (error) {
             console.error('Error fetching staff:', error);
-            
+
             // Check if this is an API request
             if (req.path.startsWith('/api/')) {
                 return res.status(500).json({
@@ -333,7 +334,7 @@ class AdminController {
         try {
             // Get all FAQs from database
             const faqs = await FAQ.find();
-            
+
             // Create a map of FAQs by type
             const faqMap = {};
             faqs.forEach(faq => {
@@ -438,7 +439,7 @@ class AdminController {
 
             // Update each setting individually
             const updates = [];
-            
+
             if (address) {
                 updates.push(Settings.findOneAndUpdate(
                     { type: 'address' },
@@ -446,7 +447,7 @@ class AdminController {
                     { upsert: true, new: true }
                 ));
             }
-            
+
             if (phone) {
                 updates.push(Settings.findOneAndUpdate(
                     { type: 'phone' },
@@ -454,7 +455,7 @@ class AdminController {
                     { upsert: true, new: true }
                 ));
             }
-            
+
             if (email) {
                 updates.push(Settings.findOneAndUpdate(
                     { type: 'email' },
@@ -462,7 +463,7 @@ class AdminController {
                     { upsert: true, new: true }
                 ));
             }
-            
+
             if (hours) {
                 // Format hours before saving
                 const formattedHours = hours.split('-').map(time => {
@@ -1004,7 +1005,7 @@ class AdminController {
 
             // Find the FAQ by type or create it if it doesn't exist
             let faq = await FAQ.findOne({ type });
-            
+
             if (!faq) {
                 faq = new FAQ({ type, question, answer });
             } else {
@@ -1039,10 +1040,10 @@ class AdminController {
             res.json(comments);
         } catch (error) {
             console.error('Error fetching comments:', error);
-            res.status(500).json({ 
-                success: false, 
+            res.status(500).json({
+                success: false,
                 message: 'Error loading comments',
-                error: error.message 
+                error: error.message
             });
         }
     }
@@ -1059,7 +1060,7 @@ class AdminController {
             });
         } catch (error) {
             console.error('Error fetching comments:', error);
-            res.status(500).render('pages/admin/comments', { 
+            res.status(500).render('pages/admin/comments', {
                 layout: 'layouts/AdminLayout',
                 path: '/admin/comments',
                 title: 'Comments Management',
@@ -1281,6 +1282,29 @@ class AdminController {
             res.status(500).json({
                 success: false,
                 message: 'Failed to delete staff member'
+            });
+        }
+    }
+
+    // Track Order Controller
+    async getTrackOrder(req, res) {
+        try {
+            // Find all active orders (not delivered)
+            const orders = await Order.find({
+                status: { $ne: 'delivered' }
+            })
+                .populate('items.menuItem')
+                .sort({ createdAt: -1 });
+
+            res.render('pages/admin/track-order', {
+                orders,
+                layout: 'layouts/adminLayout'
+            });
+        } catch (error) {
+            console.error('Error fetching active orders:', error);
+            res.status(500).render('pages/error', {
+                message: 'Error loading order tracking page',
+                error: error
             });
         }
     }

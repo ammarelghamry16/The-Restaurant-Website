@@ -7,39 +7,40 @@ const { requireRole, requireSessionAuth } = require('../middleware/authMiddlewar
 const Reservation = require('../models/Reservation');
 const Table = require('../models/Table');
 
-// Apply session authentication and role-based middleware to all admin routes
-// router.use(requireSessionAuth);
-// router.use(requireRole('admin'));
-
 // Apply the setAdminPath middleware to all admin routes
 router.use(adminController.setAdminPath);
 
-// Admin Dashboard Routes
-router.get(['/', '/dashboard'], adminController.getDashboard);
-router.get('/home', adminController.getHome);
-router.get('/menu', adminController.getMenu);
+// Admin Dashboard Routes - Protected
+router.get(['/', '/dashboard'], requireSessionAuth, requireRole('admin'), adminController.getDashboard);
+router.get('/home', requireSessionAuth, requireRole('admin'), adminController.getHome);
+router.get('/menu', requireSessionAuth, requireRole('admin'), adminController.getMenu);
+router.get('/customers', requireSessionAuth, requireRole('admin'), adminController.getCustomers);
+router.get('/track-order', requireSessionAuth, requireRole('admin'), adminController.getTrackOrder);
+router.get('/staff', requireSessionAuth, requireRole('admin'), adminController.getStaff);
+router.get('/faq', requireSessionAuth, requireRole('admin'), adminController.getFAQ);
+router.get('/settings', requireSessionAuth, requireRole('admin'), adminController.getSettings);
+router.post('/logout', requireSessionAuth, requireRole('admin'), adminController.logout);
+
+// Hero Slider Routes - Protected
+router.post('/home/slider', requireSessionAuth, requireRole('admin'), upload.single('imagePath'), adminController.addSlide);
+router.put('/home/slider/:id', requireSessionAuth, requireRole('admin'), upload.single('imagePath'), adminController.updateSlide);
+router.delete('/home/slider/:id', requireSessionAuth, requireRole('admin'), adminController.deleteSlide);
+
+// Image upload route - Protected
+router.post('/upload-image', requireSessionAuth, requireRole('admin'), upload.single('image'), adminController.handleImageUpload);
+
+// Menu Management Routes - Protected
+router.post('/menu/items', requireSessionAuth, requireRole('admin'), upload.single('image'), adminController.createMenuItem);
+router.put('/menu/items/:id', requireSessionAuth, requireRole('admin'), upload.single('image'), adminController.updateMenuItem);
+router.delete('/menu/items/:id', requireSessionAuth, requireRole('admin'), adminController.deleteMenuItem);
+
+// Reservation Routes - Unprotected
 router.get('/reservations', adminController.getReservations);
-router.get('/customers', adminController.getCustomers);
-router.get('/staff', adminController.getStaff);
-router.get('/faq', adminController.getFAQ);
-router.get('/settings', adminController.getSettings);
-router.post('/logout', adminController.logout);
 
-// Hero Slider Routes
-router.post('/home/slider', upload.single('imagePath'), adminController.addSlide);
-router.put('/home/slider/:id', upload.single('imagePath'), adminController.updateSlide);
-router.delete('/home/slider/:id', adminController.deleteSlide);
-
-// Image upload route
-router.post('/upload-image', upload.single('image'), adminController.handleImageUpload);
-
-// Menu Management Routes
-router.post('/menu/items', upload.single('image'), adminController.createMenuItem);
-router.put('/menu/items/:id', upload.single('image'), adminController.updateMenuItem);
-router.delete('/menu/items/:id', adminController.deleteMenuItem);
+// Track Order Routes
 
 /*======================================================*/
-// Get all reservations with filtersAdd commentMore actions
+// Get all reservations with filters - Unprotected
 router.get('/api/reservations', async (req, res) => {
     try {
         const { status } = req.query;
@@ -72,7 +73,7 @@ router.get('/api/reservations', async (req, res) => {
     }
 });
 
-// API: Get single reservation
+// API: Get single reservation - Unprotected
 router.get('/api/reservations/:id', async (req, res) => {
     try {
         const reservation = await Reservation.findById(req.params.id);
@@ -86,7 +87,7 @@ router.get('/api/reservations/:id', async (req, res) => {
     }
 });
 
-// Update reservation status
+// Update reservation status - Unprotected
 router.put('/api/reservations/:id/status', async (req, res) => {
     try {
         const { status } = req.body;
@@ -135,8 +136,8 @@ router.put('/api/reservations/:id/status', async (req, res) => {
     }
 });
 
-// Delete a reservation
-router.delete('/api/reservations/:id', requireSessionAuth, async (req, res) => {
+// Delete a reservation - Unprotected
+router.delete('/api/reservations/:id', async (req, res) => {
     try {
         const reservation = await Reservation.findById(req.params.id);
 
@@ -173,35 +174,37 @@ router.delete('/api/reservations/:id', requireSessionAuth, async (req, res) => {
     }
 });
 
-// Customer API Routes
-router.get('/api/customers', adminController.getAllCustomers);
-router.get('/api/customers/:id', adminController.getCustomerById);
-router.put('/api/customers/:id', adminController.updateCustomer);
-router.delete('/api/customers/:id', adminController.deleteCustomer);
+// Track Order Routes
 
-// FAQ API routes
-router.get('/api/faqs', adminController.getAllFAQs);
-router.get('/api/faqs/:id', adminController.getFAQById);
-router.post('/api/faqs', adminController.createFAQ);
-router.put('/api/faqs/:id', adminController.updateFAQ);
-router.delete('/api/faqs/:id', adminController.deleteFAQ);
+// Customer API Routes - Protected
+router.get('/api/customers', requireSessionAuth, requireRole('admin'), adminController.getAllCustomers);
+router.get('/api/customers/:id', requireSessionAuth, requireRole('admin'), adminController.getCustomerById);
+router.put('/api/customers/:id', requireSessionAuth, requireRole('admin'), adminController.updateCustomer);
+router.delete('/api/customers/:id', requireSessionAuth, requireRole('admin'), adminController.deleteCustomer);
 
-// Comments routes
-router.get('/comments', adminController.getComments);
-router.get('/api/comments', adminController.getAllComments);
-router.put('/api/comments/:id/moderate', adminController.moderateComment);
-router.delete('/api/comments/:id', adminController.deleteComment);
+// FAQ API routes - Protected
+router.get('/api/faqs', requireSessionAuth, requireRole('admin'), adminController.getAllFAQs);
+router.get('/api/faqs/:id', requireSessionAuth, requireRole('admin'), adminController.getFAQById);
+router.post('/api/faqs', requireSessionAuth, requireRole('admin'), adminController.createFAQ);
+router.put('/api/faqs/:id', requireSessionAuth, requireRole('admin'), adminController.updateFAQ);
+router.delete('/api/faqs/:id', requireSessionAuth, requireRole('admin'), adminController.deleteFAQ);
 
-// Settings routes
-router.get('/settings', adminController.getSettings);
-router.put('/api/settings', adminController.updateSettings);
+// Comments routes - Protected
+router.get('/comments', requireSessionAuth, requireRole('admin'), adminController.getComments);
+router.get('/api/comments', requireSessionAuth, requireRole('admin'), adminController.getAllComments);
+router.put('/api/comments/:id/moderate', requireSessionAuth, requireRole('admin'), adminController.moderateComment);
+router.delete('/api/comments/:id', requireSessionAuth, requireRole('admin'), adminController.deleteComment);
 
-// Staff management routes
-router.get('/staff', adminController.getStaff);
-router.get('/api/staff', adminController.getStaff);
-router.post('/api/staff', adminController.createStaff);
-router.get('/api/staff/:id', adminController.getStaffById);
-router.put('/api/staff/:id', adminController.updateStaff);
-router.delete('/api/staff/:id', adminController.deleteStaff);
+// Settings routes - Protected
+router.get('/settings', requireSessionAuth, requireRole('admin'), adminController.getSettings);
+router.put('/api/settings', requireSessionAuth, requireRole('admin'), adminController.updateSettings);
+
+// Staff management routes - Protected
+router.get('/staff', requireSessionAuth, requireRole('admin'), adminController.getStaff);
+router.get('/api/staff', requireSessionAuth, requireRole('admin'), adminController.getStaff);
+router.post('/api/staff', requireSessionAuth, requireRole('admin'), adminController.createStaff);
+router.get('/api/staff/:id', requireSessionAuth, requireRole('admin'), adminController.getStaffById);
+router.put('/api/staff/:id', requireSessionAuth, requireRole('admin'), adminController.updateStaff);
+router.delete('/api/staff/:id', requireSessionAuth, requireRole('admin'), adminController.deleteStaff);
 
 module.exports = router; 

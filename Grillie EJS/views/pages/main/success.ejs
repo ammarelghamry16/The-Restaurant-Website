@@ -191,6 +191,57 @@
         font-weight: 600;
         margin-top: 0.5rem;
     }
+
+    .item-extras {
+        color: #6c757d;
+        font-size: 0.8rem;
+    }
+
+    .order-summary {
+        background: white;
+        padding: 1.5rem;
+        border-radius: 0.5rem;
+        margin-top: 1.5rem;
+        border-top: 2px solid #dee2e6;
+    }
+
+    .summary-item {
+        display: flex;
+        justify-content: space-between;
+        padding: 0.75rem 0;
+        border-bottom: 1px solid #dee2e6;
+    }
+
+    .summary-item:last-child {
+        border-bottom: none;
+    }
+
+    .summary-item span:first-child {
+        color: #6c757d;
+        font-weight: 500;
+    }
+
+    .summary-item span:last-child {
+        color: #2c3e50;
+        font-weight: 600;
+    }
+
+    .summary-item.total {
+        font-size: 1.2rem;
+        margin-top: 0.5rem;
+        padding-top: 1rem;
+        border-top: 2px solid #dee2e6;
+    }
+
+    .summary-item.total span:first-child {
+        color: #2c3e50;
+        font-weight: 600;
+    }
+
+    .summary-item.total span:last-child {
+        color: #28a745;
+        font-weight: 700;
+    }
 </style>
 
 <div class="success-page">
@@ -255,12 +306,10 @@
                     }
 
                     const formattedItem = {
-                        menuItem: item.id, // Use the menu item ID from the order data
+                        menuItem: item.id,
                         quantity: parseInt(item.quantity),
                         size: item.size || 'Regular',
-                        extras: item.notes ?
-                            item.notes.split('\n')[1]?.replace('Extras: ', '').split(', ')
-                                .map(extra => ({ name: extra.trim() })) : []
+                        extras: item.extras ? item.extras.map(extra => extra) : []
                     };
 
                     console.log('Formatted item:', formattedItem);
@@ -301,16 +350,35 @@
                 <div class="item-details">
                     <span>Size: ${item.size}</span>
                     <span>Quantity: ${item.quantity}</span>
+                    ${item.extras && item.extras.length > 0 ?
+                `<div class="item-extras">
+                            <span>Extras: ${item.extras.map(extra => extra.name || extra).join(', ')}</span>
+                        </div>` : ''}
                 </div>
                 <div class="item-price">${item.price.toLocaleString()} EGP</div>
             </div>
         `).join('');
 
+        const subtotal = orderData.items.reduce((sum, item) => sum + item.price, 0);
+        const deliveryFee = 20; // Fixed delivery fee of 20 EGP
+        const total = subtotal + deliveryFee;
+
         orderDetails.innerHTML = `
             <div class="order-items">
                 ${itemsHtml}
-                <div class="order-total">
-                    <strong>Total: ${orderData.total.toLocaleString()} EGP</strong>
+                <div class="order-summary">
+                    <div class="summary-item">
+                        <span>Subtotal:</span>
+                        <span>${subtotal.toLocaleString()} EGP</span>
+                    </div>
+                    <div class="summary-item">
+                        <span>Delivery Fee:</span>
+                        <span>${deliveryFee.toLocaleString()} EGP</span>
+                    </div>
+                    <div class="summary-item total">
+                        <span>Total Amount:</span>
+                        <span>${total.toLocaleString()} EGP</span>
+                    </div>
                 </div>
             </div>
         `;

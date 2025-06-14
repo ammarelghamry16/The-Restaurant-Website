@@ -185,6 +185,8 @@ async function handleLogin(e) {
                     window.location.href = '/admin/dashboard';
                 }
             }
+
+            await checkActiveOrder();
         }
     } catch (error) {
         console.error('Login error:', error);
@@ -619,6 +621,29 @@ function updateActiveNavLink() {
     });
 }
 
+// ==================== ORDER TRACKING FUNCTIONS ====================
+
+/**
+ * Check if user has an active order and show/hide tracking nav accordingly
+ */
+async function checkActiveOrder() {
+    try {
+        const response = await axios.get('/orders/active');
+        const orderTrackingNav = document.getElementById('orderTrackingNav');
+
+        if (response.data.hasActiveOrder) {
+            orderTrackingNav.style.display = 'block';
+            // Store order ID for tracking
+            localStorage.setItem('activeOrderId', response.data.orderId);
+        } else {
+            orderTrackingNav.style.display = 'none';
+            localStorage.removeItem('activeOrderId');
+        }
+    } catch (error) {
+        console.error('Error checking active order:', error);
+    }
+}
+
 // ==================== INITIALIZATION ====================
 document.addEventListener('DOMContentLoaded', async function () {
     // Initial setup of login button
@@ -909,5 +934,47 @@ document.addEventListener('DOMContentLoaded', async function () {
     }
 
     // Call updateActiveNavLink when the page loads
+
+
+    const chatIcon = document.getElementById('chatbot-icon');
+    const chatBox = document.getElementById('chatbox');
+    const userInput = document.getElementById('user-input');
+    const chatMessages = document.getElementById('chat-messages');
+
+    if (!chatIcon || !chatBox || !userInput || !chatMessages) {
+        console.error("Chatbot elements not found!");
+        return;
+    }
+
+    chatIcon.onclick = () => {
+        chatBox.style.display = chatBox.style.display === 'none' ? 'flex' : 'none';
+    };
+
+    userInput.addEventListener('keydown', async (e) => {
+        if (e.key === 'Enter' && userInput.value.trim()) {
+            const userMessage = userInput.value;
+            appendMessage('You', userMessage);
+            userInput.value = '';
+
+            try {
+                const response = await axios.post('/api/chat', { message: userMessage });
+                appendMessage('Bot', response.data.reply);
+            } catch (err) {
+                appendMessage('Bot', 'Error: Could not connect to chatbot.');
+                console.error(err);
+            }
+        }
+    });
+
+    function appendMessage(sender, text) {
+        const div = document.createElement('div');
+        div.style.marginBottom = '6px';
+        div.innerHTML = `<strong>${sender}:</strong> ${text}`;
+        chatMessages.appendChild(div);
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
     updateActiveNavLink();
+
+    // Check for active order when page loads
+    await checkActiveOrder();
 });

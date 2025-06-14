@@ -5,6 +5,7 @@ const authController = require('../controllers/authController');
 const authMiddleware = require('../middleware/authMiddleware');
 const Reservation = require('../models/Reservation');
 const Comment = require('../models/Comment');
+const axios = require('axios');
 
 // Authentication routes
 router.post('/auth/signup', authController.register);
@@ -19,7 +20,11 @@ router.get('/auth/check', authMiddleware.verifyRefreshToken, authController.chec
 // Checkout routes
 router.post('/checkout', authMiddleware.verifyAccessToken, homeController.initiateCheckout);
 router.get('/success', homeController.getSuccessPage);
-router.get('/api/orders/session/:sessionId', authMiddleware.verifyAccessToken, homeController.getOrderBySession);
+
+// Order tracking routes
+router.get('/orders/active', authMiddleware.verifyAccessToken, homeController.checkActiveOrder);
+router.get('/track-order', authMiddleware.verifyAccessToken, homeController.getTrackOrder);
+router.post('/orders/tracking', authMiddleware.verifyAccessToken, homeController.createTrackingOrder);
 
 // Public routes
 router.get('/', (req, res) => homeController.getHome(req, res));
@@ -28,10 +33,45 @@ router.get('/menu', authMiddleware.optionalAuth, (req, res) => homeController.ge
 router.get('/chefs', (req, res) => homeController.getOurChefs(req, res));
 router.get('/contact', (req, res) => homeController.getContactPage(req, res));
 
+// router.get('/', homeController.getHome);
+// router.get('/menu', authMiddleware.optionalAuth, homeController.getMenu);
+// router.get('/About', homeController.getAboutUs);
+// router.get('/chefs', homeController.getOurChefs);
+// router.get('/contact', homeController.getContact);
 
 router.post('/order/pastOrders', homeController.saveOrder);
 
+router.post('/api/chat', async (req, res) => {
+    const userMessage = req.body.message;
 
+    try {
+        const response = await axios.post(
+            'https://openrouter.ai/api/v1/chat/completions',
+            {
+                model: 'mistralai/mistral-7b-instruct', // valid and free
+                messages: [
+                    { role: 'system', content: 'You are a helpful restaurant assistant.' },
+                    { role: 'user', content: userMessage }
+                ]
+            },
+            {
+                headers: {
+                    'Authorization': `Bearer ${process.env.OPENROUTER_API_KEY}`,
+                    'Content-Type': 'application/json',
+                    'HTTP-Referer': 'http://localhost:3001', // or your domain
+                    'X-Title': 'Grillie Chatbot'
+                }
+            }
+        );
+
+        const botReply = response.data.choices[0].message.content;
+        res.json({ reply: botReply });
+
+    } catch (error) {
+        console.error('OpenRouter error:', error.response?.data || error.message);
+        res.status(500).json({ reply: 'There was an error. Please try again later.' });
+    }
+});
 
 /* ====================================== Yassen =========================================  */
 

@@ -10,7 +10,8 @@
                             <i class="fas fa-plus"></i> Add Admin
                         </button>
                         <div class="input-group">
-                            <input type="text" id="searchInput" placeholder="Search by first name..." class="form-control">
+                            <input type="text" id="searchInput" placeholder="Search by first name..."
+                                class="form-control">
                             <div class="input-group-append">
                                 <span class="input-group-text">
                                     <i class="fas fa-search"></i>
@@ -33,31 +34,42 @@
                                 </tr>
                             </thead>
                             <tbody id="staffTableBody" data-staff='<%- JSON.stringify(staff || []) %>'>
-                                <% if (staff && staff.length > 0) { %>
-                                    <% staff.forEach(admin => { %>
+                                <% if (staff && staff.length> 0) { %>
+                                    <% staff.forEach(admin=> { %>
                                         <tr>
-                                            <td><%= admin._id %></td>
-                                            <td><%= admin.firstName %></td>
-                                            <td><%= admin.lastName %></td>
-                                            <td><%= admin.email %></td>
-                                            <td><%= admin.role %></td>
+                                            <td>
+                                                <%= admin._id %>
+                                            </td>
+                                            <td>
+                                                <%= admin.firstName %>
+                                            </td>
+                                            <td>
+                                                <%= admin.lastName %>
+                                            </td>
+                                            <td>
+                                                <%= admin.email %>
+                                            </td>
+                                            <td>
+                                                <%= admin.role %>
+                                            </td>
                                             <td>
                                                 <div class="action-buttons">
                                                     <button class="btn-edit" onclick="editAdmin('<%= admin._id %>')">
                                                         <i class="fas fa-edit"></i> Edit
                                                     </button>
-                                                    <button class="btn-delete" onclick="deleteAdmin('<%= admin._id %>')">
+                                                    <button class="btn-delete"
+                                                        onclick="deleteAdmin('<%= admin._id %>')">
                                                         <i class="fas fa-trash"></i> Delete
-    </button>
-</div>
+                                                    </button>
+                                                </div>
                                             </td>
                                         </tr>
-                                    <% }); %>
-                                <% } else { %>
-                                    <tr>
-                                        <td colspan="6" class="text-center">No admin accounts found</td>
-                                    </tr>
-                                <% } %>
+                                        <% }); %>
+                                            <% } else { %>
+                                                <tr>
+                                                    <td colspan="6" class="text-center">No admin accounts found</td>
+                                                </tr>
+                                                <% } %>
                             </tbody>
                         </table>
                     </div>
@@ -102,8 +114,8 @@
                 <button type="button" class="btn btn-primary" onclick="createAdmin()">Create Admin</button>
             </div>
         </div>
-        </div>
     </div>
+</div>
 
 <!-- Edit Admin Modal -->
 <div class="modal fade" id="editAdminModal" tabindex="-1" role="dialog">
@@ -137,7 +149,7 @@
                         </select>
                     </div>
                 </form>
-                </div>
+            </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
                 <button type="button" class="btn btn-primary" onclick="updateAdmin()">Save Changes</button>
@@ -226,6 +238,7 @@
             transform: translateX(100%);
             opacity: 0;
         }
+
         to {
             transform: translateX(0);
             opacity: 1;
@@ -292,7 +305,7 @@
     // Function to render staff table
     function renderStaffTable(staff) {
         const tableBody = document.getElementById('staffTableBody');
-        
+
         if (staff.length === 0) {
             tableBody.innerHTML = `
                 <tr>
@@ -301,7 +314,7 @@
             `;
             return;
         }
-        
+
         tableBody.innerHTML = staff.map(admin => `
             <tr>
                 <td>${admin._id}</td>
@@ -325,7 +338,7 @@
 
     // Function to search staff
     function searchStaff(query) {
-        const filteredStaff = allStaff.filter(admin => 
+        const filteredStaff = allStaff.filter(admin =>
             admin.firstName.toLowerCase().includes(query.toLowerCase())
         );
         renderStaffTable(filteredStaff);
@@ -456,16 +469,16 @@
     }
 
     // Initialize the page
-    document.addEventListener('DOMContentLoaded', function() {
+    document.addEventListener('DOMContentLoaded', function () {
         // Initial fetch
         fetchStaff();
-        
+
         // Set up interval for periodic updates
         setInterval(fetchStaff, 2000);
-        
+
         // Add search functionality
         const searchInput = document.getElementById('searchInput');
-        searchInput.addEventListener('input', function(e) {
+        searchInput.addEventListener('input', function (e) {
             searchStaff(e.target.value);
         });
     });
