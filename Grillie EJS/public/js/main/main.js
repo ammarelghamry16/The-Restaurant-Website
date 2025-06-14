@@ -192,22 +192,6 @@ async function handleLogin(e) {
     }
 }
 
-function storeAuthData(accessToken, refreshToken, userData) {
-    if (accessToken) localStorage.setItem('accessToken', accessToken);
-    if (refreshToken) localStorage.setItem('refreshToken', refreshToken);
-    if (userData) localStorage.setItem('user', JSON.stringify(userData));
-}
-
-function updateAccessToken(accessToken) {
-    if (accessToken) localStorage.setItem('accessToken', accessToken);
-}
-
-function clearAuthData() {
-    localStorage.removeItem('accessToken');
-    localStorage.removeItem('refreshToken');
-    localStorage.removeItem('user');
-}
-
 // Add axios interceptors for token refresh
 axios.interceptors.request.use(
     (config) => {
@@ -579,11 +563,9 @@ async function handleSignup(e) {
             password
         });
         if (response.data.success) {
-            storeAuthData(
-                response.data.accessToken,
-                response.data.refreshToken,
-                response.data.user
-            );
+            if (response.data.user) {
+                localStorage.setItem('user', JSON.stringify(response.data.user));
+            }
             isLoggedIn = true;
             userType = response.data.user.role;
             updateLoginButton(response.data.user.firstName);
@@ -591,6 +573,7 @@ async function handleSignup(e) {
             showNotification('Signup successful', 'success');
         }
     } catch (error) {
+        console.error('Signup error:', error.response?.data || error);
         showNotification(error.response?.data?.message || 'Signup failed', 'error');
     }
 }

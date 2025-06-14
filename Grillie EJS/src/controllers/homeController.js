@@ -105,8 +105,7 @@ const homeController = {
                         });
 
                         // Calculate totalAmount (total + delivery fee)
-                        const deliveryFee = 20;
-                        const totalAmount = total + deliveryFee;
+                        const totalAmount = total;
 
                         // Return order with calculated prices
                         const finalOrder = {

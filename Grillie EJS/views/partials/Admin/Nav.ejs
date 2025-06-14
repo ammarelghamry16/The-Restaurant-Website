@@ -53,17 +53,19 @@
     <!-- User Profile Section in Sidebar -->
     <div class="sidebar-footer">
         <div class="user-profile">
-            <img src="https://randomuser.me/api/portraits/men/32.jpg" alt="Admin Avatar">
             <div class="user-info">
-                <span class="user-name">John Doe</span>
+                <span class="user-name" id="adminUserName">Loading...</span>
                 <span class="user-role">Administrator</span>
             </div>
-            <a href="/admin/logout" class="logout-btn" title="Logout">
+            <button onclick="handleLogout(event)" class="logout-btn" title="Logout">
                 <i class="fas fa-sign-out-alt"></i>
-            </a>
+            </button>
         </div>
     </div>
 </nav>
+
+<!-- Add Axios CDN -->
+<script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
 
 <script>
     // Handle browser back/forward buttons
@@ -77,4 +79,137 @@
             }
         });
     });
+
+    // Get user info from localStorage
+    document.addEventListener('DOMContentLoaded', function () {
+        const userInfo = JSON.parse(localStorage.getItem('user'));
+        if (userInfo) {
+            document.getElementById('adminUserName').textContent = userInfo.firstName || 'Admin User';
+        }
+    });
+
+    // Handle logout using Axios
+    async function handleLogout(event) {
+        event.preventDefault();
+        try {
+            const response = await axios.post('/admin/logout', {}, {
+                headers: {
+                    'Accept': 'application/json',
+                    'Content-Type': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                withCredentials: true // Important for handling cookies
+            });
+
+            // Clear localStorage
+            localStorage.removeItem('user');
+
+            // Update UI to show logged out state
+            const userInfo = document.querySelector('.user-info');
+            if (userInfo) {
+                userInfo.innerHTML = `
+                    <span class="user-name">Guest</span>
+                    <span class="user-role">Not Logged In</span>
+                `;
+            }
+
+            // Hide admin sidebar if it exists
+            const sidebar = document.querySelector('.sidebar');
+            if (sidebar) {
+                sidebar.style.display = 'none';
+            }
+
+            // Show login button if it exists
+            const loginBtn = document.getElementById('loginButton');
+            if (loginBtn) {
+                loginBtn.style.display = 'block';
+            }
+
+            // Redirect to home page
+            window.location.href = '/';
+
+        } catch (error) {
+            console.error('Error during logout:', error);
+            // Even if there's an error, clear localStorage and update UI
+            localStorage.removeItem('user');
+
+            // Update UI to show logged out state
+            const userInfo = document.querySelector('.user-info');
+            if (userInfo) {
+                userInfo.innerHTML = `
+                    <span class="user-name">Guest</span>
+                    <span class="user-role">Not Logged In</span>
+                `;
+            }
+
+            // Hide admin sidebar if it exists
+            const sidebar = document.querySelector('.sidebar');
+            if (sidebar) {
+                sidebar.style.display = 'none';
+            }
+
+            // Show login button if it exists
+            const loginBtn = document.getElementById('loginButton');
+            if (loginBtn) {
+                loginBtn.style.display = 'block';
+            }
+
+            // Redirect to home page
+            window.location.href = '/';
+        }
+    }
+
+    // Handle browser back button and navigation
+    window.addEventListener('popstate', async function (event) {
+        // Check if we're in the admin section
+        if (window.location.pathname.startsWith('/admin')) {
+            const userInfo = JSON.parse(localStorage.getItem('user'));
+            if (userInfo && userInfo.role === 'admin') {
+                event.preventDefault();
+                const confirmed = confirm('Are you sure you want to leave the admin panel? This will log you out.');
+                if (confirmed) {
+                    await handleLogout(event);
+                } else {
+                    // Prevent navigation and push the current state back
+                    history.pushState(null, '', window.location.href);
+                }
+            }
+        }
+    });
+
+    // Add initial state to history
+    history.pushState(null, '', window.location.href);
+
+    // Prevent navigation away from admin
+    window.addEventListener('click', function (event) {
+        // Check if the clicked element is a link
+        if (event.target.tagName === 'A' || event.target.closest('a')) {
+            const link = event.target.tagName === 'A' ? event.target : event.target.closest('a');
+            // Check if the link is trying to navigate away from admin
+            if (window.location.pathname.startsWith('/admin') &&
+                !link.href.includes('/admin') &&
+                !link.href.includes('#')) {
+                event.preventDefault();
+                const confirmed = confirm('Are you sure you want to leave the admin panel? This will log you out.');
+                if (confirmed) {
+                    handleLogout(event).then(() => {
+                        window.location.href = link.href;
+                    });
+                }
+            }
+        }
+    });
+
+    // Prevent navigation to admin from main
+    if (!window.location.pathname.startsWith('/admin')) {
+        window.addEventListener('click', function (event) {
+            if (event.target.tagName === 'A' || event.target.closest('a')) {
+                const link = event.target.tagName === 'A' ? event.target : event.target.closest('a');
+                if (link.href.includes('/admin')) {
+                    event.preventDefault();
+                    alert('Please log in to access the admin panel.');
+                }
+            }
+        });
+    }
 </script>

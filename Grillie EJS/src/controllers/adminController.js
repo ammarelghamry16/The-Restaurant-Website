@@ -4,6 +4,7 @@ const databaseOps = require('../services/databaseOps');
 const User = require('../models/User');
 const Reservation = require('../models/Reservation');
 const Customer = require('../models/Customer');
+const MenuItem = require('../models/MenuItem');
 
 class AdminController {
     constructor() {
@@ -29,6 +30,10 @@ class AdminController {
         this.getCustomerById = this.getCustomerById.bind(this);
         this.updateCustomer = this.updateCustomer.bind(this);
         this.deleteCustomer = this.deleteCustomer.bind(this);
+        // Add menu management methods
+        this.createMenuItem = this.createMenuItem.bind(this);
+        this.updateMenuItem = this.updateMenuItem.bind(this);
+        this.deleteMenuItem = this.deleteMenuItem.bind(this);
     }
 
     // ==================== HELPER METHODS ====================
@@ -100,7 +105,7 @@ class AdminController {
     getDashboard(req, res) {
         // Check if user is authenticated
         if (!req.session.user) {
-            return res.redirect('/admin/login');
+            return res.redirect('/');
         }
 
         // Check if user has admin/staff role
@@ -141,13 +146,73 @@ class AdminController {
         }
     }
 
-    getMenu(req, res) {
-        res.render('pages/admin/menu', {
-            layout: 'layouts/AdminLayout',
-            path: '/admin/menu',
-            title: 'Menu Management',
-            user: req.session.user
-        });
+    async getMenu(req, res) {
+        try {
+            // Get all menu items from database
+            const items = await databaseOps.menu.getAllMenuItems();
+
+            // Group items by category
+            const groupedItems = items.reduce((acc, item) => {
+                const category = item.category;
+                if (!acc[category]) {
+                    acc[category] = [];
+                }
+
+                // Format the item data
+                const formattedItem = {
+                    id: item._id,
+                    name: item.name,
+                    category: item.category,
+                    basePrice: item.basePrice,
+                    isAvailable: item.isAvailable,
+                    description: item.description,
+                    image: item.image,
+                    ingredients: item.ingredients,
+                    badges: item.badges,
+                    tags: item.tags,
+                    dietary: item.dietary,
+                    sizes: item.sizes,
+                    extras: item.extras
+                };
+
+                // If it's a combo item, format the combo data
+                if (item.isCombo && item.comboItems) {
+                    formattedItem.isCombo = true;
+                    formattedItem.comboItems = item.comboItems.map(comboItem => ({
+                        itemId: comboItem.itemId,
+                        quantity: comboItem.quantity,
+                        name: comboItem.name // Keep the name for display purposes
+                    }));
+                }
+
+                acc[category].push(formattedItem);
+                return acc;
+            }, {});
+
+            // Convert grouped items to array format for the view
+            const formattedItems = Object.entries(groupedItems).map(([category, items]) => ({
+                category,
+                items
+            }));
+
+            res.render('pages/admin/menu', {
+                layout: 'layouts/AdminLayout',
+                path: '/admin/menu',
+                title: 'Menu Management',
+                user: req.session.user,
+                items: formattedItems
+            });
+        } catch (error) {
+            console.error('Error fetching menu items:', error);
+            res.render('pages/admin/menu', {
+                layout: 'layouts/AdminLayout',
+                path: '/admin/menu',
+                title: 'Menu Management',
+                user: req.session.user,
+                items: [],
+                error: 'Failed to load menu items'
+            });
+        }
     }
 
     async getReservations(req, res) {
@@ -227,13 +292,74 @@ class AdminController {
     }
 
     logout(req, res) {
-        req.session.destroy((err) => {
-            if (err) {
-                console.error('Error destroying session:', err);
-                return res.status(500).json({ error: 'Failed to logout' });
+        try {
+            // Store the session ID before destroying it
+            const sessionId = req.sessionID;
+
+            // Destroy the session
+            req.session.destroy((err) => {
+                if (err) {
+                    console.error('Error destroying session:', err);
+                    if (req.xhr || req.headers.accept.includes('application/json')) {
+                        return res.status(500).json({
+                            success: false,
+                            message: 'Failed to logout'
+                        });
+                    }
+                    return res.redirect('/');
+                }
+
+                // Clear the session cookie with proper options
+                res.clearCookie('connect.sid', {
+                    path: '/',
+                    httpOnly: true,
+                    secure: process.env.NODE_ENV === 'production',
+                    sameSite: 'strict',
+                    expires: new Date(0) // Set expiration to past date
+                });
+
+                // Also clear any other session-related cookies
+                res.clearCookie('sessionId', {
+                    path: '/',
+                    httpOnly: true,
+                    secure: process.env.NODE_ENV === 'production',
+                    sameSite: 'strict',
+                    expires: new Date(0)
+                });
+
+                // Clear any other potential session cookies
+                const cookies = req.cookies;
+                for (let cookie in cookies) {
+                    res.clearCookie(cookie, {
+                        path: '/',
+                        httpOnly: true,
+                        secure: process.env.NODE_ENV === 'production',
+                        sameSite: 'strict',
+                        expires: new Date(0)
+                    });
+                }
+
+                // Check if it's an AJAX request
+                if (req.xhr || req.headers.accept.includes('application/json')) {
+                    return res.status(200).json({
+                        success: true,
+                        message: 'Logged out successfully'
+                    });
+                }
+
+                // For regular requests, redirect to home page
+                res.redirect('/');
+            });
+        } catch (error) {
+            console.error('Logout error:', error);
+            if (req.xhr || req.headers.accept.includes('application/json')) {
+                return res.status(500).json({
+                    success: false,
+                    message: 'Internal server error during logout'
+                });
             }
-            res.redirect('/admin/login');
-        });
+            res.redirect('/');
+        }
     }
 
     // ==================== HERO SLIDER METHODS ====================
@@ -500,6 +626,134 @@ class AdminController {
             res.status(500).json({
                 success: false,
                 message: 'Error deleting customer',
+                error: error.message
+            });
+        }
+    }
+
+    // ==================== MENU MANAGEMENT METHODS ====================
+
+    async createMenuItem(req, res) {
+        try {
+            // Get the file path from the uploaded file
+            const imagePath = req.file ? '/images/menuPhotos/' + req.file.filename : null;
+
+            // Create menu item data with the file path
+            const menuItemData = {
+                ...req.body,
+                image: imagePath
+            };
+
+            const menuItem = new MenuItem(menuItemData);
+            await menuItem.save();
+
+            res.json({
+                success: true,
+                message: 'Menu item created successfully',
+                data: menuItem
+            });
+        } catch (error) {
+            console.error('Error creating menu item:', error);
+            res.status(500).json({
+                success: false,
+                message: 'Error creating menu item',
+                error: error.message
+            });
+        }
+    }
+
+    async updateMenuItem(req, res) {
+        try {
+            const { id } = req.params;
+            const updateData = { ...req.body };
+
+            // If a new image was uploaded, update the image path
+            if (req.file) {
+                updateData.image = '/images/menuPhotos/' + req.file.filename;
+
+                // Get the existing item to delete the old image
+                const existingItem = await MenuItem.findById(id);
+                if (existingItem && existingItem.image) {
+                    const oldImagePath = path.join(__dirname, '../../public', existingItem.image);
+                    try {
+                        await fs.unlink(oldImagePath);
+                        console.log('Old image file deleted:', oldImagePath);
+                    } catch (error) {
+                        console.error('Error deleting old image file:', error);
+                        // Continue with update even if old image deletion fails
+                    }
+                }
+            }
+
+            // Find and update the menu item
+            const updatedItem = await MenuItem.findByIdAndUpdate(
+                id,
+                updateData,
+                { new: true, runValidators: true }
+            );
+
+            if (!updatedItem) {
+                return res.status(404).json({
+                    success: false,
+                    message: 'Menu item not found'
+                });
+            }
+
+            res.json({
+                success: true,
+                message: 'Menu item updated successfully',
+                data: updatedItem
+            });
+        } catch (error) {
+            console.error('Error updating menu item:', error);
+            res.status(500).json({
+                success: false,
+                message: 'Error updating menu item',
+                error: error.message
+            });
+        }
+    }
+
+    async deleteMenuItem(req, res) {
+        try {
+            const { id } = req.params;
+
+            // Find the item first to get its image path
+            const item = await MenuItem.findById(id);
+            if (!item) {
+                return res.status(404).json({
+                    success: false,
+                    message: 'Menu item not found'
+                });
+            }
+
+            // Delete the image file if it exists
+            if (item.image) {
+                // Clean the image path to remove any URL parts
+                const cleanImagePath = item.image.replace(/^https?:\/\/[^\/]+/, '');
+                const imagePath = path.join(__dirname, '../../public', cleanImagePath);
+
+                try {
+                    await fs.unlink(imagePath);
+                    console.log('Image file deleted:', imagePath);
+                } catch (error) {
+                    console.error('Error deleting image file:', error);
+                    // Continue with item deletion even if image deletion fails
+                }
+            }
+
+            // Delete the item from database
+            await MenuItem.findByIdAndDelete(id);
+
+            res.json({
+                success: true,
+                message: 'Menu item deleted successfully'
+            });
+        } catch (error) {
+            console.error('Error deleting menu item:', error);
+            res.status(500).json({
+                success: false,
+                message: 'Error deleting menu item',
                 error: error.message
             });
         }
