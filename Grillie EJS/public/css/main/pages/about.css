@@ -62,3 +62,91 @@
   background-size: contain;
   animation: rotate360 15s linear infinite;
 }
+
+/*-----------------------------------*\
+  #FAQ
+\*-----------------------------------*/
+.faq {
+  padding-block: 120px;
+  background-color: var(--eerie-black-1);
+}
+
+.faq .separator {
+  width: 100px;
+  height: 2px;
+  background-color: #E6BE8A; /* Gold Crayola */
+  margin: 0 auto 30px;
+}
+
+.faq .section-title {
+  margin-block-end: 50px;
+  color: #E6BE8A; /* Gold Crayola */
+}
+
+.faq .section-subtitle {
+  color: var(--gold);
+}
+
+.faq-list {
+  max-width: 800px;
+  margin-inline: auto;
+}
+
+.faq-item {
+  border: 1px solid #E6BE8A; /* Gold Crayola */
+  border-radius: 14px;
+  margin-block-end: 20px;
+  overflow: hidden;
+  background-color: var(--eerie-black-2);
+}
+
+.faq-question {
+  width: 100%;
+  padding: 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: var(--fs-5);
+  font-weight: var(--fw-500);
+  color: #E6BE8A; /* Gold Crayola */
+  text-align: left;
+  transition: all 0.3s ease;
+}
+
+.faq-question:hover {
+  background-color: var(--eerie-black-1);
+  color: var(--white);
+}
+
+.faq-icon {
+  font-size: 20px;
+  transition: transform 0.3s ease;
+  color: #E6BE8A; /* Gold Crayola */
+}
+
+.faq-item.active .faq-icon {
+  transform: rotate(45deg);
+  color: var(--white);
+}
+
+.faq-answer {
+  padding: 0 20px;
+  max-height: 0;
+  overflow: hidden;
+  transition: all 0.3s ease;
+  background-color: var(--eerie-black-1);
+}
+
+.faq-item.active .faq-answer {
+  padding: 20px;
+  max-height: 1000px;
+}
+
+.faq-answer p {
+  color: var(--white);
+  line-height: 1.6;
+  margin: 0;
+}

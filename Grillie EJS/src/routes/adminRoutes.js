@@ -200,4 +200,11 @@ router.delete('/api/reservations/:id', requireSessionAuth, async (req, res) => {
         });
     }
 });
+
+// Customer API Routes
+router.get('/api/customers', adminController.getAllCustomers);
+router.get('/api/customers/:id', adminController.getCustomerById);
+router.put('/api/customers/:id', adminController.updateCustomer);
+router.delete('/api/customers/:id', adminController.deleteCustomer);
+
 module.exports = router; 

@@ -3,6 +3,7 @@ const fs = require('fs').promises;
 const { databaseOps } = require('../services/databaseOps');
 const User = require('../models/User');
 const Reservation = require('../models/Reservation');
+const Customer = require('../models/Customer');
 
 class AdminController {
     constructor() {
@@ -22,6 +23,12 @@ class AdminController {
         this.updateSlide = this.updateSlide.bind(this);
         this.deleteSlide = this.deleteSlide.bind(this);
         this.handleImageUpload = this.handleImageUpload.bind(this);
+        // Add customer management methods
+        this.createCustomer = this.createCustomer.bind(this);
+        this.getAllCustomers = this.getAllCustomers.bind(this);
+        this.getCustomerById = this.getCustomerById.bind(this);
+        this.updateCustomer = this.updateCustomer.bind(this);
+        this.deleteCustomer = this.deleteCustomer.bind(this);
     }
 
     // ==================== HELPER METHODS ====================
@@ -163,12 +170,27 @@ class AdminController {
         }
     }
 
-    getCustomers(req, res) {
-        this.renderResponse(req, res, 'pages/admin/customers', {
-            path: '/admin/customers',
-            title: 'Customer Management',
-            user: req.session.user
-        });
+    async getCustomers(req, res) {
+        try {
+            // Get all customers (users with role 'user')
+            const customers = await User.find({ role: 'user' });
+            
+            this.renderResponse(req, res, 'pages/admin/customers', {
+                path: '/admin/customers',
+                title: 'Customer Management',
+                user: req.session.user,
+                customers: customers
+            });
+        } catch (error) {
+            console.error('Error fetching customers:', error);
+            this.renderResponse(req, res, 'pages/admin/customers', {
+                path: '/admin/customers',
+                title: 'Customer Management',
+                user: req.session.user,
+                customers: [],
+                error: 'Failed to load customers'
+            });
+        }
     }
 
     getStaff(req, res) {
@@ -319,6 +341,155 @@ class AdminController {
         } catch (error) {
             console.error('Error deleting slide:', error);
             res.status(500).json({ success: false, error: error.message });
+        }
+    }
+
+    // ==================== CUSTOMER MANAGEMENT METHODS ====================
+
+    async createCustomer(req, res) {
+        try {
+            const { firstName, lastName, email, password } = req.body;
+
+            // Check if customer already exists
+            const existingCustomer = await User.findOne({ email });
+            if (existingCustomer) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'Customer with this email already exists'
+                });
+            }
+
+            // Create new customer
+            const customer = new User({
+                firstName,
+                lastName,
+                email,
+                password,
+                role: 'user'
+            });
+
+            await customer.save();
+
+            res.status(201).json({
+                success: true,
+                message: 'Customer created successfully',
+                data: {
+                    id: customer._id,
+                    firstName: customer.firstName,
+                    lastName: customer.lastName,
+                    email: customer.email
+                }
+            });
+        } catch (error) {
+            res.status(500).json({
+                success: false,
+                message: 'Error creating customer',
+                error: error.message
+            });
+        }
+    }
+
+    async getAllCustomers(req, res) {
+        try {
+            console.log('Fetching all customers...');
+            const customers = await User.find({ role: 'user' }).select('-password');
+            console.log('Found customers:', customers);
+            
+            if (!customers) {
+                console.log('No customers found in database');
+                return res.json([]);
+            }
+
+            res.json({
+                success: true,
+                data: customers
+            });
+        } catch (error) {
+            console.error('Error in getAllCustomers:', error);
+            res.status(500).json({
+                success: false,
+                message: 'Error fetching customers',
+                error: error.message
+            });
+        }
+    }
+
+    async getCustomerById(req, res) {
+        try {
+            const customer = await User.findOne({ _id: req.params.id, role: 'user' }).select('-password');
+            if (!customer) {
+                return res.status(404).json({
+                    success: false,
+                    message: 'Customer not found'
+                });
+            }
+            res.json(customer);
+        } catch (error) {
+            res.status(500).json({
+                success: false,
+                message: 'Error fetching customer',
+                error: error.message
+            });
+        }
+    }
+
+    async updateCustomer(req, res) {
+        try {
+            const { firstName, lastName, email } = req.body;
+            const customer = await User.findOne({ _id: req.params.id, role: 'user' });
+
+            if (!customer) {
+                return res.status(404).json({
+                    success: false,
+                    message: 'Customer not found'
+                });
+            }
+
+            // Update fields
+            customer.firstName = firstName || customer.firstName;
+            customer.lastName = lastName || customer.lastName;
+            customer.email = email || customer.email;
+
+            await customer.save();
+
+            res.json({
+                success: true,
+                message: 'Customer updated successfully',
+                data: {
+                    id: customer._id,
+                    firstName: customer.firstName,
+                    lastName: customer.lastName,
+                    email: customer.email
+                }
+            });
+        } catch (error) {
+            res.status(500).json({
+                success: false,
+                message: 'Error updating customer',
+                error: error.message
+            });
+        }
+    }
+
+    async deleteCustomer(req, res) {
+        try {
+            const customer = await User.findOneAndDelete({ _id: req.params.id, role: 'user' });
+            if (!customer) {
+                return res.status(404).json({
+                    success: false,
+                    message: 'Customer not found'
+                });
+            }
+            res.json({
+                success: true,
+                message: 'Customer deleted successfully'
+            });
+        } catch (error) {
+            res.status(500).json({
+                success: false,
+                message: 'Error deleting customer',
+                error: error.message
+            });
         }
     }
 }
