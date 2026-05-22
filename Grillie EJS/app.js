@@ -46,7 +46,7 @@ app.use(session({
     resave: false,
     saveUninitialized: false,
     store: MongoStore.create({
-        mongoUrl: 'mongodb+srv://ammarelghamry16:JlEZE86PlrSYbLII@grilli-database.woj3lpf.mongodb.net/Grilli\'ss?retryWrites=true&w=majority&appName=Grilli-Database',
+        mongoUrl: process.env.MONGODB_URI || 'mongodb://localhost:27017/Grilli-ss',
         collectionName: 'sessions',
         ttl: 24 * 60 * 60 // 24 hours in seconds
     }),
@@ -70,9 +70,10 @@ app.set('layout', 'layouts/layout');
 app.use(express.static(path.join(__dirname, 'public')));
 
 // ==================== DATABASE CONNECTION ====================
-mongoose.connect('mongodb+srv://ammarelghamry16:JlEZE86PlrSYbLII@grilli-database.woj3lpf.mongodb.net/Grilli\'ss?retryWrites=true&w=majority&appName=Grilli-Database')
+const MONGODB_URI = process.env.MONGODB_URI || 'mongodb://localhost:27017/Grilli-ss';
+mongoose.connect(MONGODB_URI)
     .then(() => {
-        console.log('Connected to MongoDB Atlas - Grilli\'ss Database');
+        console.log('Connected to MongoDB - Grilli\'ss Database');
     })
     .catch(err => {
         console.error('MongoDB connection error:', err);
