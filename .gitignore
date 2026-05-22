@@ -1,10 +1,8 @@
 # Dependencies
 node_modules/
-Grillie EJS/node_modules/
 
 # Environment variables
 .env
-Grillie EJS/.env
 
 # Logs
 logs
@@ -75,11 +73,5 @@ Thumbs.db
 *.swp
 *.swo
 
-# But not the Grillie EJS folder
-!Grillie EJS/
-
-# Ignore package-lock.json
-Grillie EJS/package-lock.json
-
 # Ignore logs
-Grillie EJS/*.log 
+*.log 
