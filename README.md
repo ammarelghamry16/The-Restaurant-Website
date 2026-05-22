@@ -2,7 +2,7 @@
 
 > A modern, feature-rich restaurant website with real-time order tracking, admin dashboard, and seamless user experience.
 
-[![Live Demo](https://img.shields.io/badge/demo-live-success)](YOUR_LIVE_DEMO_URL)
+[![Live Demo](https://img.shields.io/badge/demo-live-success)](https://adequate-reverence-production-3c29.up.railway.app)
 [![MongoDB](https://img.shields.io/badge/MongoDB-4EA94B?logo=mongodb&logoColor=white)](https://www.mongodb.com/)
 [![Node.js](https://img.shields.io/badge/Node.js-339933?logo=node.js&logoColor=white)](https://nodejs.org/)
 [![Express](https://img.shields.io/badge/Express-000000?logo=express&logoColor=white)](https://expressjs.com/)
@@ -11,7 +11,7 @@
 
 A comprehensive restaurant management system built from scratch, featuring customer-facing ordering system and a complete admin dashboard for restaurant operations. This project demonstrates full-stack development skills, real-time communication, and modern web application architecture.
 
-**🔗 [View Live Demo](YOUR_LIVE_DEMO_URL)** | **📹 [Watch Video Demo](YOUR_VIDEO_URL)**
+**🔗 [View Live Demo](https://adequate-reverence-production-3c29.up.railway.app)**
 
 ## ✨ Key Features
 
@@ -142,10 +142,9 @@ This project is open source and available under the [ISC License](LICENSE).
 
 **Ammar Yasser**
 - 💼 Full-Stack Developer
-- 📧 Email: your.email@example.com
-- 🔗 LinkedIn: [Your LinkedIn](https://linkedin.com/in/yourprofile)
-- 🌐 Portfolio: [Your Portfolio](https://yourportfolio.com)
-- 💻 GitHub: [@yourusername](https://github.com/yourusername)
+- 📧 Email: ammarelghamry16@gmail.com
+- 🔗 LinkedIn: [Ammar Yasser](https://www.linkedin.com/in/ammar-yasser-892605304)
+- 💻 GitHub: [@ammarelghamry16](https://github.com/ammarelghamry16)
 
 ## 🙏 Acknowledgments
 
