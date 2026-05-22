@@ -65,17 +65,59 @@ A comprehensive restaurant management system built from scratch, featuring custo
 
 ## 📸 Screenshots
 
-### Homepage with Hero Slider
-![Homepage](public/images/hero-slides/hero-slider-1.jpg)
+### Customer Interface
 
-### Interactive Menu
-*Browse menu items with categories, search, and filters*
+<div align="center">
+  <img src="public/images/user ss/Screenshot 2026-05-22 154534.png" alt="Homepage" width="800"/>
+  <p><em>Homepage with Hero Slider and Featured Sections</em></p>
+</div>
+
+<div align="center">
+  <img src="public/images/user ss/Screenshot 2026-05-22 160338.png" alt="Menu Page" width="800"/>
+  <p><em>Interactive Menu with Categories and Filters</em></p>
+</div>
+
+<div align="center">
+  <img src="public/images/user ss/Screenshot 2026-05-22 160422.png" alt="Cart" width="800"/>
+  <p><em>Shopping Cart with Item Customization</em></p>
+</div>
+
+<div align="center">
+  <img src="public/images/user ss/Screenshot 2026-05-22 160547.png" alt="Checkout" width="800"/>
+  <p><em>Secure Checkout with Stripe Payment</em></p>
+</div>
+
+<div align="center">
+  <img src="public/images/user ss/Screenshot 2026-05-22 160624.png" alt="Order Tracking" width="800"/>
+  <p><em>Real-Time Order Tracking</em></p>
+</div>
 
 ### Admin Dashboard
-*Comprehensive admin panel for managing all aspects of the restaurant*
 
-### Real-Time Order Tracking
-*Customers receive live updates on their order status*
+<div align="center">
+  <img src="public/images/admin ss/Screenshot 2026-05-22 160048.png" alt="Admin Dashboard" width="800"/>
+  <p><em>Admin Dashboard Overview</em></p>
+</div>
+
+<div align="center">
+  <img src="public/images/admin ss/Screenshot 2026-05-22 160136.png" alt="Order Management" width="800"/>
+  <p><em>Order Management System</em></p>
+</div>
+
+<div align="center">
+  <img src="public/images/admin ss/Screenshot 2026-05-22 160156.png" alt="Menu Management" width="800"/>
+  <p><em>Menu Management with CRUD Operations</em></p>
+</div>
+
+<div align="center">
+  <img src="public/images/admin ss/Screenshot 2026-05-22 160843.png" alt="Reservations" width="800"/>
+  <p><em>Reservation Management</em></p>
+</div>
+
+<div align="center">
+  <img src="public/images/admin ss/Screenshot 2026-05-22 160854.png" alt="Settings" width="800"/>
+  <p><em>Restaurant Settings Panel</em></p>
+</div>
 
 ## 🎓 What I Learned
 
@@ -114,29 +156,21 @@ This project helped me develop and strengthen skills in:
 
 ## 🔐 Demo Credentials
 
-**Admin Access:**
-- Email: `admin@gmail.com`
-- Password: `admin123`
+### Admin Access
+- **Email:** `admin@gmail.com`
+- **Password:** `admin123`
+- **Features:** Full dashboard access, order management, menu management, reservations, customer management, settings
 
-**User Access:**
-- Email: `demo@gmail.com`
-- Password: `demo123`
+### Customer Access
+- **Email:** `aa@gmail.com`
+- **Password:** `user123`
+- **Features:** Browse menu, place orders, track orders in real-time, make reservations, manage profile
 
-*Note: Demo data resets every 24 hours*
-
-## 🎯 Future Enhancements
-
-- [ ] Email notifications for orders and reservations
-- [ ] Customer reviews and ratings system
-- [ ] Loyalty points program
-- [ ] Multi-language support
-- [ ] Advanced analytics dashboard
-- [ ] Mobile app (React Native)
-- [ ] Integration with delivery services
-
-## 📝 License
-
-This project is open source and available under the [ISC License](LICENSE).
+### Test Payment (Stripe)
+- **Card Number:** `4242 4242 4242 4242`
+- **Expiry:** Any future date (e.g., `12/34`)
+- **CVC:** Any 3 digits (e.g., `123`)
+- **ZIP:** Any 5 digits (e.g., `12345`)
 
 ## 👤 About Me
 
