@@ -74,14 +74,29 @@ app.use(express.static(path.join(__dirname, 'public')));
 // ==================== DATABASE CONNECTION ====================
 const MONGODB_URI = process.env.MONGODB_URI || 'mongodb://localhost:27017/Grilli-ss';
 mongoose.connect(MONGODB_URI)
-    .then(() => {
+    .then(async () => {
         console.log('Connected to MongoDB - Grilli\'ss Database');
+        await seedMenuIfEmpty();
     })
     .catch(err => {
         console.error('MongoDB connection error:', err);
     });
 
 // ==================== UTILITY FUNCTIONS ====================
+
+// Fill an empty database with the sample menu so a fresh deployment isn't blank
+async function seedMenuIfEmpty() {
+    try {
+        const menuItems = mongoose.connection.collection('menuitems');
+        if (await menuItems.countDocuments() > 0) return;
+        const raw = fs.readFileSync(path.join(__dirname, 'src', 'data', "Grilli'ss.menuitems.json"), 'utf8');
+        const docs = mongoose.mongo.BSON.EJSON.parse(raw);
+        await menuItems.insertMany(docs);
+        console.log(`Seeded ${docs.length} menu items`);
+    } catch (err) {
+        console.error('Menu seeding skipped:', err.message);
+    }
+}
 
 const findAvailablePort = async (startPort) => {
     const net = require('net');
