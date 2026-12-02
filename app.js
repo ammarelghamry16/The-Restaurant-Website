@@ -15,6 +15,8 @@ const axios = require('axios');
 
 // ==================== APP SETUP ====================
 const app = express();
+// Behind a hosting proxy (Hugging Face / Render), so secure cookies work over HTTPS
+app.set('trust proxy', 1);
 const server = http.createServer(app);
 const io = new Server(server, {
     cors: {
@@ -170,7 +172,11 @@ io.on('connection', (socket) => {
 //     }
 // });
 // ==================== SERVER STARTUP ====================
-findAvailablePort(3000)
+// Use the host's PORT if it sets one, otherwise find a free port starting at 3000
+const startServer = process.env.PORT
+    ? Promise.resolve(Number(process.env.PORT))
+    : findAvailablePort(3000);
+startServer
     .then(port => {
         server.listen(port, () => {
             console.log(`Server + SocketIO running on port ${port}`);

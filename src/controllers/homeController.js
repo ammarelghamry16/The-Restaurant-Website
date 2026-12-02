@@ -1,5 +1,6 @@
 const databaseOps = require('../services/databaseOps');
-const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY || '');
+// Stripe is optional: without a key the site still runs, only online payment is disabled
+const stripe = process.env.STRIPE_SECRET_KEY ? require('stripe')(process.env.STRIPE_SECRET_KEY) : null;
 const Reservation = require('../models/Reservation');
 const FAQ = require('../models/FAQ');
 const Comment = require('../models/Comment');
@@ -478,6 +479,10 @@ const homeController = {
     async getOrderBySession(req, res) {
         try {
             const { sessionId } = req.params;
+
+            if (!stripe) {
+                return res.status(503).json({ success: false, message: 'Payment system is not configured' });
+            }
 
             // Retrieve the session from Stripe
             const session = await stripe.checkout.sessions.retrieve(sessionId);
