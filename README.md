@@ -2,7 +2,7 @@
 
 > A modern, feature-rich restaurant website with real-time order tracking, admin dashboard, and seamless user experience.
 
-[![Live Demo](https://img.shields.io/badge/demo-live-success)](https://adequate-reverence-production-3c29.up.railway.app)
+[![Live Demo](https://img.shields.io/badge/demo-live-success)](https://grilli-restaurant-dusky.vercel.app)
 [![MongoDB](https://img.shields.io/badge/MongoDB-4EA94B?logo=mongodb&logoColor=white)](https://www.mongodb.com/)
 [![Node.js](https://img.shields.io/badge/Node.js-339933?logo=node.js&logoColor=white)](https://nodejs.org/)
 [![Express](https://img.shields.io/badge/Express-000000?logo=express&logoColor=white)](https://expressjs.com/)
@@ -11,7 +11,7 @@
 
 A comprehensive restaurant management system built from scratch, featuring customer-facing ordering system and a complete admin dashboard for restaurant operations. This project demonstrates full-stack development skills, real-time communication, and modern web application architecture.
 
-**🔗 [View Live Demo](https://adequate-reverence-production-3c29.up.railway.app)**
+**🔗 [View Live Demo](https://grilli-restaurant-dusky.vercel.app)**
 
 ## ✨ Key Features
 
@@ -156,15 +156,9 @@ This project helped me develop and strengthen skills in:
 
 ## 🔐 Demo Credentials
 
-### Admin Access
-- **Email:** `admin@gmail.com`
-- **Password:** `admin123`
-- **Features:** Full dashboard access, order management, menu management, reservations, customer management, settings
+The live demo runs on a fresh database, so the old demo accounts are not there. Create your own account from the **Sign In** page to browse the menu, place orders and make reservations.
 
-### Customer Access
-- **Email:** `aa@gmail.com`
-- **Password:** `user123`
-- **Features:** Browse menu, place orders, track orders in real-time, make reservations, manage profile
+> Note: the demo is hosted on Vercel, so live order-status updates over Socket.IO may not push in real time. Refresh the page to see the latest status.
 
 ### Test Payment (Stripe)
 - **Card Number:** `4242 4242 4242 4242`
