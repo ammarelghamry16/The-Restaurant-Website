@@ -84,18 +84,27 @@ mongoose.connect(MONGODB_URI)
 
 // ==================== UTILITY FUNCTIONS ====================
 
-// Fill an empty database with the sample menu so a fresh deployment isn't blank
-async function seedMenuIfEmpty() {
+// Fill empty collections with sample data so a fresh deployment isn't blank
+async function seedIfEmpty(collectionName, fileName, addTimestamps = false) {
     try {
-        const menuItems = mongoose.connection.collection('menuitems');
-        if (await menuItems.countDocuments() > 0) return;
-        const raw = fs.readFileSync(path.join(__dirname, 'src', 'data', "Grilli'ss.menuitems.json"), 'utf8');
-        const docs = mongoose.mongo.BSON.EJSON.parse(raw);
-        await menuItems.insertMany(docs);
-        console.log(`Seeded ${docs.length} menu items`);
+        const collection = mongoose.connection.collection(collectionName);
+        if (await collection.countDocuments() > 0) return;
+        const raw = fs.readFileSync(path.join(__dirname, 'src', 'data', fileName), 'utf8');
+        let docs = mongoose.mongo.BSON.EJSON.parse(raw);
+        if (addTimestamps) {
+            const now = new Date();
+            docs = docs.map(doc => ({ ...doc, createdAt: now, updatedAt: now }));
+        }
+        await collection.insertMany(docs);
+        console.log(`Seeded ${docs.length} documents into ${collectionName}`);
     } catch (err) {
-        console.error('Menu seeding skipped:', err.message);
+        console.error(`Seeding ${collectionName} skipped:`, err.message);
     }
+}
+
+async function seedMenuIfEmpty() {
+    await seedIfEmpty('menuitems', "Grilli'ss.menuitems.json");
+    await seedIfEmpty('hero-slider', "Grilli'ss.hero-slider.json", true);
 }
 
 const findAvailablePort = async (startPort) => {
