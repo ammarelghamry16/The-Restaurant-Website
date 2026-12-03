@@ -1,17 +1,26 @@
 [
   {
+    "_id": {
+      "$oid": "6750a1f0c0ffee0000000001"
+    },
     "imagePath": "/images/hero-slides/hero-slider-1.jpg",
     "subtitle": "Traditional & Hygienic",
     "title": "For the love of <br> delicious food",
     "description": "Come with family & feel the joy of mouthwatering food"
   },
   {
+    "_id": {
+      "$oid": "6750a1f0c0ffee0000000002"
+    },
     "imagePath": "/images/hero-slides/hero-slider-2.jpg",
     "subtitle": "Delightful experience",
     "title": "Flavors inspired by <br> the seasons",
     "description": "Come with family & feel the joy of mouthwatering food"
   },
   {
+    "_id": {
+      "$oid": "6750a1f0c0ffee0000000003"
+    },
     "imagePath": "/images/hero-slides/hero-slider-3.jpg",
     "subtitle": "Amazing & delicious",
     "title": "Where every flavor <br> tells a story",

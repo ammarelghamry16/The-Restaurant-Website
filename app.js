@@ -102,9 +102,39 @@ async function seedIfEmpty(collectionName, fileName, addTimestamps = false) {
     }
 }
 
+// Default slides have fixed _ids, so several serverless instances starting
+// at once can't insert them more than once
+async function seedHeroSlides() {
+    try {
+        const slides = mongoose.connection.collection('hero-slider');
+        const raw = fs.readFileSync(path.join(__dirname, 'src', 'data', "Grilli'ss.hero-slider.json"), 'utf8');
+        const docs = mongoose.mongo.BSON.EJSON.parse(raw);
+        const ids = docs.map(doc => doc._id);
+
+        // Remove extra copies of the default slides left by older seeding without ids
+        await slides.deleteMany({
+            _id: { $nin: ids },
+            $or: docs.map(doc => ({ imagePath: doc.imagePath, title: doc.title }))
+        });
+
+        if (await slides.countDocuments() > 0) return;
+        const now = new Date();
+        await slides.bulkWrite(docs.map(doc => ({
+            updateOne: {
+                filter: { _id: doc._id },
+                update: { $setOnInsert: { ...doc, createdAt: now, updatedAt: now } },
+                upsert: true
+            }
+        })), { ordered: false });
+        console.log(`Seeded ${docs.length} hero slides`);
+    } catch (err) {
+        if (err.code !== 11000) console.error('Seeding hero slides skipped:', err.message);
+    }
+}
+
 async function seedMenuIfEmpty() {
     await seedIfEmpty('menuitems', "Grilli'ss.menuitems.json");
-    await seedIfEmpty('hero-slider', "Grilli'ss.hero-slider.json", true);
+    await seedHeroSlides();
 }
 
 const findAvailablePort = async (startPort) => {
